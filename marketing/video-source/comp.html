@@ -1,0 +1,194 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: "Manrope";
+    src: url("file:///home/user/ineedthis/app/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 800;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #040406; }
+  body { font-family: "Manrope", system-ui, sans-serif; color: #f4f5f7; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; will-change: opacity, transform; }
+  #glow { position: absolute; inset: -20%; }
+  .center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .h1 { font-size: 112px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.02; }
+  .muted { color: #8c9bff; }
+  .sub { font-size: 34px; font-weight: 500; color: #a3a8b8; letter-spacing: -0.01em; }
+  .word { font-size: 64px; font-weight: 700; letter-spacing: -0.04em; }
+  /* showcase */
+  .card { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .label { position: absolute; left: 120px; top: 50%; width: 520px; transform: translateY(-50%); }
+  .label .t { font-size: 68px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.04; }
+  .label .s { margin-top: 22px; font-size: 30px; font-weight: 500; color: #a3a8b8; line-height: 1.35; }
+  .label .step { font-size: 22px; font-weight: 600; color: #8c9bff; letter-spacing: 0.02em; margin-bottom: 18px; }
+  .frame { position: absolute; right: 100px; top: 50%; width: 1120px; height: 742px; margin-top: -371px; border-radius: 22px; overflow: hidden;
+           background: #0b0c10; box-shadow: 0 0 0 1px rgba(255,255,255,0.09), 0 40px 120px -30px rgba(36,69,230,0.55), 0 20px 60px -20px rgba(0,0,0,0.8); }
+  .bar { height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 18px; background: #14151b; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #2a2c35; }
+  .url { margin-left: 18px; flex: 1; height: 26px; border-radius: 8px; background: #0b0c10; color: #8b90a0; font-size: 15px; display: flex; align-items: center; padding: 0 12px; gap: 8px; }
+  .lock { width: 12px; height: 12px; }
+  .shot { position: absolute; top: 42px; left: 0; width: 100%; height: calc(100% - 42px); background-size: cover; background-repeat: no-repeat; }
+  .pill { display: inline-flex; align-items: center; gap: 14px; padding: 16px 30px; border-radius: 999px; background: rgba(36,69,230,0.16); box-shadow: inset 0 0 0 1px rgba(140,155,255,0.35); font-size: 40px; font-weight: 600; color: #dfe4ff; letter-spacing: -0.02em; }
+  .chips { display: flex; gap: 16px; margin-top: 56px; }
+  .chip { padding: 12px 22px; border-radius: 999px; font-size: 26px; font-weight: 600; color: #6b7080; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+  .chip.on { color: #fff; background: #2445e6; box-shadow: none; }
+</style>
+</head>
+<body>
+  <div id="glow" class="layer"></div>
+
+  <!-- 1: logo -->
+  <div id="s1" class="layer center">
+    <img id="logo1" src="file:///home/user/ineedthis/app/public/icon.svg" width="168" height="168" style="border-radius: 38px" />
+    <div id="wm1" style="margin-top: 36px; font-size: 64px; font-weight: 700; letter-spacing: -0.04em">INeedThis</div>
+  </div>
+
+  <!-- 2: tagline -->
+  <div id="s2" class="layer center">
+    <div class="h1" id="l1">Every file tool you need.</div>
+    <div class="h1 muted" id="l2">None of the uploads.</div>
+  </div>
+
+  <!-- 3: showcase cards (filled by script) -->
+  <div id="s3" class="layer"></div>
+
+  <!-- 4: stats -->
+  <div id="s4" class="layer center">
+    <div class="h1" id="stat" style="font-size: 150px">72 tools</div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <!-- 5: privacy -->
+  <div id="s5" class="layer center">
+    <svg id="shield" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#8c9bff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      <path id="check" d="m9 12 2 2 4-4" stroke="#ffffff" />
+    </svg>
+    <div class="h1" id="p1" style="margin-top: 44px; font-size: 96px">Your files never leave<br />your device.</div>
+    <div class="sub" id="p2" style="margin-top: 30px">Everything runs in your browser. Works offline too.</div>
+  </div>
+
+  <!-- 6: end card -->
+  <div id="s6" class="layer center">
+    <img src="file:///home/user/ineedthis/app/public/icon.svg" width="120" height="120" style="border-radius: 28px" id="logo6" />
+    <div id="e1" style="margin-top: 30px; font-size: 92px; font-weight: 700; letter-spacing: -0.045em">INeedThis</div>
+    <div id="e2" class="sub" style="margin-top: 14px">Free file tools that run in your browser.</div>
+    <div id="e3" class="pill" style="margin-top: 48px">ineedthis.site</div>
+  </div>
+
+  <div id="fade" class="layer" style="background: #000; opacity: 0"></div>
+
+<script>
+  const CARDS = [
+    { img: "shots/pdf-editor.png", url: "ineedthis.site/pdf-editor", t: "Edit any PDF", s: "Add text, highlights and your signature.", pos: "78% 18%", size: "138%" },
+    { img: "shots/qr.png", url: "ineedthis.site/qr-code-generator", t: "QR codes in seconds", s: "Links, Wi‑Fi and UPI payments. PNG or SVG.", pos: "86% 4%", size: "132%" },
+    { img: "shots/screenshot-editor.png", url: "ineedthis.site/screenshot-editor", t: "Mark up screenshots", s: "Paste, point it out, copy it back.", pos: "80% 88%", size: "124%" },
+    { img: "shots/text-to-image.png", url: "ineedthis.site/text-to-image", t: "Turn words into posts", s: "Quote cards on live gradients.", pos: "86% 6%", size: "134%" },
+  ];
+  const STATS = ["72 tools", "Free", "No sign-up", "No watermark"];
+  const lockSvg = '<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="#6b7080" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+  const s3 = document.getElementById("s3");
+  CARDS.forEach((c, i) => {
+    const el = document.createElement("div");
+    el.className = "card";
+    el.id = "card" + i;
+    el.innerHTML = `
+      <div class="label"><div class="step">${String(i + 1).padStart(2, "0")} / 04</div><div class="t">${c.t}</div><div class="s">${c.s}</div></div>
+      <div class="frame"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">${lockSvg}${c.url}</span></div>
+        <div class="shot" style="background-image:url('${c.img}');background-position:${c.pos};background-size:${c.size}"></div></div>`;
+    s3.appendChild(el);
+  });
+  const chips = document.getElementById("chips");
+  STATS.forEach((w, i) => { const d = document.createElement("div"); d.className = "chip"; d.id = "chip" + i; d.textContent = w; chips.appendChild(d); });
+
+  // Easing and helpers
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const outExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+  const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const inCubic = (x) => x * x * x;
+  const $ = (id) => document.getElementById(id);
+  const set = (el, o, tf = "") => { el.style.opacity = o; el.style.transform = tf; };
+  /** Fade in over [a, a+din], hold, fade out over [b-dout, b]. */
+  const vis = (t, a, b, din = 0.35, dout = 0.25) => Math.min(outCubic(prog(t, a, a + din)), 1 - inCubic(prog(t, b - dout, b)));
+
+  window.render = (t) => {
+    // Background glow drifts slowly; brighter after the drop.
+    const g = $("glow");
+    const gx = 70 + 10 * Math.sin(t * 0.35), gy = 30 + 8 * Math.cos(t * 0.28);
+    const intensity = t < 4 ? 0.28 + 0.12 * prog(t, 0, 4) : t < 18 ? 0.5 : 0.5 - 0.2 * prog(t, 18, 20);
+    g.style.background = `radial-gradient(45% 55% at ${gx}% ${gy}%, rgba(36,69,230,${intensity}), transparent 70%), radial-gradient(40% 45% at ${100 - gx}% ${100 - gy}%, rgba(143,201,182,${intensity * 0.22}), transparent 70%)`;
+
+    // 1: logo (0-2s)
+    {
+      const v = vis(t, 0.05, 2.0, 0.7, 0.3);
+      set($("s1"), v);
+      const k = outExpo(prog(t, 0.05, 1.1));
+      $("logo1").style.transform = `scale(${0.82 + 0.18 * k})`;
+      const w = outCubic(prog(t, 0.55, 1.15));
+      set($("wm1"), w, `translateY(${(1 - w) * 24}px)`);
+    }
+    // 2: tagline (2-4s), second line on the beat at 3s
+    {
+      set($("s2"), vis(t, 2.0, 4.0, 0.01, 0.18), `scale(${1 + 0.02 * prog(t, 2, 4)})`);
+      const a = outExpo(prog(t, 2.0, 2.6)), b = outExpo(prog(t, 3.0, 3.6));
+      set($("l1"), a, `translateY(${(1 - a) * 40}px)`);
+      set($("l2"), b, `translateY(${(1 - b) * 40}px)`);
+    }
+    // 3: showcase (4-12s), one card per bar
+    {
+      set($("s3"), t >= 4 && t < 12 ? 1 : 0);
+      CARDS.forEach((_, i) => {
+        const a = 4 + i * 2, b = a + 2;
+        const el = $("card" + i);
+        if (t < a - 0.01 || t > b) { el.style.opacity = 0; return; }
+        const inn = outExpo(prog(t, a, a + 0.55));
+        const out = inCubic(prog(t, b - 0.22, b));
+        el.style.opacity = Math.min(inn, 1 - out);
+        const frame = el.querySelector(".frame"), label = el.querySelector(".label"), shot = el.querySelector(".shot");
+        frame.style.transform = `translateX(${(1 - inn) * 120 - out * 60}px) scale(${0.96 + 0.04 * inn})`;
+        label.style.transform = `translateY(-50%) translateX(${(1 - inn) * -40}px)`;
+        shot.style.transform = `scale(${1 + 0.035 * prog(t, a, b)})`;
+        shot.style.transformOrigin = "60% 30%";
+      });
+    }
+    // 4: stats (12-16s), one per beat-second
+    {
+      set($("s4"), vis(t, 12.0, 16.0, 0.01, 0.2));
+      const i = clamp(Math.floor(t - 12), 0, 3);
+      const local = t - 12 - i;
+      const k = outExpo(clamp(local / 0.35));
+      const stat = $("stat");
+      stat.textContent = STATS[i];
+      set(stat, k, `scale(${0.92 + 0.08 * k})`);
+      STATS.forEach((_, j) => $("chip" + j).classList.toggle("on", j <= i && t >= 12));
+    }
+    // 5: privacy (16-18s)
+    {
+      set($("s5"), vis(t, 16.0, 18.0, 0.01, 0.22));
+      const a = outExpo(prog(t, 16.0, 16.5)), b = outExpo(prog(t, 16.25, 16.85)), c = outCubic(prog(t, 16.7, 17.2));
+      set($("shield"), a, `scale(${0.8 + 0.2 * a})`);
+      const chk = $("check"); chk.style.strokeDasharray = 12; chk.style.strokeDashoffset = 12 * (1 - outCubic(prog(t, 16.35, 16.8)));
+      set($("p1"), b, `translateY(${(1 - b) * 30}px)`);
+      set($("p2"), c, `translateY(${(1 - c) * 16}px)`);
+    }
+    // 6: end card (18-20s), lands on the impact
+    {
+      set($("s6"), t >= 18 ? 1 : 0);
+      const a = outExpo(prog(t, 18.0, 18.6)), b = outExpo(prog(t, 18.2, 18.8)), c = outCubic(prog(t, 18.45, 18.95)), d = outExpo(prog(t, 18.7, 19.2));
+      set($("logo6"), a, `scale(${0.85 + 0.15 * a})`);
+      set($("e1"), b, `translateY(${(1 - b) * 24}px)`);
+      set($("e2"), c, `translateY(${(1 - c) * 16}px)`);
+      set($("e3"), d, `scale(${0.94 + 0.06 * d})`);
+    }
+    $("fade").style.opacity = inCubic(prog(t, 19.55, 20.0));
+  };
+  window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
+</script>
+</body>
+</html>
