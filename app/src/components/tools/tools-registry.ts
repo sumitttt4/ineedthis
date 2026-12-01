@@ -176,6 +176,15 @@ const BASE_TOOLS: ToolDefinition[] = [
     action: "unlock",
   },
   {
+    id: "pdf-editor",
+    name: "PDF Editor",
+    description: "Add text, white-out, highlights, drawings, images and signatures to any PDF page.",
+    category: "pdf",
+    icon: FilePdfIcon,
+    formats: ["PDF"],
+    action: "pdf-editor",
+  },
+  {
     id: "pdf-rotate",
     name: "Rotate PDF Pages",
     description: "Rotate all, odd, even or chosen pages of a PDF, keeping text sharp.",
@@ -341,6 +350,24 @@ const BASE_TOOLS: ToolDefinition[] = [
   },
 
   // Video & Audio
+  {
+    id: "screenshot-editor",
+    name: "Screenshot Editor",
+    description: "Paste a screenshot and add arrows, boxes, highlights, text and pixelation.",
+    category: "image",
+    icon: ImageIcon,
+    formats: ["PNG", "JPG", "WEBP"],
+    action: "screenshot-editor",
+  },
+  {
+    id: "photo-editor",
+    name: "Photo Editor",
+    description: "Brightness, contrast, saturation, warmth, filters, rotate and flip, with live preview.",
+    category: "image",
+    icon: ImageIcon,
+    formats: ["JPG", "PNG", "WEBP", "HEIC"],
+    action: "photo-editor",
+  },
   {
     id: "image-redact",
     name: "Blur & Redact Image",

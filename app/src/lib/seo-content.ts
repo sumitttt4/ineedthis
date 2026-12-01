@@ -306,6 +306,21 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     uses: ["See what changed between two drafts", "Compare two config files", "Check edits made to a contract"],
   },
 
+  "pdf-editor": {
+    h1: "PDF Editor",
+    intro: "Write on a PDF in your browser: add text, white out mistakes, highlight, draw boxes and arrows, sign with an image of your signature, and save. Free, with no upload and no watermark.",
+    uses: ["Fill in a form that has no fillable fields", "Add a signature and date to a contract", "Mark up a document with comments and highlights"],
+  },
+  "screenshot-editor": {
+    h1: "Screenshot Editor",
+    intro: "Paste a screenshot and mark it up: arrows, boxes, highlights and text to point things out, and pixelation to hide what's private. Copy it back to the clipboard or download a PNG.",
+    uses: ["Point out a bug for a developer or support team", "Explain steps in a how-to or a chat", "Hide names and numbers before sharing a screenshot"],
+  },
+  "photo-editor": {
+    h1: "Photo Editor",
+    intro: "Fix and style a photo in your browser: brightness, contrast, saturation and warmth, one-tap filters like black and white and sepia, plus rotate and flip. Full resolution, nothing uploaded.",
+    uses: ["Brighten a dark phone photo", "Make a black-and-white portrait", "Straighten a photo that was saved sideways"],
+  },
   "pdf-rotate": {
     h1: "Rotate PDF Pages",
     intro: "Turn sideways or upside-down pages the right way up: rotate every page, only odd or even pages, or the ones you pick, and save the PDF without re-rendering it.",

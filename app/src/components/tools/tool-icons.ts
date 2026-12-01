@@ -7,6 +7,7 @@ import {
   ScreenShare, AudioLines, Captions, VolumeX, AudioWaveform, FastForward, RotateCw, Mic, FileArchive, ArrowLeftRight,
   Fingerprint, QrCode, WholeWord, CaseSensitive, Braces, Binary, Link, KeyRound, Clock, Diff, Send,
   KeySquare, Regex, Hash, Pilcrow, Link2, ListFilter, Contrast, FileCode2, RotateCcwSquare, ScanFace, Clapperboard,
+  FilePen, SquarePen, SlidersHorizontal,
 } from "lucide-react";
 
 /**
@@ -14,6 +15,9 @@ import {
  * the same category are easy to tell apart at a glance.
  */
 export const TOOL_ICONS: Record<string, ComponentType<IconProps>> = {
+  "pdf-editor": FilePen,
+  "screenshot-editor": SquarePen,
+  "photo-editor": SlidersHorizontal,
   "pdf-rotate": RotateCcwSquare,
   "image-redact": ScanFace,
   "video-frames": Clapperboard,

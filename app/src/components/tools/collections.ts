@@ -8,14 +8,14 @@ export const EVERYDAY: Array<{ id: string; label: string }> = [
   { id: "pdf-compress", label: "Compress PDF" },
   { id: "pdf-merge", label: "Merge PDF" },
   { id: "pdf-to-docx", label: "PDF to Word" },
+  { id: "pdf-editor", label: "Edit PDF" },
   { id: "images-to-pdf", label: "JPG to PDF" },
   { id: "image-heic", label: "HEIC to JPG" },
   { id: "image-compress-kb", label: "Compress image" },
-  { id: "image-resize", label: "Resize image" },
+  { id: "screenshot-editor", label: "Mark up screenshot" },
   { id: "image-bg-remove", label: "Remove background" },
   { id: "video-compress-mb", label: "Compress video" },
   { id: "audio-extract-convert", label: "MP4 to MP3" },
-  { id: "transcribe-audio", label: "Audio to text" },
   { id: "qr-studio", label: "QR code" },
 ];
 

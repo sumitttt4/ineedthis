@@ -64,6 +64,9 @@ const SLUGS: Record<string, string> = {
   "timestamp-converter": "unix-timestamp-converter",
   "text-diff": "text-diff-checker",
   "p2p-transfer": "send-files-p2p",
+  "pdf-editor": "pdf-editor",
+  "screenshot-editor": "screenshot-editor",
+  "photo-editor": "photo-editor",
   "pdf-rotate": "rotate-pdf",
   "image-redact": "blur-image",
   "video-frames": "extract-frames-from-video",
@@ -194,6 +197,27 @@ export function howItWorks(t: ToolDefinition, presetNote?: string): string[] {
   }
   if (t.category === "text") {
     return ["Type or paste your text.", "Results update instantly as you type.", "Copy the result with one click."];
+  }
+  if (t.id === "pdf-editor") {
+    return [
+      "Open a PDF. Pages are shown right here, nothing is uploaded.",
+      "Pick a tool: text, white-out, highlight, box, arrow, pen or image (for a signature or stamp), then click or drag on the page. Undo with Ctrl+Z.",
+      "Save the PDF. The original pages stay as they were, with your edits on top.",
+    ];
+  }
+  if (t.id === "screenshot-editor") {
+    return [
+      "Paste a screenshot with Ctrl+V (⌘V on Mac), or drop or choose an image.",
+      "Add arrows, boxes, highlights and text, or pixelate anything private. Undo with Ctrl+Z.",
+      "Download a PNG at full resolution or copy it straight to the clipboard.",
+    ];
+  }
+  if (t.id === "photo-editor") {
+    return [
+      "Open a photo: JPG, PNG, WebP or iPhone HEIC.",
+      "Pick a filter or adjust brightness, contrast, saturation and warmth; rotate or flip if needed.",
+      "Save it at full resolution. Nothing is uploaded.",
+    ];
   }
   if (t.id === "pdf-merge") {
     return [
