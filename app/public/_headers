@@ -1,0 +1,10 @@
+# Cloudflare Workers static assets skip next.config.ts headers().
+# Worker scripts need COEP so cross-origin-isolated tool pages can start them.
+/ffmpeg/*
+  Cross-Origin-Embedder-Policy: credentialless
+/_next/static/*
+  Cross-Origin-Embedder-Policy: credentialless
+/qpdf/*
+  Cross-Origin-Embedder-Policy: credentialless
+/pdf.worker.min.mjs
+  Cross-Origin-Embedder-Policy: credentialless

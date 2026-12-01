@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
 
+/** Set at build time; see next.config.ts. */
+const ANALYTICS_ON = !!process.env.NEXT_PUBLIC_CF_BEACON_TOKEN;
+
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How INeedThis handles your data: files are processed on your device and never uploaded. No accounts, no ads, no analytics.",
+  description: "How INeedThis handles your data: files are processed on your device and never uploaded. No accounts, no ads, no tracking.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -39,10 +42,21 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h2>Visit counts</h2>
+      {ANALYTICS_ON ? (
+        <p>
+          We count page views with Cloudflare Web Analytics, a cookieless counter. It doesn&apos;t set cookies, use local storage,
+          fingerprint your browser or build a profile of you, and we only ever see aggregate totals (for example, how many people
+          opened the PDF tools this week). It never sees your files or anything you type.
+        </p>
+      ) : (
+        <p>We don&apos;t run any analytics. There is no visit counter, tracking pixel or tracking script on this site.</p>
+      )}
+
       <h2>What we don&apos;t collect</h2>
       <ul>
         <li>No accounts, sign-ups or email addresses.</li>
-        <li>No advertising, analytics or tracking scripts.</li>
+        <li>No advertising, cookies for tracking, or cross-site tracking scripts.</li>
         <li>No selling or sharing of personal data. We don&apos;t have any to sell.</li>
       </ul>
 

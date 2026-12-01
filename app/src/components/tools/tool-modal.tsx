@@ -12,6 +12,7 @@ import Button from "@/components/_ui/button";
 import { toast } from "@/components/_ui/toaster";
 import { formatBytes, formatDuration } from "@/lib/utils";
 import type { ToolDefinition } from "./tools-registry";
+import { toolSeo } from "@/lib/tool-pages";
 import {
   UploadCloudIcon,
   DownloadIcon,
@@ -63,12 +64,24 @@ import {
   createArchive,
   convertData,
   computeFileHashes,
-  generateQrCode,
-  generateWifiQr,
-  generateUpiQr,
-  generateVcardQr,
 } from "@/engines/data/data-engine";
 import { runEngineAction, WORKER_ACTIONS } from "@/lib/run-engine";
+
+/** Fast client-side check for the video downloader, so obvious mistakes never hit the API. */
+function videoUrlError(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return "That isn't a link. Paste the full address, starting with https://.";
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return "Only http and https links can be downloaded.";
+  if (!/\.[a-z]{2,}$/i.test(url.hostname)) return "That link is incomplete. Paste the full video address.";
+  if (typeof window !== "undefined" && url.hostname.replace(/^www\./, "") === window.location.hostname.replace(/^www\./, "")) {
+    return "That's a link to this site, not a video. Paste a link from YouTube, X, TikTok, Instagram or Reddit.";
+  }
+  return null;
+}
 
 export interface ToolModalProps {
   tool: ToolDefinition | null;
@@ -127,20 +140,10 @@ export default function ToolModal({
   const [targetMb, setTargetMb] = useState<number>(25);
   const [watermarkText, setWatermarkText] = useState("CONFIDENTIAL");
   const [addNumbers, setAddNumbers] = useState(true);
-  const [qrText, setQrText] = useState("https://");
-  const [qrFormat, setQrFormat] = useState<"png" | "svg">("png");
-  const [qrMode, setQrMode] = useState<"text" | "wifi" | "upi" | "vcard">("text");
-  const [wifiSsid, setWifiSsid] = useState("");
-  const [wifiPassword, setWifiPassword] = useState("");
-  const [upiId, setUpiId] = useState("");
-  const [upiName, setUpiName] = useState("");
-  const [vcardName, setVcardName] = useState("");
-  const [vcardPhone, setVcardPhone] = useState("");
   const [dataTargetFormat, setDataTargetFormat] = useState<"json" | "csv" | "xlsx">("csv");
   const [imageFormat, setImageFormat] = useState<"webp" | "jpg" | "png">("webp");
   const [audioFormat, setAudioFormat] = useState<"mp3" | "wav" | "m4a" | "ogg">("mp3");
   const [hashesResult, setHashesResult] = useState<Record<string, string> | null>(null);
-  const [qrPreviewUrl, setQrPreviewUrl] = useState<string | null>(null);
   const [trimStart, setTrimStart] = useState(0);
   const [trimEnd, setTrimEnd] = useState(10);
   const [resizeWidth, setResizeWidth] = useState(1200);
@@ -200,12 +203,32 @@ export default function ToolModal({
     toast(`Downloading ${filename}`, { type: "success" });
   };
 
+  const resolveAbortRef = useRef<AbortController | null>(null);
+  // Abort an in-flight resolve if the dialog or page goes away.
+  useEffect(() => () => resolveAbortRef.current?.abort(), []);
+
+  const cancelResolve = () => {
+    resolveAbortRef.current?.abort();
+  };
+
   const handleResolveAndDownload = async (urlOverride?: string) => {
     const target = (urlOverride || videoUrl).trim();
     if (!target) return;
 
+    // Catch obvious mistakes here, without a round trip to the server.
+    const invalid = videoUrlError(target);
+    if (invalid) {
+      setErrorMsg(invalid);
+      return;
+    }
+
+    resolveAbortRef.current?.abort();
+    const controller = new AbortController();
+    resolveAbortRef.current = controller;
+
     setIsResolvingVideo(true);
     setErrorMsg(null);
+    setVideoData(null);
     setProgress({ state: "processing", percent: 30, message: "Resolving media stream..." });
 
     try {
@@ -217,20 +240,28 @@ export default function ToolModal({
           quality: videoQuality,
           isAudioOnly: videoFormat === "mp3",
         }),
+        signal: controller.signal,
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to resolve video stream.");
+        throw new Error(data.error || "Couldn't find a downloadable video at that link.");
       }
 
       setVideoData(data);
-      toast(`1-Tap: Downloading ${data.title.slice(0, 28)}...`, { type: "success" });
+      toast(`Downloading ${data.title.slice(0, 28)}…`, { type: "success" });
       handleDownloadVideo(data.url, data.title);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Error resolving video.");
-      toast("Download error", { description: String(err), type: "error" });
+      if (controller.signal.aborted) {
+        setProgress({ state: "idle", percent: 0, message: "Ready" });
+        toast("Download cancelled", { type: "info" });
+        return;
+      }
+      const msg = err instanceof Error ? err.message : "Error resolving video.";
+      setErrorMsg(msg);
+      toast("Download error", { description: msg, type: "error" });
     } finally {
+      if (resolveAbortRef.current === controller) resolveAbortRef.current = null;
       setIsResolvingVideo(false);
     }
   };
@@ -238,8 +269,8 @@ export default function ToolModal({
   const handlePasteClipboard = async () => {
     try {
       const text = await navigator.clipboard.readText();
-      if (text && text.startsWith("http")) {
-        const trimmed = text.trim();
+      const trimmed = text?.trim() ?? "";
+      if (/^https?:\/\//i.test(trimmed)) {
         setVideoUrl(trimmed);
         toast("Link pasted. Starting your download.");
         handleResolveAndDownload(trimmed);
@@ -359,8 +390,16 @@ export default function ToolModal({
     }
 
     const activeFiles = overrideFiles || files;
-    if (tool.id !== "screen-recorder" && tool.id !== "qr-studio" && activeFiles.length === 0) {
-      setErrorMsg("Please select at least one file to process.");
+    if (tool.id === "pdf-merge" && activeFiles.length < 2) {
+      setErrorMsg(
+        activeFiles.length === 0
+          ? "Select at least 2 PDF files to merge."
+          : "Select at least 2 PDF files to merge. Choose them together in the file picker."
+      );
+      return;
+    }
+    if (tool.id !== "screen-recorder" && activeFiles.length === 0) {
+      setErrorMsg("Choose a file to get started.");
       return;
     }
 
@@ -648,47 +687,6 @@ export default function ToolModal({
           }
           break;
         }
-        case "qr-studio": {
-          let qrRes: TaskResult;
-          if (qrMode === "wifi") {
-            if (!wifiSsid.trim()) throw new Error("Enter a Wi‑Fi network name (SSID).");
-            qrRes = await generateWifiQr(wifiSsid.trim(), wifiPassword, "WPA", false);
-          } else if (qrMode === "upi") {
-            if (!upiId.trim()) throw new Error("Enter a UPI ID.");
-            qrRes = await generateUpiQr(upiId.trim(), upiName.trim() || "Payee");
-          } else if (qrMode === "vcard") {
-            if (!vcardName.trim()) throw new Error("Enter a contact name.");
-            const parts = vcardName.trim().split(/\s+/);
-            const firstName = parts[0] ?? "";
-            const lastName = parts.slice(1).join(" ") || "-";
-            qrRes = await generateVcardQr({
-              firstName,
-              lastName,
-              phone: vcardPhone.trim() || undefined,
-            });
-          } else {
-            qrRes = await generateQrCode({
-              content: qrText || "https://example.com",
-              format: qrFormat,
-              size: 512,
-            });
-          }
-          // Re-encode to requested format when helpers default to PNG
-          if (qrFormat === "svg" && qrMode !== "text") {
-            const content =
-              qrMode === "wifi"
-                ? `WIFI:T:WPA;S:${wifiSsid};P:${wifiPassword};H:false;;`
-                : qrMode === "upi"
-                  ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName || "Payee")}`
-                  : undefined;
-            if (content) {
-              qrRes = await generateQrCode({ content, format: "svg", size: 512 });
-            }
-          }
-          res = qrRes;
-          setQrPreviewUrl(URL.createObjectURL(qrRes.data as Blob));
-          break;
-        }
         default: {
           if (!extra) throw new Error(`Tool "${tool.id}" is not implemented yet.`);
           res = await extra.run(activeFiles, extraOpts, (p) => setProgress(p));
@@ -729,7 +727,6 @@ export default function ToolModal({
       setResult(null);
       setErrorMsg(null);
       setHashesResult(null);
-      setQrPreviewUrl(null);
       setVideoData(null);
       setVideoUrl("");
       setProgress({ state: "idle", percent: 0, message: "Ready" });
@@ -739,7 +736,6 @@ export default function ToolModal({
         init.length > 0 &&
         tool &&
         tool.id !== "screen-recorder" &&
-        tool.id !== "qr-studio" &&
         tool.id !== "universal-video-downloader" &&
         !EXTRA_TOOLS[tool.id]?.manual &&
         !OPTION_FIRST.has(tool.id) &&
@@ -825,7 +821,7 @@ export default function ToolModal({
     <Frame
       open={open}
       onClose={onClose}
-      title={tool.name}
+      title={toolSeo(tool).h1}
       description={tool.description}
       maxWidth={WIDE_TOOLS.has(tool.id) ? "sm:max-w-[920px]" : undefined}
       footer={
@@ -845,25 +841,8 @@ export default function ToolModal({
               </Button>
             )}
 
-            {Panel ? null : tool.id === "universal-video-downloader" ? (
-              <Button
-                variant="primary"
-                onClick={() => handleResolveAndDownload()}
-                disabled={isResolvingVideo || !videoUrl.trim()}
-              >
-                {isResolvingVideo ? (
-                  <>
-                    <RefreshCwIcon className="size-3.5 animate-spin" />
-                    Downloading...
-                  </>
-                ) : (
-                  <>
-                    <DownloadIcon className="size-3.5" />
-                    1-Tap Download
-                  </>
-                )}
-              </Button>
-            ) : tool.id === "screen-recorder" ? (
+            {/* Panels and the video downloader carry their own primary action. */}
+            {Panel || tool.id === "universal-video-downloader" ? null : tool.id === "screen-recorder" ? (
               isRecording ? (
                 <Button variant="danger" onClick={stopScreenRecording}>
                   Stop & Save Recording
@@ -920,7 +899,7 @@ export default function ToolModal({
         {/* Panels use randomness / the clock, so render them only in the browser. */}
         {Panel && (mounted ? <Panel /> : <div className="h-64 animate-pulse rounded-xl bg-muted" aria-hidden="true" />)}
 
-        {!Panel && tool.id !== "screen-recorder" && tool.id !== "qr-studio" && tool.id !== "universal-video-downloader" && (
+        {!Panel && tool.id !== "screen-recorder" && tool.id !== "universal-video-downloader" && (
           <div
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
@@ -1300,120 +1279,6 @@ export default function ToolModal({
           </div>
         )}
 
-        {tool.id === "qr-studio" && (
-          <div className="border-border bg-card flex flex-col gap-3 rounded-xl border p-4 shadow-sm">
-            <div className="flex flex-wrap gap-1.5">
-              {([
-                ["text", "Text / URL"],
-                ["wifi", "Wi‑Fi"],
-                ["upi", "UPI"],
-                ["vcard", "vCard"],
-              ] as const).map(([id, label]) => (
-                <Button
-                  key={id}
-                  variant={qrMode === id ? "primary" : "secondary"}
-                  size="xs"
-                  onClick={() => setQrMode(id)}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-            {qrMode === "text" && (
-              <>
-                <label className="text-[13px] font-medium">QR Code Content</label>
-                <input
-                  type="text"
-                  value={qrText}
-                  onChange={(e) => setQrText(e.target.value)}
-                  placeholder="URL or plain text"
-                  className="border-input bg-background rounded-lg border px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-primary/50"
-                />
-              </>
-            )}
-            {qrMode === "wifi" && (
-              <div className="grid gap-2 sm:grid-cols-2">
-                <input
-                  type="text"
-                  value={wifiSsid}
-                  onChange={(e) => setWifiSsid(e.target.value)}
-                  placeholder="Network SSID"
-                  className="border-input bg-background rounded-lg border px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-primary/50"
-                />
-                <input
-                  type="text"
-                  value={wifiPassword}
-                  onChange={(e) => setWifiPassword(e.target.value)}
-                  placeholder="Password"
-                  className="border-input bg-background rounded-lg border px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-primary/50"
-                />
-              </div>
-            )}
-            {qrMode === "upi" && (
-              <div className="grid gap-2 sm:grid-cols-2">
-                <input
-                  type="text"
-                  value={upiId}
-                  onChange={(e) => setUpiId(e.target.value)}
-                  placeholder="name@upi"
-                  className="border-input bg-background rounded-lg border px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-primary/50"
-                />
-                <input
-                  type="text"
-                  value={upiName}
-                  onChange={(e) => setUpiName(e.target.value)}
-                  placeholder="Payee name"
-                  className="border-input bg-background rounded-lg border px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-primary/50"
-                />
-              </div>
-            )}
-            {qrMode === "vcard" && (
-              <div className="grid gap-2 sm:grid-cols-2">
-                <input
-                  type="text"
-                  value={vcardName}
-                  onChange={(e) => setVcardName(e.target.value)}
-                  placeholder="Full name"
-                  className="border-input bg-background rounded-lg border px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-primary/50"
-                />
-                <input
-                  type="text"
-                  value={vcardPhone}
-                  onChange={(e) => setVcardPhone(e.target.value)}
-                  placeholder="Phone"
-                  className="border-input bg-background rounded-lg border px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-primary/50"
-                />
-              </div>
-            )}
-            <div className="flex items-center gap-3">
-              <label className="text-[12px] text-muted-foreground">Output Format:</label>
-              <div className="flex gap-1.5">
-                {(["png", "svg"] as const).map((fmt) => (
-                  <Button
-                    key={fmt}
-                    variant={qrFormat === fmt ? "primary" : "secondary"}
-                    size="xs"
-                    onClick={() => setQrFormat(fmt)}
-                  >
-                    {fmt.toUpperCase()}
-                  </Button>
-                ))}
-              </div>
-            </div>
-            {qrPreviewUrl && (
-              <div className="flex flex-col items-center gap-2 p-2">
-                {/* Blob URL preview — next/image can't optimise object URLs. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={qrPreviewUrl}
-                  alt="Generated QR"
-                  className="size-48 rounded-lg border border-border p-2 bg-white"
-                />
-              </div>
-            )}
-          </div>
-        )}
-
         {tool.id === "data-convert" && (
           <div className="border-border bg-card flex flex-col gap-2 rounded-xl border p-4 shadow-sm">
             <label className="text-[13px] font-medium">Convert Tabular Data To:</label>
@@ -1503,12 +1368,15 @@ export default function ToolModal({
               <label className="text-[13px] font-medium text-foreground">
                 Paste Video Link
               </label>
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
+              <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                <div className="relative min-w-0 basis-full sm:basis-auto sm:flex-1">
                   <input
                     type="url"
                     value={videoUrl}
-                    onChange={(e) => setVideoUrl(e.target.value)}
+                    onChange={(e) => {
+                      setVideoUrl(e.target.value);
+                      setErrorMsg(null);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault();
@@ -1534,33 +1402,38 @@ export default function ToolModal({
                   size="md"
                   type="button"
                   onClick={handlePasteClipboard}
+                  disabled={isResolvingVideo}
                   title="Paste link from clipboard and download in 1-tap"
                 >
                   <CopyIcon className="size-3.5" />
                   Paste
                 </Button>
 
-                <Button
-                  variant="primary"
-                  size="md"
-                  type="button"
-                  onClick={() => handleResolveAndDownload()}
-                  disabled={isResolvingVideo || !videoUrl.trim()}
-                >
-                  {isResolvingVideo ? (
-                    <>
-                      <RefreshCwIcon className="size-3.5 animate-spin" />
-                      Downloading...
-                    </>
-                  ) : (
-                    <>
-                      <DownloadIcon className="size-3.5" />
-                      1-Tap Download
-                    </>
-                  )}
-                </Button>
+                {isResolvingVideo ? (
+                  <Button variant="secondary" size="md" type="button" onClick={cancelResolve}>
+                    <RefreshCwIcon className="size-3.5 animate-spin" aria-hidden="true" />
+                    Cancel
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="md"
+                    type="button"
+                    onClick={() => handleResolveAndDownload()}
+                    disabled={!videoUrl.trim()}
+                  >
+                    <DownloadIcon className="size-3.5" aria-hidden="true" />
+                    Download
+                  </Button>
+                )}
               </div>
             </div>
+
+            {isResolvingVideo && (
+              <p role="status" className="-mt-2 text-[12px] text-muted-foreground">
+                Finding the video… this can take a few seconds. Press Cancel to stop.
+              </p>
+            )}
 
             {/* Format & Quality selectors */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">

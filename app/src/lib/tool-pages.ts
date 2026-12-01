@@ -138,9 +138,46 @@ export function categorySlug(category: ToolCategory | "all"): CategorySlug | nul
   return hit ?? null;
 }
 
+/**
+ * Where a sidebar category goes. Every category has a real URL so the address bar, the
+ * heading and the back button agree: "all" is the home page, P2P has a single tool page,
+ * the rest have landing pages.
+ */
+export function categoryHref(category: ToolCategory | "all"): string {
+  if (category === "all") return "/";
+  if (category === "p2p") return `/${toolSlug("p2p-transfer")}`;
+  const slug = categorySlug(category);
+  return slug ? `/${slug}` : "/";
+}
+
+/** File tools that wait for you: pick a file, adjust, then press the button. */
+const ADJUST_THEN_RUN = new Set([
+  "image-crop", "image-text", "image-colors", "screenshot-beautify", "pdf-organize", "video-speed",
+  "video-rotate", "audio-trim", "image-bg-remove", "image-passport", "image-compress-kb", "video-compress-mb",
+]);
+/** File tools with options that apply the moment a file is chosen, so set them first. */
+const OPTIONS_FIRST = new Set([
+  "images-to-pdf", "pdf-watermark", "pdf-unlock", "pdf-sign", "image-heic", "image-resize", "video-trim",
+  "audio-extract-convert", "data-convert", "image-convert",
+]);
+
 export function howItWorks(t: ToolDefinition): string[] {
+  if (t.id === "uuid-password") {
+    return [
+      "Pick a length and the character sets you want. At least one set always stays on.",
+      "Passwords and UUID v4s come from your browser's crypto.getRandomValues(), never a server.",
+      "Copy one, or generate up to 500 UUIDs and copy them all at once.",
+    ];
+  }
   if (t.category === "text") {
     return ["Type or paste your text.", "Results update instantly as you type.", "Copy the result with one click."];
+  }
+  if (t.id === "pdf-merge") {
+    return [
+      "Choose two or more PDF files. They are merged in the order you pick them.",
+      "The pages are combined right in your browser as soon as the files are chosen.",
+      "Preview the merged PDF, then download it. Nothing is uploaded.",
+    ];
   }
   if (t.id === "text-to-image") {
     return ["Type your message or quote.", "Pick a background, font and size.", "Share it directly, or download the PNG."];
@@ -156,20 +193,20 @@ export function howItWorks(t: ToolDefinition): string[] {
     return ["Allow access when your browser asks.", "Record, then stop when you're done.", "Save the recording to your device."];
   }
   if (t.id === "qr-studio") {
-    return ["Choose text, Wi‑Fi, UPI or contact.", "Fill in the details.", "Download the QR code as PNG or SVG."];
+    return ["Choose text, Wi‑Fi, UPI or contact.", "Fill in the details. The preview updates as you type.", "Download the QR code as PNG or SVG."];
   }
   if (t.id === "universal-video-downloader") {
-    return ["Paste a public video link.", "Pick quality or audio only.", "Download the file."];
+    return ["Paste a public video link.", "Pick MP4 quality or MP3 audio.", "Download the file. You can cancel at any time."];
   }
   if (t.id === "p2p-transfer") {
-    return ["Create an offer on the sending device.", "Paste the answer from the receiving device.", "Send files directly, browser to browser."];
+    return ["Select the file(s) to send.", "Create an invite and share it with the receiver.", "Paste their answer to connect, then files go browser to browser."];
   }
   const formats = t.formats.slice(0, 3).join(", ");
-  return [
-    `Drop your ${formats} file${t.formats.length > 1 ? "s" : ""} or click to choose.`,
-    "Adjust the options if you want. Sensible defaults are already set.",
-    "Preview the result, then download it. Nothing is uploaded.",
-  ];
+  const drop = `Drop your ${formats} file${t.formats.length > 1 ? "s" : ""} or click to choose.`;
+  const finish = "Preview the result, then download it. Nothing is uploaded.";
+  if (ADJUST_THEN_RUN.has(t.id)) return [drop, "Adjust the options, then press Process.", finish];
+  if (OPTIONS_FIRST.has(t.id)) return ["Set the options first. Sensible defaults are already chosen.", drop, finish];
+  return [drop, "It's processed in your browser the moment you choose it.", finish];
 }
 
 export function faq(t: ToolDefinition): Array<{ q: string; a: string }> {

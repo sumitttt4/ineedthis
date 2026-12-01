@@ -145,6 +145,31 @@ function drawText(ctx: CanvasRenderingContext2D, W: number, H: number, L: Layout
   }
 }
 
+/**
+ * "ineedthis-small-steps-every-day.png". ASCII only: browsers and file systems disagree on
+ * non-Latin names (Chrome on Linux saves a Hindi name as a bare "download" with no extension),
+ * so accents are folded ("café" → "cafe"), anything else becomes a separator, separators are
+ * collapsed and trimmed, and a slug with fewer than 2 letters or digits (emoji-only, Hindi,
+ * Chinese…) falls back to "ineedthis-card-YYYYMMDD-HHmm.png".
+ */
+export function cardFileName(text: string, now = new Date()): string {
+  const slug = text
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
+    .toLowerCase()
+    .split(/\s+/)
+    .slice(0, 5)
+    .join("-")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/, "");
+  if ((slug.match(/[a-z0-9]/g)?.length ?? 0) >= 2) return `ineedthis-${slug}.png`;
+  const p = (n: number) => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}`;
+  return `ineedthis-card-${stamp}.png`;
+}
+
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
@@ -225,7 +250,7 @@ export default function QuoteCard() {
     return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Export failed"))), "image/png"));
   }, [bg.id, font, layout, size, text]);
 
-  const fileName = `ineedthis-${(text.trim().split(/\s+/).slice(0, 4).join("-") || "card").replace(/[^\p{L}\p{N}-]+/gu, "").toLowerCase()}.png`;
+  const fileName = useMemo(() => cardFileName(text), [text]);
   const flash = (m: string) => {
     setNote(m);
     setTimeout(() => setNote(""), 2200);
@@ -288,8 +313,12 @@ export default function QuoteCard() {
       <div className="flex flex-col gap-3 md:order-2">
         <div
           ref={stageRef}
-          className="relative w-full overflow-hidden rounded-xl border border-border shadow-sm"
-          style={{ aspectRatio: `${size.w} / ${size.h}`, maxHeight: "62vh", background: bg.id === "white" ? "#fff" : "#000" }}
+          // The shader canvas sits at z-index -1 inside its own wrapper; `isolate` keeps it in this
+          // stage's stacking context so the stage background can never paint over it. Under the
+          // canvas we paint the background's own gradient, not black: until WebGL presents a frame
+          // (or if the GPU drops the layer), the preview still shows the chosen background.
+          className="relative isolate w-full overflow-hidden rounded-xl border border-border shadow-sm"
+          style={{ aspectRatio: `${size.w} / ${size.h}`, maxHeight: "62vh", background: bg.swatch }}
         >
           {stageW > 0 && bg.id !== "white" && bg.id !== "black" && (
             <ShaderBg key={`${bg.id}-${sizeId}`} id={bg.id} frame={frame} pixelRatio={pixelRatio} maxPixels={size.w * size.h} />

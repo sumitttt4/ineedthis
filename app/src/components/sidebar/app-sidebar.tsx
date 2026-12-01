@@ -20,7 +20,8 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { CATEGORIES, type ToolCategory } from "@/components/tools/tools-registry";
+import { CATEGORIES, TOOLS, type ToolCategory } from "@/components/tools/tools-registry";
+import { toolSeo } from "@/lib/tool-pages";
 import {
   CameraIcon,
   QrCodeIcon,
@@ -36,11 +37,15 @@ const MakerMesh = dynamic(() => import("@/components/shaders/maker-mesh"), {
 const PORTFOLIO_URL = "https://sumitsharma.pro";
 const X_URL = "https://x.com/sumitthq";
 
+// Labels come from the same source as each tool page's H1 and breadcrumb.
 const QUICK_LAUNCH = [
-  { id: "universal-video-downloader", label: "Video downloader", icon: VideoIcon },
-  { id: "screen-recorder", label: "Screen recorder", icon: CameraIcon },
-  { id: "qr-studio", label: "QR code studio", icon: QrCodeIcon },
-] as const;
+  { id: "universal-video-downloader", icon: VideoIcon },
+  { id: "screen-recorder", icon: CameraIcon },
+  { id: "qr-studio", icon: QrCodeIcon },
+].map((q) => {
+  const tool = TOOLS.find((t) => t.id === q.id);
+  return { ...q, label: tool ? toolSeo(tool).h1 : q.id };
+});
 
 export interface AppSidebarProps {
   activeCategory: ToolCategory | "all";

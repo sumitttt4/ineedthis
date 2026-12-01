@@ -18,6 +18,16 @@ export function siteUrl(): URL {
 }
 
 /**
+ * Absolute URL for a path on this site, in the exact form Next.js renders in
+ * <link rel="canonical">: the home page is the bare origin ("https://ineedthis.site"),
+ * every other page has no trailing slash. Sitemap, JSON-LD and llms.txt all use this,
+ * so search engines never see two spellings of the same page.
+ */
+export function absoluteUrl(path = "/"): string {
+  return new URL(path, siteUrl()).toString().replace(/\/$/, "");
+}
+
+/**
  * Where "Request a feature" sends people. Set REQUEST_EMAIL to your address to
  * enable the email button (it is shown publicly). X DMs always work.
  */

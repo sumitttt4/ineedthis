@@ -6,9 +6,10 @@
  * leaves the browser.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Button from "@/components/_ui/button";
+import QrStudio from "./qr-studio";
 
 /* ------------------------------------------------------------------ */
 /* Shared bits                                                          */
@@ -483,6 +484,8 @@ function Generators() {
   const [len, setLen] = useState(20);
   const [opts, setOpts] = useState({ lower: true, upper: true, digits: true, symbols: true });
   const [pw, setPw] = useState(() => makePassword(20, { lower: true, upper: true, digits: true, symbols: true }));
+  const uid = useId();
+  const activeSets = (Object.keys(SETS) as Array<keyof typeof SETS>).filter((k) => opts[k]).length;
   const pool = (Object.keys(SETS) as Array<keyof typeof SETS>).filter((k) => opts[k]).reduce((n, k) => n + SETS[k].length, 0);
   const bits = pool ? Math.round(len * Math.log2(pool)) : 0;
   const strength = bits >= 100 ? "Very strong" : bits >= 70 ? "Strong" : bits >= 50 ? "Fair" : "Weak";
@@ -496,7 +499,12 @@ function Generators() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <code className="min-w-0 flex-1 break-all rounded-lg border border-border bg-background px-3 py-2 font-mono text-[14px]">{pw}</code>
+          <code
+            aria-live="polite"
+            className="min-h-[2.375rem] min-w-0 flex-1 break-all rounded-lg border border-border bg-background px-3 py-2 font-mono text-[14px] leading-snug"
+          >
+            {pw}
+          </code>
           <CopyButton text={pw} />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -505,15 +513,36 @@ function Generators() {
             <input type="range" min={8} max={64} value={len} onChange={(e) => setLen(Number(e.target.value))} className="accent-[var(--primary)]" />
             <span className="w-6 tabular-nums text-foreground">{len}</span>
           </label>
-          {(Object.keys(SETS) as Array<keyof typeof SETS>).map((k) => (
-            <Button key={k} size="xs" variant={opts[k] ? "primary" : "secondary"} aria-pressed={opts[k]} onClick={() => setOpts({ ...opts, [k]: !opts[k] })}>
-              {k === "lower" ? "a–z" : k === "upper" ? "A–Z" : k === "digits" ? "0–9" : "!@#"}
-            </Button>
-          ))}
+          {(Object.keys(SETS) as Array<keyof typeof SETS>).map((k) => {
+            const lastOn = opts[k] && activeSets === 1;
+            return (
+              <Button
+                key={k}
+                size="xs"
+                variant={opts[k] ? "primary" : "secondary"}
+                aria-pressed={opts[k]}
+                aria-disabled={lastOn || undefined}
+                aria-describedby={lastOn ? `${uid}-sets` : undefined}
+                title={lastOn ? "Keep at least one character set enabled" : undefined}
+                className={lastOn ? "cursor-not-allowed" : undefined}
+                onClick={() => {
+                  if (lastOn) return;
+                  const next = { ...opts, [k]: !opts[k] };
+                  setOpts(next);
+                  setPw(makePassword(len, next));
+                }}
+              >
+                {k === "lower" ? "a–z" : k === "upper" ? "A–Z" : k === "digits" ? "0–9" : "!@#"}
+              </Button>
+            );
+          })}
           <Button size="xs" onClick={() => setPw(makePassword(len, opts))}>
             Generate
           </Button>
         </div>
+        <p id={`${uid}-sets`} className={`text-[11px] text-muted-foreground ${activeSets === 1 ? "" : "invisible"}`}>
+          Keep at least one character set enabled.
+        </p>
       </section>
       <section className="flex flex-col gap-2 border-t border-border pt-4">
         <div className="flex items-center justify-between">
@@ -874,9 +903,10 @@ const TranscribeText = () => <Transcriber mode="text" />;
 const SubtitleGenerator = () => <Transcriber mode="subtitles" />;
 
 /** Panels that need a wider dialog. */
-export const WIDE_TOOLS = new Set(["text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles"]);
+export const WIDE_TOOLS = new Set(["qr-studio", "text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles"]);
 
 export const PANEL_TOOLS: Record<string, React.ComponentType> = {
+  "qr-studio": QrStudio,
   "text-to-image": QuoteCard,
   "transcribe-audio": TranscribeText,
   "auto-subtitles": SubtitleGenerator,

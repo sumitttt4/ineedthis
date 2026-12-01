@@ -1,12 +1,12 @@
 import { TOOLS, CATEGORIES } from "@/components/tools/tools-registry";
-import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, absoluteUrl } from "@/lib/site";
 import { toolSeo, toolSlug, categorySlug } from "@/lib/tool-pages";
 
 // /llms.txt: a plain-text map of the site for AI assistants and answer engines (llmstxt.org).
 export const dynamic = "force-static";
 
 export function GET() {
-  const at = (p: string) => new URL(p, siteUrl()).toString();
+  const at = absoluteUrl;
   const sections = CATEGORIES.filter((c) => c.id !== "all").map((c) => {
     const tools = TOOLS.filter((t) => t.category === c.id);
     const slug = categorySlug(c.id);

@@ -12,6 +12,48 @@ import {
 import { P2PTransfer } from "@/engines/data/data-engine";
 import { formatBytes } from "@/lib/utils";
 
+/**
+ * Checks a pasted connection code before WebRTC sees it, so the user gets a plain answer
+ * ("that's not a full code", "that's an offer, not an answer") instead of a parser error.
+ */
+function signalError(raw: string, expected: "offer" | "answer"): string | null {
+  const who = expected === "answer" ? "receiver" : "sender";
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return `Invalid connection code. Paste the full ${expected} from the ${who}.`;
+  }
+  const sig = parsed as { type?: unknown; sdp?: unknown } | null;
+  if (!sig || typeof sig.sdp !== "string" || !sig.sdp.startsWith("v=") || (sig.type !== "offer" && sig.type !== "answer")) {
+    return `Invalid connection code. Paste the full ${expected} from the ${who}.`;
+  }
+  if (sig.type !== expected) {
+    return expected === "answer"
+      ? "That's an offer, not an answer. Paste the answer the receiver sends back."
+      : "That's an answer, not an offer. Paste the offer the sender created.";
+  }
+  return null;
+}
+
+function Step({ n, done, active, children }: { n: number; done: boolean; active: boolean; children: React.ReactNode }) {
+  return (
+    <li
+      aria-current={active ? "step" : undefined}
+      className={`flex items-center gap-2 text-[13px] ${active ? "font-semibold text-foreground" : done ? "text-foreground" : "text-muted-foreground"}`}
+    >
+      <span
+        className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums ${
+          done ? "bg-success text-white" : active ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
+        }`}
+      >
+        {done ? "✓" : n}
+      </span>
+      {children}
+    </li>
+  );
+}
+
 export default function P2PPanel() {
   const [role, setRole] = useState<"send" | "receive">("send");
   const [connected, setConnected] = useState(false);
@@ -21,6 +63,8 @@ export default function P2PPanel() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [status, setStatus] = useState("Idle. Pick a role to start.");
   const [busy, setBusy] = useState(false);
+  /** Inline problem with the pasted code, shown next to the box it's about. */
+  const [signalProblem, setSignalProblem] = useState<string | null>(null);
   const transferRef = useRef<P2PTransfer | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -37,6 +81,7 @@ export default function P2PPanel() {
     setConnected(false);
     setTransferredPercent(0);
     setLocalSignal("");
+    setSignalProblem(null);
     setBusy(false);
   };
 
@@ -109,10 +154,21 @@ export default function P2PPanel() {
   };
 
   const applyRemoteAnswer = async () => {
-    if (!transferRef.current || !remoteSignal.trim()) {
-      toast("Paste the receiver answer first", { type: "info" });
+    // Check prerequisites and the code's shape separately, so each gets an accurate message.
+    if (!transferRef.current || !localSignal) {
+      setSignalProblem("Create an offer first before applying an answer.");
       return;
     }
+    if (!remoteSignal.trim()) {
+      setSignalProblem("Paste the receiver's answer first.");
+      return;
+    }
+    const problem = signalError(remoteSignal.trim(), "answer");
+    if (problem) {
+      setSignalProblem(problem);
+      return;
+    }
+    setSignalProblem(null);
     setBusy(true);
     try {
       await transferRef.current.applyAnswer(remoteSignal.trim());
@@ -131,9 +187,15 @@ export default function P2PPanel() {
 
   const acceptRemoteOffer = async () => {
     if (!remoteSignal.trim()) {
-      toast("Paste the sender offer first", { type: "info" });
+      setSignalProblem("Paste the sender's offer first.");
       return;
     }
+    const problem = signalError(remoteSignal.trim(), "offer");
+    if (problem) {
+      setSignalProblem(problem);
+      return;
+    }
+    setSignalProblem(null);
     setBusy(true);
     setStatus("Accepting offer & creating answer…");
     try {
@@ -213,6 +275,22 @@ export default function P2PPanel() {
           </button>
         </div>
 
+        <ol aria-label="Steps" className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
+          {role === "send" ? (
+            <>
+              <Step n={1} done={!!selectedFile} active={!selectedFile}>Select a file</Step>
+              <Step n={2} done={!!localSignal} active={!!selectedFile && !localSignal}>Create invite &amp; send it</Step>
+              <Step n={3} done={connected} active={!!localSignal && !connected}>Paste their answer to connect</Step>
+            </>
+          ) : (
+            <>
+              <Step n={1} done={!!localSignal} active={!localSignal}>Paste the sender&apos;s invite</Step>
+              <Step n={2} done={connected} active={!!localSignal && !connected}>Send your answer back</Step>
+              <Step n={3} done={transferredPercent >= 100} active={connected && transferredPercent < 100}>Receive the file</Step>
+            </>
+          )}
+        </ol>
+
         <div className="mt-5 rounded-xl bg-secondary/50 p-4 border border-border">
           <p className="text-[12px] text-muted-foreground font-medium">Status</p>
           <p className="text-[14px] font-semibold text-foreground mt-1">{status}</p>
@@ -263,16 +341,27 @@ export default function P2PPanel() {
             </p>
           </button>
           <div className="flex flex-wrap gap-2 justify-center mt-2">
-            <Button variant="primary" size="sm" disabled={busy || !selectedFile} onClick={startSendOffer}>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={busy || !selectedFile}
+              aria-describedby={!selectedFile ? "p2p-offer-hint" : undefined}
+              onClick={startSendOffer}
+            >
               Create Offer
             </Button>
-            <Button variant="secondary" size="sm" disabled={busy || !remoteSignal.trim()} onClick={applyRemoteAnswer}>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={applyRemoteAnswer}>
               Apply Answer
             </Button>
             <Button variant="ghost" size="sm" onClick={resetTransfer}>
               Reset
             </Button>
           </div>
+          {!selectedFile && (
+            <p id="p2p-offer-hint" className="text-[12px] text-muted-foreground">
+              Choose a file first. The offer describes the file you&apos;re about to send.
+            </p>
+          )}
         </div>
       ) : (
         <div className="border-border bg-card/60 rounded-2xl border-2 border-dashed p-8 text-center flex flex-col items-center justify-center gap-3">
@@ -283,7 +372,7 @@ export default function P2PPanel() {
             Paste the sender offer, then share your answer back
           </p>
           <div className="flex flex-wrap gap-2 justify-center mt-2">
-            <Button variant="primary" size="sm" disabled={busy || !remoteSignal.trim()} onClick={acceptRemoteOffer}>
+            <Button variant="primary" size="sm" disabled={busy} onClick={acceptRemoteOffer}>
               Accept Offer & Create Answer
             </Button>
             <Button variant="ghost" size="sm" onClick={resetTransfer}>
@@ -319,16 +408,27 @@ export default function P2PPanel() {
         </div>
 
         <div className="border-border bg-card rounded-2xl border p-4 flex flex-col gap-2">
-          <label className="text-[13px] font-medium">
+          <label htmlFor="p2p-remote" className="text-[13px] font-medium">
             {role === "send" ? "Paste receiver answer" : "Paste sender offer"}
           </label>
           <textarea
+            id="p2p-remote"
             value={remoteSignal}
-            onChange={(e) => setRemoteSignal(e.target.value)}
+            onChange={(e) => {
+              setRemoteSignal(e.target.value);
+              setSignalProblem(null);
+            }}
             rows={8}
-            className="border-input bg-background rounded-lg border px-3 py-2 text-[11px] font-mono outline-none focus:ring-2 focus:ring-primary/50 resize-y min-h-32"
-            placeholder="Paste the remote SDP JSON here"
+            aria-invalid={signalProblem ? true : undefined}
+            aria-describedby={signalProblem ? "p2p-remote-error" : undefined}
+            className="border-input bg-background rounded-lg border px-3 py-2 text-[11px] font-mono outline-none focus:ring-2 focus:ring-primary/50 resize-y min-h-32 aria-[invalid=true]:border-destructive"
+            placeholder={role === "send" ? "Paste the answer the receiver sends you" : "Paste the offer the sender sends you"}
           />
+          {signalProblem && (
+            <p id="p2p-remote-error" role="alert" className="text-[12px] text-destructive">
+              {signalProblem}
+            </p>
+          )}
         </div>
       </div>
     </div>

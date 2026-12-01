@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono } from "next/font/google";
-import { OWNER_SITE, OWNER_X_HANDLE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/site";
+import { OWNER_SITE, OWNER_X_HANDLE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, absoluteUrl, siteUrl } from "@/lib/site";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
@@ -89,26 +89,37 @@ export default function RootLayout({
                 "@context": "https://schema.org",
                 "@type": "WebSite",
                 name: SITE_NAME,
-                url: siteUrl().toString(),
+                url: absoluteUrl("/"),
                 description: SITE_DESCRIPTION,
               },
               {
                 "@context": "https://schema.org",
                 "@type": "Organization",
                 name: SITE_NAME,
-                url: siteUrl().toString(),
-                logo: new URL("/icon-512.png", siteUrl()).toString(),
+                url: absoluteUrl("/"),
+                logo: absoluteUrl("/icon-512.png"),
                 founder: { "@type": "Person", name: "Sumit Sharma", url: OWNER_SITE },
                 sameAs: [`https://x.com/${OWNER_X_HANDLE}`],
               },
             ]).replace(/</g, "\\u003c"),
           }}
         />
+        {process.env.NEXT_PUBLIC_CF_BEACON_TOKEN && (
+          // Cloudflare Web Analytics: cookieless aggregate page views, no PII. Only on when a token is set.
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: process.env.NEXT_PUBLIC_CF_BEACON_TOKEN, spa: true })}
+          />
+        )}
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem
-          disableTransitionOnChange={false}
+          // Kill transitions for the frame the theme class flips. Otherwise every surface with a
+          // background-color transition animates between token sets, and GPU-composited Chrome
+          // can leave the header search, theme button and hero dropzone painted in the old theme.
+          disableTransitionOnChange
         >
           {children}
         </ThemeProvider>

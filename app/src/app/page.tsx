@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AppSidebar from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import Header from "@/components/header/header";
@@ -11,7 +12,6 @@ import FeatureRequest from "@/components/feedback/feature-request";
 import { EverydaySection, GemsSection, AllByCategory } from "@/components/home/home-sections";
 import ToolCard from "@/components/tools/tool-card";
 import ToolModal from "@/components/tools/tool-modal";
-import P2PPanel from "@/components/p2p/p2p-panel";
 import Toaster from "@/components/_ui/toaster";
 import Button from "@/components/_ui/button";
 import {
@@ -25,6 +25,7 @@ import {
   SearchIcon,
 } from "@/components/_ui/icons";
 import PwaInstallButton from "@/components/_ui/pwa-install-button";
+import { categoryHref } from "@/lib/tool-pages";
 
 // No useSearchParams here: it would make the whole page client-rendered, and search
 // engines would get an empty shell. ?c=<category> is read after hydration instead.
@@ -32,51 +33,61 @@ export default function Page() {
   return <Home />;
 }
 
-const CATEGORY_IDS = new Set(["all", "pdf", "image", "media", "data", "text", "p2p"]);
+const CATEGORY_IDS = new Set(["pdf", "image", "media", "data", "text", "p2p"]);
+
+/** True when a keypress should go to the element that has focus, not to a page shortcut. */
+function isTypingTarget(el: EventTarget | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+}
 
 function Home() {
-  const [activeCategory, setActiveCategory] = useState<ToolCategory | "all">("all");
-  // Old /?c=<category> links still work.
+  const router = useRouter();
+  // The home page is always "All tools"; categories live on their own URLs (/pdf-tools, …)
+  // so the address bar, the heading and the back button always agree.
+  const goToCategory = (cat: ToolCategory | "all") => {
+    if (cat === "all") setSearchQuery("");
+    else router.push(categoryHref(cat));
+  };
+  // Old /?c=<category> links still work: send them to the category's own page.
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get("c");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL after hydration
-    if (c && CATEGORY_IDS.has(c)) setActiveCategory(c as ToolCategory);
-  }, []);
+    if (c && CATEGORY_IDS.has(c)) router.replace(categoryHref(c as ToolCategory));
+  }, [router]);
   const [searchQuery, setSearchQuery] = useState("");
+  /** Whitespace alone is not a search. */
+  const query = searchQuery.trim();
   const [selectedTool, setSelectedTool] = useState<ToolDefinition | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [initialFiles, setInitialFiles] = useState<File[]>([]);
 
-  // Keyboard shortcut for search
+  // "/" focuses the visible search box, unless the user is typing somewhere already.
+  // Capture phase so it runs before Firefox's Quick Find claims the key.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key === "/" &&
-        !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName)
-      ) {
-        e.preventDefault();
-        const inputs = document.querySelectorAll<HTMLInputElement>("[data-tool-search]");
-        const visible = Array.from(inputs).find((el) => el.offsetParent !== null);
-        visible?.focus();
-      }
+      if (e.key !== "/" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTypingTarget(e.target) || isTypingTarget(document.activeElement)) return;
+      const inputs = document.querySelectorAll<HTMLInputElement>("[data-tool-search]");
+      const visible = Array.from(inputs).find((el) => el.getClientRects().length > 0);
+      if (!visible) return;
+      e.preventDefault();
+      visible.focus();
+      visible.select();
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
   }, []);
 
   const filteredTools = useMemo(() => {
-    return TOOLS.filter((tool) => {
-      const matchesCategory =
-        activeCategory === "all" || tool.category === activeCategory;
-      const q = searchQuery.toLowerCase().trim();
-      const matchesSearch =
-        !q ||
+    const q = query.toLowerCase();
+    if (!q) return TOOLS;
+    return TOOLS.filter(
+      (tool) =>
         tool.name.toLowerCase().includes(q) ||
         tool.description.toLowerCase().includes(q) ||
-        tool.formats.some((f) => f.toLowerCase().includes(q));
-      return matchesCategory && matchesSearch;
-    });
-  }, [activeCategory, searchQuery]);
+        tool.formats.some((f) => f.toLowerCase().includes(q))
+    );
+  }, [query]);
 
   const handleOpenTool = (tool: ToolDefinition, files?: File[]) => {
     setSelectedTool(tool);
@@ -100,15 +111,15 @@ function Home() {
         Skip to content
       </a>
       <AppSidebar
-        activeCategory={activeCategory}
-        onSelectCategory={setActiveCategory}
+        activeCategory="all"
+        onSelectCategory={goToCategory}
         onOpenToolModal={handleOpenToolById}
       />
 
       <SidebarInset className="min-w-0 overflow-hidden">
         <Header
-          activeCategory={activeCategory}
-          onSelectCategory={setActiveCategory}
+          activeCategory="all"
+          onSelectCategory={goToCategory}
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
           totalToolsCount={TOOLS.length}
@@ -120,14 +131,9 @@ function Home() {
           className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none sm:px-6 sm:py-8"
         >
           <div className="mx-auto max-w-7xl flex flex-col gap-8">
-            {activeCategory !== "all" && (
-              <h1 className="sr-only">INeedThis: {activeCategory} tools</h1>
-            )}
-            {activeCategory === "p2p" ? (
-              <P2PPanel />
-            ) : (
+            {query && <h1 className="sr-only">Search INeedThis tools</h1>}
               <>
-                {activeCategory === "all" && !searchQuery ? (
+                {!query ? (
                   <Hero
                     toolCount={TOOLS.length}
                     onSelectToolWithFile={(tool, file) => handleOpenTool(tool, [file])}
@@ -158,7 +164,7 @@ function Home() {
                   />
                 </div>
 
-                {activeCategory === "all" && !searchQuery ? (
+                {!query ? (
                   <>
                     <EverydaySection />
                     <GemsSection />
@@ -170,16 +176,14 @@ function Home() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="flex items-center gap-2">
                     <h2 className="text-[14px] font-semibold text-foreground">
-                      {searchQuery ? "Search results" : "All tools"}
+                      Search results
                     </h2>
                     <span className="bg-secondary text-muted-foreground border border-border rounded-full px-2 py-0.5 text-[11px] tabular-nums font-semibold">
                       {filteredTools.length} {filteredTools.length === 1 ? "tool" : "tools"}
                     </span>
-                    {searchQuery && (
-                      <span className="bg-secondary text-muted-foreground border border-border rounded-full px-2.5 py-0.5 text-[11px] font-medium">
-                        Filtered by &quot;{searchQuery}&quot;
-                      </span>
-                    )}
+                    <span className="max-w-[16rem] truncate bg-secondary text-muted-foreground border border-border rounded-full px-2.5 py-0.5 text-[11px] font-medium">
+                      Filtered by &quot;{query}&quot;
+                    </span>
                   </div>
 
                   <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
@@ -198,7 +202,7 @@ function Home() {
                 ) : (
                   <div role="status" className="border-border bg-card/40 rounded-2xl border p-12 text-center flex flex-col items-center justify-center gap-3">
                     <p className="text-[15px] font-medium text-foreground">
-                      No tools match &quot;{searchQuery}&quot;
+                      No tools match &quot;{query}&quot;
                     </p>
                     <p className="text-[13px] text-muted-foreground">
                       Try searching for PDF, HEIC, GIF, Video, EXIF, or Checksum.
@@ -268,7 +272,6 @@ function Home() {
                   </div>
                 </footer>
               </>
-            )}
           </div>
         </div>
       </SidebarInset>

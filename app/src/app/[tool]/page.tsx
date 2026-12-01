@@ -18,12 +18,12 @@ import {
   toolSlug,
 } from "@/lib/tool-pages";
 import { CATEGORY_PAGES, type CategorySlug } from "@/lib/seo-content";
-import { SITE_NAME, siteUrl } from "@/lib/site";
+import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 export const dynamicParams = false;
 
 const isCategory = (slug: string): slug is CategorySlug => slug in CATEGORY_PAGES;
-const abs = (path: string) => new URL(path, siteUrl()).toString();
+const abs = absoluteUrl;
 
 export function generateStaticParams() {
   return [...allToolSlugs(), ...Object.keys(CATEGORY_PAGES)].map((tool) => ({ tool }));

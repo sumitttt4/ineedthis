@@ -12,7 +12,7 @@ import P2PPanel from "@/components/p2p/p2p-panel";
 import Toaster from "@/components/_ui/toaster";
 import FeatureRequest from "@/components/feedback/feature-request";
 import { CATEGORIES, TOOLS, type ToolCategory } from "@/components/tools/tools-registry";
-import { categorySlug, toolSlug } from "@/lib/tool-pages";
+import { categoryHref, toolSeo, toolSlug } from "@/lib/tool-pages";
 import { CATEGORY_PAGES, type CategorySlug } from "@/lib/seo-content";
 
 /** Tool page (with the tool runner) or, without toolId, a category landing page. */
@@ -31,8 +31,9 @@ export default function ToolPageShell({
   const tool = toolId ? TOOLS.find((t) => t.id === toolId) : undefined;
   const catId = (tool?.category ?? categoryId)!;
   const category = CATEGORIES.find((c) => c.id === catId);
-  const catSlug = categorySlug(catId);
-  const catHref = catSlug ? `/${catSlug}` : `/?c=${catId}`;
+  const catHref = categoryHref(catId);
+  /** A one-tool category (P2P) links to the tool page itself: skip the redundant crumb. */
+  const showCategoryCrumb = !!tool && catHref !== `/${toolSlug(tool.id)}`;
 
   return (
     <SidebarProvider className="h-dvh max-w-full overflow-hidden bg-background text-foreground">
@@ -41,10 +42,7 @@ export default function ToolPageShell({
       </a>
       <AppSidebar
         activeCategory={catId}
-        onSelectCategory={(c) => {
-          const slug = categorySlug(c);
-          router.push(c === "all" ? "/" : slug ? `/${slug}` : `/?c=${c}`);
-        }}
+        onSelectCategory={(c) => router.push(categoryHref(c))}
         onOpenToolModal={(id) => router.push(`/${toolSlug(id)}`)}
       />
       <SidebarInset className="min-w-0 overflow-hidden">
@@ -62,16 +60,20 @@ export default function ToolPageShell({
                 <li aria-hidden="true">/</li>
                 {tool ? (
                   <>
-                    <li className="hidden sm:block">
-                      <Link href={catHref} className="hover:text-foreground">
-                        {category?.name}
-                      </Link>
-                    </li>
-                    <li aria-hidden="true" className="hidden sm:block">
-                      /
-                    </li>
+                    {showCategoryCrumb && (
+                      <>
+                        <li className="hidden sm:block">
+                          <Link href={catHref} className="hover:text-foreground">
+                            {category?.name}
+                          </Link>
+                        </li>
+                        <li aria-hidden="true" className="hidden sm:block">
+                          /
+                        </li>
+                      </>
+                    )}
                     <li aria-current="page" className="truncate font-medium text-foreground">
-                      {tool.name}
+                      {toolSeo(tool).h1}
                     </li>
                   </>
                 ) : (
