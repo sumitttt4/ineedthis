@@ -25,7 +25,7 @@ import {
   SearchIcon,
 } from "@/components/_ui/icons";
 import PwaInstallButton from "@/components/_ui/pwa-install-button";
-import { categoryHref } from "@/lib/tool-pages";
+import { categoryHref, toolSlug } from "@/lib/tool-pages";
 
 // No useSearchParams here: it would make the whole page client-rendered, and search
 // engines would get an empty shell. ?c=<category> is read after hydration instead.
@@ -96,6 +96,12 @@ function Home() {
   };
 
   const handleOpenToolById = (toolId: string) => {
+    // The downloader is the one server-assisted tool and may live on its own host
+    // (see edge/host-split.ts), so it always opens as its own page, never in a dialog here.
+    if (toolId === "universal-video-downloader") {
+      router.push(`/${toolSlug(toolId)}`);
+      return;
+    }
     const found = TOOLS.find((t) => t.id === toolId);
     if (found) {
       handleOpenTool(found);

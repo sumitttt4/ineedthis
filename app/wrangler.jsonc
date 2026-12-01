@@ -33,10 +33,16 @@
   // www -> apex redirect happens in next.config.ts.
   "routes": [
     { "pattern": "ineedthis.site/*", "zone_name": "ineedthis.site" },
-    { "pattern": "www.ineedthis.site/*", "zone_name": "ineedthis.site" }
+    { "pattern": "www.ineedthis.site/*", "zone_name": "ineedthis.site" },
+    // Video downloader on its own host (edge/host-split.ts). Inert until DNS for dl exists
+    // and VIDEO_DOWNLOADER_ORIGIN below is set.
+    { "pattern": "dl.ineedthis.site/*", "zone_name": "ineedthis.site" }
   ],
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://ineedthis.site"
+    "NEXT_PUBLIC_SITE_URL": "https://ineedthis.site",
+    // Set to "https://dl.ineedthis.site" (after adding a proxied DNS record for dl) to move the
+    // video downloader off the main site. Empty = the downloader stays at /video-downloader.
+    "VIDEO_DOWNLOADER_ORIGIN": ""
   },
   "observability": {
     "enabled": true

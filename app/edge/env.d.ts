@@ -42,6 +42,14 @@ interface WebSocket {
   accept(): void;
 }
 
+interface HTMLRewriterElement {
+  setAttribute(name: string, value: string): HTMLRewriterElement;
+}
+declare class HTMLRewriter {
+  on(selector: string, handlers: { element?: (el: HTMLRewriterElement) => void }): HTMLRewriter;
+  transform(response: Response): Response;
+}
+
 interface ResponseInit {
   webSocket?: WebSocket | null;
 }

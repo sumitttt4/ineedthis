@@ -245,6 +245,12 @@ export default function ToolModal({
       });
 
       const data = await res.json().catch(() => ({}));
+      // The downloader moved to its own host (edge/host-split.ts): go there.
+      if (res.status === 410 && typeof data.movedTo === "string" && /^https:\/\//.test(data.movedTo)) {
+        toast(data.error || "The video downloader moved.", { type: "info" });
+        window.location.href = data.movedTo;
+        return;
+      }
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Couldn't find a downloadable video at that link.");
       }
