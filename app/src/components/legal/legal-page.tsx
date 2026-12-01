@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import PwaInstallButton from "@/components/_ui/pwa-install-button";
 
 export const LEGAL_UPDATED = "22 November 2026";
 
@@ -51,7 +52,8 @@ export function LegalFooter() {
         <Link href="/about" className="hover:text-foreground">About</Link>
         <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
         <Link href="/terms" className="hover:text-foreground">Terms</Link>
-        <span className="sm:ml-auto">© 2026 Sumit Sharma</span>
+        <PwaInstallButton className="sm:ml-auto" />
+        <span>© 2026 Sumit Sharma</span>
       </nav>
     </footer>
   );

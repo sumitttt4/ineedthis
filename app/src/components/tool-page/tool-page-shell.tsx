@@ -13,6 +13,7 @@ import ToolModal from "@/components/tools/tool-modal";
 import P2PPanel from "@/components/p2p/p2p-panel";
 import Toaster from "@/components/_ui/toaster";
 import FeatureRequest from "@/components/feedback/feature-request";
+import PwaInstallButton from "@/components/_ui/pwa-install-button";
 import { CATEGORIES, TOOLS, type ToolCategory } from "@/components/tools/tools-registry";
 import { categoryHref, toolSeo, toolSlug } from "@/lib/tool-pages";
 import { CATEGORY_PAGES, type CategorySlug, type ToolPreset } from "@/lib/seo-content";
@@ -139,7 +140,8 @@ export default function ToolPageShell({
                   </button>
                 )}
               />
-              <nav aria-label="Legal" className="flex gap-3 sm:ml-auto">
+              <PwaInstallButton className="sm:ml-auto" />
+              <nav aria-label="Legal" className="flex gap-3">
                 <Link href="/guides" className="hover:text-foreground">Guides</Link>
                 <Link href="/about" className="hover:text-foreground">About</Link>
                 <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
