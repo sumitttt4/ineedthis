@@ -4,6 +4,7 @@
 - `launch-poster.jpg` — end-card still for thumbnails and link previews.
 - `ineedthis-launch-montage-20s.mp4` — 20-second montage cut (horizon arcs of file materials, serif type), poster `launch-montage-poster.jpg`.
 - `ineedthis-launch-shaders-20s.mp4` — the montage rebuilt with real Paper Shaders (dithering, mesh, grain, warp, swirl, fluted glass, halftone) and fast product close-ups; poster `launch-shaders-poster.jpg`.
+- **`ineedthis-launch-final-20s.mp4` — recommended cut.** Real site screenshots in a browser card on top, shader horizons (dithering + gradients) cutting fast behind, Manrope only. Poster `launch-final-poster.jpg`.
 - `launch-kit.md` — copy for X, LinkedIn, Product Hunt, Show HN, Reddit, directories, and SEO next steps.
 
 ## The video
@@ -68,3 +69,15 @@ Full-bleed product close-ups (clean, or dithered in a duotone) are cut in betwee
   --define:process.env.NODE_ENV='"production"' --outfile=bundle.js`, then
   `node shaders-source/render.js full` (Chromium with SwiftShader WebGL) and encode with the montage
   score (`montage-source/score.wav`).
+
+## The final cut (recommended)
+
+`ineedthis-launch-final-20s.mp4`: the montage's edit and score, with two layers.
+
+- Foreground: real screenshots of 13 tools (captured at 2x from the production build by
+  `final-source/capture.js`) in a browser card showing each tool's real URL, popping in on every cut.
+- Background: horizon arcs rendered with Paper Shaders (Dithering sphere/warp/swirl/ripple/wave/simplex,
+  MeshGradient, GrainGradient, Warp, Swirl), the reference-style montage.
+- Type: Manrope only. Words sit on the planet's surface, following the curve.
+
+Build and render: same as the shader cut, from `final-source/`.
