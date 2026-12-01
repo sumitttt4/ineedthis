@@ -32,8 +32,11 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Peer-to-peer transfer.</strong> Files go directly from one browser to the other over an encrypted WebRTC
-          connection. To connect, your browser contacts public STUN servers (operated by Google), which see your IP address. If a
-          relay (TURN) server is configured it may carry the encrypted data, but cannot read it.
+          connection. To introduce the two browsers, the 4-word code opens a short-lived pairing room on our Cloudflare Worker that
+          passes their connection details (IP addresses and encryption fingerprints) between them and stores nothing; it closes
+          when they connect, or after 10 minutes. The file itself never passes through it. Your browser also contacts public STUN
+          servers (operated by Google), which see your IP address. If a relay (TURN) server is configured it may carry the
+          encrypted data, but cannot read it.
         </li>
         <li>
           <strong>Downloading tool engines.</strong> Some tools download their engine the first time you use them: AI models from

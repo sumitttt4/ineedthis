@@ -199,7 +199,11 @@ export function howItWorks(t: ToolDefinition): string[] {
     return ["Paste a public video link.", "Pick MP4 quality or MP3 audio.", "Download the file. You can cancel at any time."];
   }
   if (t.id === "p2p-transfer") {
-    return ["Select the file(s) to send.", "Create an invite and share it with the receiver.", "Paste their answer to connect, then files go browser to browser."];
+    return [
+      "Select a file and create a 4-word code.",
+      "On the other device, type the code or scan the QR.",
+      "The file goes straight between the two browsers, encrypted. The code only introduces them.",
+    ];
   }
   const formats = t.formats.slice(0, 3).join(", ");
   const drop = `Drop your ${formats} file${t.formats.length > 1 ? "s" : ""} or click to choose.`;

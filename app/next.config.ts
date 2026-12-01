@@ -69,6 +69,19 @@ const ISOLATED_ROUTES = [
   "subtitle-generator", "remove-background",
 ];
 const VIDEO_DOWNLOADER_ROUTE = "video-downloader";
+const P2P_ROUTE = "send-files-p2p";
+
+/**
+ * The P2P pairing room's WebSocket. 'self' already covers same-origin wss: in current browsers;
+ * the explicit origin is for older Safari. In dev it can point at a separate `wrangler dev`.
+ */
+function p2pSignalOrigins(): string[] {
+  const site = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ineedthis.site");
+  const out = [`wss://${site.host}`];
+  const override = process.env.NEXT_PUBLIC_P2P_SIGNAL_URL;
+  if (override) out.push(new URL(override).origin);
+  return out;
+}
 
 /** Build a CSP. Every page starts from "nothing leaves this origin" and opts in per route. */
 function csp({ connect = [] as string[], script = [] as string[], img = [] as string[] } = {}): string {
@@ -102,6 +115,7 @@ const CSP_FFMPEG = csp({ connect: FFMPEG_CONNECT });
 const CSP_AI = csp({ connect: [...FFMPEG_CONNECT, ONNX_CDN, ...HF_HOSTS], script: [ONNX_CDN] });
 /** The video downloader talks to its own /api only; thumbnails come from the video's host. */
 const CSP_VIDEO_DOWNLOADER = csp({ img: ["https:"] });
+const CSP_P2P = csp({ connect: p2pSignalOrigins() });
 /** The home page can open any tool in a dialog (drop a file → pick a tool), so it gets the union. */
 const CSP_HOME = csp({ connect: [...FFMPEG_CONNECT, ONNX_CDN, ...HF_HOSTS], script: [ONNX_CDN], img: ["https:"] });
 
@@ -146,6 +160,7 @@ const nextConfig: NextConfig = {
       { source: routeGroup(FFMPEG_ROUTES), headers: cspHeader(CSP_FFMPEG) },
       { source: routeGroup(AI_ROUTES), headers: cspHeader(CSP_AI) },
       { source: `/${VIDEO_DOWNLOADER_ROUTE}`, headers: cspHeader(CSP_VIDEO_DOWNLOADER) },
+      { source: `/${P2P_ROUTE}`, headers: cspHeader(CSP_P2P) },
       {
         // SharedArrayBuffer for multi-threaded WASM. credentialless (not require-corp) so
         // cross-origin model/CDN fetches keep working without CORP headers on every response.

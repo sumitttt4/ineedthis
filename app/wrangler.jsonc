@@ -1,7 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ineedthis",
-  "main": ".open-next/worker.js",
+  // edge/worker.ts wraps OpenNext's generated .open-next/worker.js and adds the
+  // P2P signaling Durable Object (see edge/README.md).
+  "main": "./edge/worker.ts",
   "compatibility_date": "2026-11-15",
   // nodejs_compat: Next.js server runtime.
   // global_fetch_strictly_public: outbound fetch() can only reach the public
@@ -14,6 +16,11 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // P2P signaling rooms: relay the WebRTC offer/answer between two browsers, store nothing.
+  "durable_objects": {
+    "bindings": [{ "name": "SIGNAL_ROOM", "class_name": "SignalRoom" }]
+  },
+  "migrations": [{ "tag": "v1-signal-room", "new_sqlite_classes": ["SignalRoom"] }],
   "services": [
     {
       // Self-reference required by OpenNext; must match "name" above.
