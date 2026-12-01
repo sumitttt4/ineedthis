@@ -136,15 +136,36 @@ export function seoTitle(t: ToolDefinition): string {
   return h1;
 }
 
+/**
+ * Fit a meta description into ~155 characters, the length Google shows before cutting it off.
+ * Tries the whole intro plus the selling line, then fewer sentences, then a shorter tail,
+ * and only as a last resort trims at a word with an ellipsis.
+ */
+export function fitDescription(intro: string, tails: string[], max = 158): string {
+  // Split only where a sentence really ends (punctuation then a space), so "favicon.ico",
+  // ".txt" and "0.25×" don't count as sentence breaks.
+  const sentences = intro.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  for (let n = sentences.length; n >= 1; n--) {
+    const body = sentences.slice(0, n).join(" ");
+    for (const tail of tails) {
+      const out = tail ? `${body} ${tail}` : body;
+      if (out.length <= max) return out;
+    }
+  }
+  const tail = tails[tails.length - 1];
+  const room = max - (tail ? tail.length + 1 : 0) - 1;
+  const cut = sentences[0].slice(0, room).replace(/\s+\S*$/, "").replace(/[,;:]$/, "");
+  return tail ? `${cut}… ${tail}` : `${cut}…`;
+}
+
 export function seoDescription(t: ToolDefinition): string {
   const { intro } = toolSeo(t);
-  if (intro.length > 120) return `${intro} Free, no sign-up.`;
-  const tail = SERVER_TOOLS.has(t.id)
-    ? "Free, no sign-up."
+  const tails = SERVER_TOOLS.has(t.id)
+    ? ["Free, no sign-up.", ""]
     : NO_FILE_TOOLS.has(t.id)
-      ? "Free, private, no sign-up."
-      : "Free, no sign-up, and your files never leave your device.";
-  return `${intro} ${tail}`;
+      ? ["Free, private, no sign-up.", "Free, no sign-up.", ""]
+      : ["Free, no sign-up, and your files never leave your device.", "Free, no upload, no sign-up.", "Free, no upload.", ""];
+  return fitDescription(intro, tails);
 }
 
 /** Category landing page slug for a tool category, if it has one. */

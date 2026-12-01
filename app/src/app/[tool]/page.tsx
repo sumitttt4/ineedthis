@@ -7,6 +7,7 @@ import { CATEGORIES, TOOLS, type ToolDefinition } from "@/components/tools/tools
 import {
   allPresetSlugs,
   allToolSlugs,
+  fitDescription,
   limitText,
   presetBySlug,
   presetsForTool,
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ tool: str
   const t = preset ? TOOLS.find((x) => x.id === preset.toolId) : toolBySlug(slug);
   if (!t) return {};
   const title = preset ? `${preset.h1}: Free, No Upload` : seoTitle(t);
-  const description = preset ? `${preset.intro} Free, no sign-up.` : seoDescription(t);
+  const description = preset ? fitDescription(preset.intro, ["Free, no upload, no sign-up.", "Free, no upload.", ""]) : seoDescription(t);
   return {
     title,
     description,

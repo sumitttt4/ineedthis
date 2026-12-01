@@ -4,7 +4,7 @@ import { TOOLS } from "@/components/tools/tools-registry";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Why INeedThis exists, how it keeps your files private, and who made it.",
+  description: "Why INeedThis exists, how its free tools keep your files private by running in your browser, the open-source software it's built on, and who made it.",
   alternates: { canonical: "/about" },
 };
 

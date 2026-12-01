@@ -1042,7 +1042,7 @@ export default function ToolModal({
             </div>
             <input
               type="range"
-              min="20"
+              min="10"
               max="1024"
               step="10"
               value={targetKb}

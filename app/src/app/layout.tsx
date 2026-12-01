@@ -13,7 +13,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: {
-    default: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    // Home page title: brand, then what people search for. Other pages use the template.
+    default: `${SITE_NAME}: Free PDF, Image and Video Tools, No Upload`,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,

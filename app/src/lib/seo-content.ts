@@ -94,7 +94,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   },
   "pdf-to-text": {
     h1: "PDF to Text Converter",
-    intro: "Extract all the text from a PDF into a plain .txt file, page by page.",
+    intro: "Extract all the text from a PDF into a plain .txt file, page by page, ready to search, copy into a document or feed to another tool.",
     uses: ["Copy text out of a PDF that won't let you select it cleanly", "Feed a document into another tool or script", "Search and quote from a long report"],
   },
 
@@ -287,7 +287,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   },
   "url-encoder": {
     h1: "URL Encode and Decode",
-    intro: "Encode or decode URLs and see each part, including every query parameter.",
+    intro: "Encode or decode URLs and percent-encoded text, and see every part of a link, including each query parameter, decoded and listed.",
     uses: ["Read a long tracking link", "Encode text safely for a query string", "Debug a redirect URL"],
   },
   "uuid-password": {
@@ -323,7 +323,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   },
   "pdf-rotate": {
     h1: "Rotate PDF Pages",
-    intro: "Turn sideways or upside-down pages the right way up: rotate every page, only odd or even pages, or the ones you pick, and save the PDF without re-rendering it.",
+    intro: "Turn sideways or upside-down PDF pages the right way up. Rotate every page, odd or even pages, or the ones you pick; text stays sharp.",
     uses: ["Fix pages a scanner fed in sideways", "Turn landscape tables upright for reading", "Straighten a PDF before merging it with others"],
   },
   "image-redact": {
@@ -390,7 +390,7 @@ export const CATEGORY_PAGES = {
   "pdf-tools": {
     category: "pdf",
     h1: "Free PDF Tools",
-    title: "Free PDF Tools: Merge, Compress, Convert, No Upload",
+    title: "Free PDF Tools: Edit, Merge, Compress, Convert",
     intro: "Merge, split, compress, sign, unlock and convert PDFs right in your browser. Your documents are processed on your device and never uploaded.",
   },
   "image-tools": {
@@ -415,7 +415,7 @@ export const CATEGORY_PAGES = {
     category: "text",
     h1: "Free Text and Developer Tools",
     title: "Free Text and Developer Tools: JSON, Base64, Diff",
-    intro: "Word counter, JSON formatter, JWT decoder, regex tester, hash generator, Base64 and URL encoding, password generator, slug generator and more. Instant and private.",
+    intro: "Word counter, JSON formatter, JWT decoder, regex tester, hash generator, Base64 and URL encoding, password and slug generators. Instant and private.",
   },
 } as const;
 
@@ -448,6 +448,22 @@ export const PRESET_PAGES: Record<string, PresetPage> = {
     presetNote: "Target is set to 20 KB. Drop your image and press Process.",
     uses: ["Upload a signature to an exam or job portal", "Attach a thumbnail where the form caps the size", "Make a tiny avatar for a profile"],
   },
+  "compress-image-to-10kb": {
+    toolId: "image-compress-kb",
+    preset: { targetKb: 10 },
+    h1: "Compress Image to 10 KB",
+    intro: "Get a signature or thumbnail down to 10 KB or less for forms with the tightest limits. Crop tightly first so the important part stays readable.",
+    presetNote: "Target is set to 10 KB. Drop your image and press Process.",
+    uses: ["Upload a signature where the limit is 10 KB", "Make a tiny thumbnail or icon", "Fit an image into a very small email or form field"],
+  },
+  "compress-image-to-30kb": {
+    toolId: "image-compress-kb",
+    preset: { targetKb: 30 },
+    h1: "Compress Image to 30 KB",
+    intro: "Compress a photo or signature to 30 KB or less, a common cap on application forms, keeping it as clear as that size allows.",
+    presetNote: "Target is set to 30 KB. Drop your image and press Process.",
+    uses: ["Upload a photo to a form capped at 30 KB", "Shrink a scanned signature", "Make a light profile picture"],
+  },
   "compress-image-to-50kb": {
     toolId: "image-compress-kb",
     preset: { targetKb: 50 },
@@ -471,6 +487,22 @@ export const PRESET_PAGES: Record<string, PresetPage> = {
     intro: "Compress a large phone photo to 200 KB or less with good quality, for forms, listings and email where the original is too big.",
     presetNote: "Target is set to 200 KB. Drop your photo and press Process.",
     uses: ["Post product photos on a marketplace", "Email photos without hitting attachment limits", "Upload scanned documents that must stay readable"],
+  },
+  "compress-image-to-500kb": {
+    toolId: "image-compress-kb",
+    preset: { targetKb: 500 },
+    h1: "Compress Image to 500 KB",
+    intro: "Shrink a large photo to 500 KB or less with almost no visible change, for websites, listings and forms that refuse multi-megabyte phone photos.",
+    presetNote: "Target is set to 500 KB. Drop your photo and press Process.",
+    uses: ["Upload photos to a website or blog", "Post property or product photos", "Attach clear photos to an insurance or support claim"],
+  },
+  "compress-image-to-1mb": {
+    toolId: "image-compress-kb",
+    preset: { targetKb: 1024 },
+    h1: "Compress Image to 1 MB",
+    intro: "Bring a big phone or camera photo under 1 MB while keeping it sharp enough to print small or zoom in, for upload limits that start at 1 MB.",
+    presetNote: "Target is set to 1 MB (1024 KB). Drop your photo and press Process.",
+    uses: ["Upload a photo where the limit is 1 MB", "Email several photos at once", "Save space without losing visible quality"],
   },
   "compress-video-to-10mb": {
     toolId: "video-compress-mb",
@@ -504,6 +536,14 @@ export const PRESET_PAGES: Record<string, PresetPage> = {
     presetNote: "Target is set to 50 MB. Drop your video and press Process.",
     uses: ["Submit a video assignment with a size limit", "Share a phone video on a slow connection", "Keep a smaller copy of a long recording"],
   },
+  "compress-video-to-100mb": {
+    toolId: "video-compress-mb",
+    preset: { targetMb: 100 },
+    h1: "Compress Video to 100 MB",
+    intro: "Get a long or high-resolution video under 100 MB with good quality, for upload forms, course portals and messaging apps with a 100 MB cap.",
+    presetNote: "Target is set to 100 MB. Drop your video and press Process.",
+    uses: ["Submit a recorded presentation or assignment", "Upload a long screen recording", "Share a 4K phone clip more easily"],
+  },
   "passport-photo-35x45mm": {
     toolId: "image-passport",
     preset: { passportSize: "35x45" },
@@ -511,6 +551,22 @@ export const PRESET_PAGES: Record<string, PresetPage> = {
     intro: "Make a 35×45 mm passport photo, the size used for Indian passports and in the UK, EU (Schengen) and Australia, and get a printable sheet of copies.",
     presetNote: "Size is set to 35×45 mm. Drop a front-facing photo and press Process.",
     uses: ["Print passport photos at home or a photo shop", "Prepare photos for a visa application", "Make copies for ID cards and forms"],
+  },
+  "passport-photo-50x70mm": {
+    toolId: "image-passport",
+    preset: { passportSize: "50x70" },
+    h1: "Canada Passport Photo 50×70 mm",
+    intro: "Make a 50×70 mm photo, the size Canada uses for passport photos, and get a sheet of copies to print. Check the current Canadian rules on head size and background before printing.",
+    presetNote: "Size is set to 50×70 mm. Drop a front-facing photo and press Process.",
+    uses: ["Print a Canadian passport photo", "Prepare copies for a renewal", "Make photos for a citizenship application"],
+  },
+  "passport-photo-33x48mm": {
+    toolId: "image-passport",
+    preset: { passportSize: "33x48" },
+    h1: "China Visa Photo 33×48 mm",
+    intro: "Make a 33×48 mm photo, the size used for Chinese visa and passport applications, with a printable sheet of copies. Check the current consulate rules before printing.",
+    presetNote: "Size is set to 33×48 mm. Drop a front-facing photo and press Process.",
+    uses: ["Print a Chinese visa photo", "Prepare photos for a visa centre appointment", "Make copies for supporting documents"],
   },
   "passport-photo-2x2-inch": {
     toolId: "image-passport",

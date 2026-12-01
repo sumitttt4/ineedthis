@@ -242,7 +242,7 @@ export const GUIDES: Record<string, Guide> = {
 
   "srt-vs-vtt": {
     title: "SRT vs VTT: Subtitle File Formats Explained",
-    description: "SRT is the simple, universal subtitle format; WebVTT (VTT) is what web video players need and supports styling and positioning. Differences and when to use each.",
+    description: "SRT is the simple, universal subtitle format; WebVTT (VTT) is what web players need, with styling and positioning. The differences and when to use each.",
     h1: "SRT vs VTT subtitles",
     answer:
       "Both are plain-text subtitle files with timestamps. Use SRT for video players, editors and YouTube uploads, where it's the most widely accepted. Use VTT (WebVTT) for video on websites: it's the format HTML5 players read, and it adds styling and positioning.",
@@ -282,7 +282,7 @@ export const GUIDES: Record<string, Guide> = {
   },
 
   "photo-and-signature-size-for-online-forms": {
-    title: "Photo and Signature Size for Online Forms (KB and Pixels)",
+    title: "Photo and Signature Size for Online Forms",
     description: "Exam, job and government forms set strict limits on photo and signature size. How to read the requirements and get your files to fit, on your phone.",
     h1: "Photo and signature size for online application forms",
     answer:
@@ -457,7 +457,7 @@ export const GUIDES: Record<string, Guide> = {
   },
 
   "compress-video-for-email-discord-whatsapp": {
-    title: "How to Compress a Video for Email, Discord or WhatsApp",
+    title: "Compress a Video for Email, Discord or WhatsApp",
     description: "Each app has a size limit. How big your video can be for Gmail, Discord and WhatsApp, and how to get it under the limit without wrecking the quality.",
     h1: "Compress a video for email, Discord or WhatsApp",
     answer:
