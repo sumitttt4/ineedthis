@@ -580,6 +580,78 @@ const BASE_TOOLS: ToolDefinition[] = [
     action: "text-diff",
   },
   {
+    id: "jwt-decoder",
+    name: "JWT Decoder",
+    description: "Decode a JSON Web Token's header and payload and see when it expires.",
+    category: "text",
+    icon: BracesIcon,
+    formats: ["JWT"],
+    action: "jwt-decoder",
+  },
+  {
+    id: "regex-tester",
+    name: "Regex Tester",
+    description: "Test a regular expression live, with highlighted matches and capture groups.",
+    category: "text",
+    icon: BracesIcon,
+    formats: ["Regex", "Text"],
+    action: "regex-tester",
+  },
+  {
+    id: "hash-generator",
+    name: "Hash Generator",
+    description: "MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any text, as you type.",
+    category: "text",
+    icon: BracesIcon,
+    formats: ["Text"],
+    action: "hash-generator",
+  },
+  {
+    id: "lorem-ipsum",
+    name: "Lorem Ipsum Generator",
+    description: "Placeholder text by paragraphs, sentences or words.",
+    category: "text",
+    icon: BracesIcon,
+    formats: ["Text"],
+    action: "lorem-ipsum",
+  },
+  {
+    id: "slug-generator",
+    name: "Slug Generator",
+    description: "Turn titles into clean URL slugs, one per line.",
+    category: "text",
+    icon: BracesIcon,
+    formats: ["Text", "URL"],
+    action: "slug-generator",
+  },
+  {
+    id: "text-cleaner",
+    name: "Remove Duplicate Lines",
+    description: "Remove duplicate and empty lines, trim spaces and sort lists.",
+    category: "text",
+    icon: BracesIcon,
+    formats: ["Text"],
+    action: "text-cleaner",
+  },
+  {
+    id: "contrast-checker",
+    name: "Color Contrast Checker",
+    description: "Check text and background colours against WCAG AA and AAA.",
+    category: "text",
+    icon: BracesIcon,
+    formats: ["HEX"],
+    action: "contrast-checker",
+  },
+  {
+    id: "markdown-to-html",
+    name: "Markdown to HTML",
+    description: "Convert Markdown to clean HTML with a live preview.",
+    category: "text",
+    icon: BracesIcon,
+    formats: ["MD", "HTML"],
+    action: "markdown-to-html",
+  },
+  {
     id: "p2p-transfer",
     name: "Direct P2P File Transfer",
     description: "Direct encrypted browser-to-browser pipe for instant large file sharing.",
@@ -592,3 +664,6 @@ const BASE_TOOLS: ToolDefinition[] = [
 
 /** Registry with each tool's own icon applied (see tool-icons.ts). */
 export const TOOLS: ToolDefinition[] = BASE_TOOLS.map((t) => ({ ...t, icon: TOOL_ICONS[t.id] ?? t.icon }));
+
+// Category counts come from the registry, so adding a tool can't leave a stale number behind.
+for (const c of CATEGORIES) c.count = c.id === "all" ? TOOLS.length : TOOLS.filter((t) => t.category === c.id).length;

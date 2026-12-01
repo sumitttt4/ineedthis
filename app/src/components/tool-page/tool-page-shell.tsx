@@ -15,17 +15,23 @@ import Toaster from "@/components/_ui/toaster";
 import FeatureRequest from "@/components/feedback/feature-request";
 import { CATEGORIES, TOOLS, type ToolCategory } from "@/components/tools/tools-registry";
 import { categoryHref, toolSeo, toolSlug } from "@/lib/tool-pages";
-import { CATEGORY_PAGES, type CategorySlug } from "@/lib/seo-content";
+import { CATEGORY_PAGES, type CategorySlug, type ToolPreset } from "@/lib/seo-content";
 
 /** Tool page (with the tool runner) or, without toolId, a category landing page. */
 export default function ToolPageShell({
   toolId,
   categoryId,
+  preset,
+  title,
   intro,
   children,
 }: {
   toolId?: string;
   categoryId?: ToolCategory;
+  /** Exact-task page: options set before the tool loads. */
+  preset?: ToolPreset;
+  /** Breadcrumb label; defaults to the tool's page heading. */
+  title?: string;
   intro: ReactNode;
   children: ReactNode;
 }) {
@@ -92,7 +98,7 @@ export default function ToolPageShell({
                       </>
                     )}
                     <li aria-current="page" className="truncate font-medium text-foreground">
-                      {toolSeo(tool).h1}
+                      {title ?? toolSeo(tool).h1}
                     </li>
                   </>
                 ) : (
@@ -113,7 +119,7 @@ export default function ToolPageShell({
               (tool.id === "p2p-transfer" ? (
                 <P2PPanel initialFile={trayFiles[0]} />
               ) : (
-                <ToolModal tool={tool} open inline initialFiles={trayFiles} onClose={() => router.push("/")} />
+                <ToolModal tool={tool} open inline initialFiles={trayFiles} preset={preset} onClose={() => router.push("/")} />
               ))}
             {children}
             <nav aria-label="Tool categories" className="flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-6 text-[13px]">

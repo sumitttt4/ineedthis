@@ -2,8 +2,9 @@ export const SITE_NAME = "INeedThis";
 export const SITE_DOMAIN = "ineedthis.site";
 export const SITE_URL = `https://${SITE_DOMAIN}`;
 export const SITE_TAGLINE = "Every file tool you need. None of the uploads.";
-export const SITE_DESCRIPTION =
-  "58 free tools that run in your browser: PDF to Word, compress video, HEIC to JPG, AI transcription, background remover and more. Files never leave your device.";
+export { TOOL_COUNT } from "./tool-count";
+import { TOOL_COUNT } from "./tool-count";
+export const SITE_DESCRIPTION = `${TOOL_COUNT} free tools that run in your browser: PDF to Word, compress video, HEIC to JPG, AI transcription, background remover and more. Files never leave your device.`;
 
 /**
  * Canonical origin for metadata, OG and sitemap URLs.

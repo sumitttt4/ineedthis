@@ -1,5 +1,5 @@
 import { TOOLS, type ToolCategory, type ToolDefinition } from "@/components/tools/tools-registry";
-import { CATEGORY_PAGES, TOOL_SEO, type CategorySlug, type ToolSeo } from "@/lib/seo-content";
+import { CATEGORY_PAGES, PRESET_PAGES, TOOL_SEO, type CategorySlug, type PresetPage, type ToolSeo } from "@/lib/seo-content";
 
 /**
  * Public URL slug for every tool: the words people actually search for.
@@ -64,6 +64,14 @@ const SLUGS: Record<string, string> = {
   "timestamp-converter": "unix-timestamp-converter",
   "text-diff": "text-diff-checker",
   "p2p-transfer": "send-files-p2p",
+  "jwt-decoder": "jwt-decoder",
+  "regex-tester": "regex-tester",
+  "hash-generator": "hash-generator",
+  "lorem-ipsum": "lorem-ipsum-generator",
+  "slug-generator": "slug-generator",
+  "text-cleaner": "remove-duplicate-lines",
+  "contrast-checker": "color-contrast-checker",
+  "markdown-to-html": "markdown-to-html",
 };
 
 const slugify = (s: string) =>
@@ -90,7 +98,8 @@ const SERVER_TOOLS = new Set(["universal-video-downloader"]);
 const NO_FILE_TOOLS = new Set([
   "qr-studio", "screen-recorder", "voice-recorder", "text-to-image", "word-counter", "case-converter",
   "json-formatter", "base64-tool", "url-encoder", "uuid-password", "timestamp-converter", "text-diff",
-  "universal-video-downloader", "p2p-transfer",
+  "universal-video-downloader", "p2p-transfer", "jwt-decoder", "regex-tester", "hash-generator", "lorem-ipsum",
+  "slug-generator", "text-cleaner", "contrast-checker", "markdown-to-html",
 ]);
 
 const LIMIT_TEXT: Partial<Record<ToolCategory, string>> = {
@@ -161,7 +170,17 @@ const OPTIONS_FIRST = new Set([
   "audio-extract-convert", "data-convert", "image-convert",
 ]);
 
-export function howItWorks(t: ToolDefinition): string[] {
+/** "300 MB": the per-file limit for a tool, if it takes files. */
+export function limitText(t: ToolDefinition): string | null {
+  if (NO_FILE_TOOLS.has(t.id) || SERVER_TOOLS.has(t.id)) return null;
+  return LIMIT_TEXT[t.category] ?? null;
+}
+
+export function howItWorks(t: ToolDefinition, presetNote?: string): string[] {
+  if (presetNote) {
+    const formats = t.formats.slice(0, 3).join(", ");
+    return [`Drop your ${formats} file or click to choose.`, presetNote.replace(/ Drop .*$/, " Change it if you need to, then press Process."), "Preview the result, then download it. Nothing is uploaded."];
+  }
   if (t.id === "uuid-password") {
     return [
       "Pick a length and the character sets you want. At least one set always stays on.",
@@ -226,6 +245,19 @@ export function faq(t: ToolDefinition): Array<{ q: string; a: string }> {
     },
     { q: "Does it work on my phone?", a: "Yes. It works in current Chrome, Safari, Edge and Firefox on phones, tablets and computers, and you can install the site as an app." },
   ];
+  if (!SERVER_TOOLS.has(t.id)) {
+    items.push({
+      q: "Does it work offline?",
+      a: t.id === "p2p-transfer"
+        ? "The two devices need a network connection to find each other, but the file goes directly between them."
+        : ["transcribe-audio", "auto-subtitles", "image-bg-remove"].includes(t.id)
+          ? "Yes, after the first use. The AI model downloads once, then it runs on your device even without a connection."
+          : "Yes. Once the page has loaded, it keeps working without a connection, and you can install the site as an app.",
+    });
+  }
+  if (!NO_FILE_TOOLS.has(t.id) && !SERVER_TOOLS.has(t.id) && t.formats.length) {
+    items.push({ q: "Which file types does it accept?", a: `${t.formats.join(", ")}.` });
+  }
   const limit = LIMIT_TEXT[t.category];
   if (limit && !NO_FILE_TOOLS.has(t.id)) {
     items.push({ q: "Is there a file size limit?", a: `Files up to ${limit} work in the browser. Bigger files can make phones run out of memory, so we stop you before that happens.` });
@@ -236,3 +268,9 @@ export function faq(t: ToolDefinition): Array<{ q: string; a: string }> {
 export function relatedTools(t: ToolDefinition, n = 6): ToolDefinition[] {
   return TOOLS.filter((x) => x.category === t.category && x.id !== t.id).slice(0, n);
 }
+
+export const allPresetSlugs = (): string[] => Object.keys(PRESET_PAGES);
+export const presetBySlug = (slug: string): PresetPage | undefined => PRESET_PAGES[slug];
+/** Exact-task pages built on a tool, e.g. compress-image-to-50kb for the KB compressor. */
+export const presetsForTool = (toolId: string): Array<[string, PresetPage]> =>
+  Object.entries(PRESET_PAGES).filter(([, p]) => p.toolId === toolId);

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { TOOL_COUNT } from "@/lib/tool-count";
 import GrainBackdrop from "@/components/shaders/grain-backdrop";
 
 export default function NotFound() {
@@ -13,7 +14,7 @@ export default function NotFound() {
           There&apos;s no tool here
         </h1>
         <p className="mx-auto max-w-sm text-[14px] text-muted-foreground">
-          The page you were looking for doesn&apos;t exist. All 58 tools are one click away.
+          The page you were looking for doesn&apos;t exist. All {TOOL_COUNT} tools are one click away.
         </p>
       </div>
       <Link

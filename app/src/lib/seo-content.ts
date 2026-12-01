@@ -306,6 +306,47 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     uses: ["See what changed between two drafts", "Compare two config files", "Check edits made to a contract"],
   },
 
+  "jwt-decoder": {
+    h1: "JWT Decoder",
+    intro: "Paste a JSON Web Token to read its header and payload, with issued and expiry times in your local time. The token never leaves this page.",
+    uses: ["Check why an API says your token expired", "See which scopes or roles a token carries", "Debug a login flow without pasting tokens into a third-party site"],
+  },
+  "regex-tester": {
+    h1: "Regex Tester",
+    intro: "Write a JavaScript regular expression and see every match highlighted in your text as you type, with capture groups listed.",
+    uses: ["Build a pattern to pull emails or IDs out of logs", "Check a validation rule before shipping it", "Learn how flags like g, i and m change a match"],
+  },
+  "hash-generator": {
+    h1: "Hash Generator (MD5, SHA-256)",
+    intro: "Get the MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hash of any text, updated as you type, computed by your browser.",
+    uses: ["Compare a value against a published hash", "Make a cache key or fingerprint for a string", "Check what an API signature step should produce"],
+  },
+  "lorem-ipsum": {
+    h1: "Lorem Ipsum Generator",
+    intro: "Generate placeholder text by paragraphs, sentences or words, starting with the classic \"Lorem ipsum\" or not.",
+    uses: ["Fill a design mockup with realistic text", "Test how a layout handles long paragraphs", "Seed a database with dummy descriptions"],
+  },
+  "slug-generator": {
+    h1: "Slug Generator",
+    intro: "Turn titles into clean, lowercase URL slugs. Accents are converted, symbols are removed, and you can cap the length. Works on many lines at once.",
+    uses: ["Make URLs for blog posts or products", "Create file names from titles", "Clean up a list of headings for anchors"],
+  },
+  "text-cleaner": {
+    h1: "Remove Duplicate Lines",
+    intro: "Paste a list to remove duplicate and empty lines, trim stray spaces and sort it A to Z, with a before and after line count.",
+    uses: ["Deduplicate a list of emails or phone numbers", "Clean up a keyword list copied from a spreadsheet", "Sort names alphabetically"],
+  },
+  "contrast-checker": {
+    h1: "Color Contrast Checker",
+    intro: "Check whether a text colour is readable on a background, with the WCAG contrast ratio and pass or fail for AA and AAA.",
+    uses: ["Make sure button text is readable", "Pass an accessibility audit", "Pick a brand colour that works on white and dark backgrounds"],
+  },
+  "markdown-to-html": {
+    h1: "Markdown to HTML Converter",
+    intro: "Convert Markdown, including tables and task lists, to clean HTML with a live preview. Scripts and unsafe links are stripped.",
+    uses: ["Paste a README into a website or CMS", "Turn notes into an email newsletter", "Preview Markdown before publishing"],
+  },
+
   // P2P
   "p2p-transfer": {
     h1: "Send Large Files Peer to Peer",
@@ -344,8 +385,101 @@ export const CATEGORY_PAGES = {
     category: "text",
     h1: "Free Text and Developer Tools",
     title: "Free Text and Developer Tools: JSON, Base64, Diff",
-    intro: "Word counter, case converter, JSON formatter, Base64 and URL encoding, password generator, timestamp converter and text diff. Instant and private.",
+    intro: "Word counter, JSON formatter, JWT decoder, regex tester, hash generator, Base64 and URL encoding, password generator, slug generator and more. Instant and private.",
   },
 } as const;
 
 export type CategorySlug = keyof typeof CATEGORY_PAGES;
+
+/** Options a preset page sets before the tool loads. */
+export interface ToolPreset {
+  targetKb?: number;
+  targetMb?: number;
+  passportSize?: "35x45" | "2x2" | "50x70" | "33x48";
+}
+
+/**
+ * Exact-task pages: the real tool, pre-set for one job people search for by name
+ * ("compress image to 50 KB"). Each has its own copy so it isn't a thin duplicate.
+ */
+export interface PresetPage extends ToolSeo {
+  toolId: string;
+  preset: ToolPreset;
+  /** One line under the H1 saying what is already set. */
+  presetNote: string;
+}
+
+export const PRESET_PAGES: Record<string, PresetPage> = {
+  "compress-image-to-20kb": {
+    toolId: "image-compress-kb",
+    preset: { targetKb: 20 },
+    h1: "Compress Image to 20 KB",
+    intro: "Shrink a photo or scanned signature to 20 KB or less, the limit many exam and job application forms set for signatures. It runs on your phone or computer; the image is never uploaded.",
+    presetNote: "Target is set to 20 KB. Drop your image and press Process.",
+    uses: ["Upload a signature to an exam or job portal", "Attach a thumbnail where the form caps the size", "Make a tiny avatar for a profile"],
+  },
+  "compress-image-to-50kb": {
+    toolId: "image-compress-kb",
+    preset: { targetKb: 50 },
+    h1: "Compress Image to 50 KB",
+    intro: "Bring a photo down to 50 KB or less for government, exam and visa forms that reject anything bigger, while keeping it as sharp as the limit allows.",
+    presetNote: "Target is set to 50 KB. Drop your photo and press Process.",
+    uses: ["Upload a passport-style photo to an application form", "Fit a photo under an exam portal's size cap", "Send a picture over a slow connection"],
+  },
+  "compress-image-to-100kb": {
+    toolId: "image-compress-kb",
+    preset: { targetKb: 100 },
+    h1: "Compress Image to 100 KB",
+    intro: "Reduce a JPG or PNG to 100 KB or less: small enough for most upload forms, still clear enough to read documents and faces.",
+    presetNote: "Target is set to 100 KB. Drop your image and press Process.",
+    uses: ["Upload ID or address proof to a portal", "Attach photos to a support ticket", "Speed up images on a simple website"],
+  },
+  "compress-image-to-200kb": {
+    toolId: "image-compress-kb",
+    preset: { targetKb: 200 },
+    h1: "Compress Image to 200 KB",
+    intro: "Compress a large phone photo to 200 KB or less with good quality, for forms, listings and email where the original is too big.",
+    presetNote: "Target is set to 200 KB. Drop your photo and press Process.",
+    uses: ["Post product photos on a marketplace", "Email photos without hitting attachment limits", "Upload scanned documents that must stay readable"],
+  },
+  "compress-video-to-10mb": {
+    toolId: "video-compress-mb",
+    preset: { targetMb: 10 },
+    h1: "Compress Video to 10 MB",
+    intro: "Fit a video under 10 MB, the free upload limit on Discord, by re-encoding it in your browser at the best quality that fits.",
+    presetNote: "Target is set to 10 MB. Drop your video and press Process.",
+    uses: ["Share a clip on Discord without Nitro", "Attach a short video to a form", "Send a screen recording in chat"],
+  },
+  "compress-video-to-25mb": {
+    toolId: "video-compress-mb",
+    preset: { targetMb: 25 },
+    h1: "Compress Video to 25 MB",
+    intro: "Shrink a video to 25 MB or less so it can be attached to an email, without uploading it to a converter site first.",
+    presetNote: "Target is set to 25 MB. Drop your video and press Process.",
+    uses: ["Email a video under Gmail's 25 MB attachment limit", "Upload a clip to a portal with a size cap", "Save space before sharing"],
+  },
+  "compress-video-to-50mb": {
+    toolId: "video-compress-mb",
+    preset: { targetMb: 50 },
+    h1: "Compress Video to 50 MB",
+    intro: "Reduce a longer video to 50 MB or less with good quality, for upload forms and chat apps that cap file size.",
+    presetNote: "Target is set to 50 MB. Drop your video and press Process.",
+    uses: ["Submit a video assignment with a size limit", "Share a phone video on a slow connection", "Keep a smaller copy of a long recording"],
+  },
+  "passport-photo-35x45mm": {
+    toolId: "image-passport",
+    preset: { passportSize: "35x45" },
+    h1: "Passport Photo 35×45 mm",
+    intro: "Make a 35×45 mm passport photo, the size used for Indian passports and in the UK, EU (Schengen) and Australia, and get a printable sheet of copies.",
+    presetNote: "Size is set to 35×45 mm. Drop a front-facing photo and press Process.",
+    uses: ["Print passport photos at home or a photo shop", "Prepare photos for a visa application", "Make copies for ID cards and forms"],
+  },
+  "passport-photo-2x2-inch": {
+    toolId: "image-passport",
+    preset: { passportSize: "2x2" },
+    h1: "2×2 Inch Passport Photo",
+    intro: "Make a 2×2 inch (51×51 mm) photo, the size for US passports and visas and for Indian visa and OCI applications, with a printable sheet.",
+    presetNote: "Size is set to 2×2 inches. Drop a front-facing photo and press Process.",
+    uses: ["Print a US passport or visa photo", "Prepare an OCI or Indian visa photo", "Make a square photo for an ID card"],
+  },
+};

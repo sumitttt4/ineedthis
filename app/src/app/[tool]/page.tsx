@@ -5,7 +5,11 @@ import ToolPageShell from "@/components/tool-page/tool-page-shell";
 import CategoryGrid from "@/components/tools/category-grid";
 import { CATEGORIES, TOOLS, type ToolDefinition } from "@/components/tools/tools-registry";
 import {
+  allPresetSlugs,
   allToolSlugs,
+  limitText,
+  presetBySlug,
+  presetsForTool,
   categorySlug,
   faq,
   howItWorks,
@@ -17,7 +21,7 @@ import {
   toolSeo,
   toolSlug,
 } from "@/lib/tool-pages";
-import { CATEGORY_PAGES, type CategorySlug } from "@/lib/seo-content";
+import { CATEGORY_PAGES, type CategorySlug, type ToolPreset, type ToolSeo } from "@/lib/seo-content";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -26,7 +30,7 @@ const isCategory = (slug: string): slug is CategorySlug => slug in CATEGORY_PAGE
 const abs = absoluteUrl;
 
 export function generateStaticParams() {
-  return [...allToolSlugs(), ...Object.keys(CATEGORY_PAGES)].map((tool) => ({ tool }));
+  return [...allToolSlugs(), ...Object.keys(CATEGORY_PAGES), ...allPresetSlugs()].map((tool) => ({ tool }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ tool: string }> }): Promise<Metadata> {
@@ -41,10 +45,11 @@ export async function generateMetadata({ params }: { params: Promise<{ tool: str
       twitter: { card: "summary_large_image", title: c.title, description: c.intro },
     };
   }
-  const t = toolBySlug(slug);
+  const preset = presetBySlug(slug);
+  const t = preset ? TOOLS.find((x) => x.id === preset.toolId) : toolBySlug(slug);
   if (!t) return {};
-  const title = seoTitle(t);
-  const description = seoDescription(t);
+  const title = preset ? `${preset.h1}: Free, No Upload` : seoTitle(t);
+  const description = preset ? `${preset.intro} Free, no sign-up.` : seoDescription(t);
   return {
     title,
     description,
@@ -63,16 +68,43 @@ const H2 = "text-[18px] font-semibold tracking-[-0.02em]";
 export default async function Page({ params }: { params: Promise<{ tool: string }> }) {
   const { tool: slug } = await params;
   if (isCategory(slug)) return <CategoryPage slug={slug} />;
+  const preset = presetBySlug(slug);
+  if (preset) {
+    const base = TOOLS.find((x) => x.id === preset.toolId);
+    if (!base) notFound();
+    return <ToolPage t={base} slug={slug} seo={preset} preset={preset.preset} presetNote={preset.presetNote} />;
+  }
   const t = toolBySlug(slug);
   if (!t) notFound();
-  return <ToolPage t={t} slug={slug} />;
+  return <ToolPage t={t} slug={slug} seo={toolSeo(t)} />;
 }
 
-function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
-  const seo = toolSeo(t);
-  const steps = howItWorks(t);
+function ToolPage({
+  t,
+  slug,
+  seo,
+  preset,
+  presetNote,
+}: {
+  t: ToolDefinition;
+  slug: string;
+  seo: ToolSeo;
+  preset?: ToolPreset;
+  presetNote?: string;
+}) {
+  const steps = howItWorks(t, presetNote);
   const questions = faq(t);
   const related = relatedTools(t);
+  const exactSizes = presetsForTool(t.id).filter(([s]) => s !== slug);
+  const baseSlug = toolSlug(t.id);
+  const limit = limitText(t);
+  const facts: Array<[string, string]> = [
+    ["Price", "Free, no sign-up, no watermark"],
+    ["Where it runs", privacyLine(t)],
+    ...(t.formats.length ? ([["Works with", t.formats.join(", ")]] as Array<[string, string]>) : []),
+    ...(limit ? ([["File size", `Up to ${limit} per file`]] as Array<[string, string]>) : []),
+    ["Devices", "Phones, tablets and computers, in any modern browser"],
+  ];
   const cat = CATEGORIES.find((c) => c.id === t.category);
   const catSlug = categorySlug(t.category);
   const url = abs(`/${slug}`);
@@ -94,11 +126,20 @@ function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
     },
     {
       "@context": "https://schema.org",
+      "@type": "HowTo",
+      name: `How to use ${seo.h1}`,
+      totalTime: "PT1M",
+      estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "0" },
+      step: steps.map((text, i) => ({ "@type": "HowToStep", position: i + 1, name: text, text, url: `${url}#how` })),
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "All tools", item: abs("/") },
         ...(catSlug ? [{ "@type": "ListItem", position: 2, name: cat?.name, item: abs(`/${catSlug}`) }] : []),
-        { "@type": "ListItem", position: catSlug ? 3 : 2, name: seo.h1, item: url },
+        ...(preset ? [{ "@type": "ListItem", position: catSlug ? 3 : 2, name: toolSeo(t).h1, item: abs(`/${baseSlug}`) }] : []),
+        { "@type": "ListItem", position: (catSlug ? 3 : 2) + (preset ? 1 : 0), name: seo.h1, item: url },
       ],
     },
     {
@@ -111,6 +152,8 @@ function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
   return (
     <ToolPageShell
       toolId={t.id}
+      preset={preset}
+      title={seo.h1}
       intro={
         <header className="flex flex-col gap-2">
           <h1 className="text-balance text-[28px] font-semibold tracking-[-0.03em] text-foreground sm:text-[34px]">{seo.h1}</h1>
@@ -123,6 +166,19 @@ function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
       }
     >
       <JsonLd data={jsonLd} />
+
+      {/* Answer-first facts: the short version people (and answer engines) look for. */}
+      <section aria-labelledby="glance" className="flex flex-col gap-3">
+        <h2 id="glance" className={H2}>At a glance</h2>
+        <dl className="grid overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-2">
+          {facts.map(([k, v]) => (
+            <div key={k} className="flex flex-col gap-0.5 border-b border-border px-4 py-3 sm:[&:nth-last-child(-n+2)]:border-b-0">
+              <dt className="text-[12px] font-medium text-muted-foreground">{k}</dt>
+              <dd className="text-[14px] text-foreground">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <section aria-labelledby="how" className="flex flex-col gap-3">
         <h2 id="how" className={H2}>How it works</h2>
@@ -167,6 +223,28 @@ function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
           ))}
         </div>
       </section>
+
+      {exactSizes.length > 0 && (
+        <nav aria-labelledby="exact" className="flex flex-col gap-3">
+          <h2 id="exact" className={H2}>{preset ? "Other sizes" : "Exact sizes"}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {preset && (
+              <li>
+                <Link href={`/${baseSlug}`} className="inline-flex rounded-lg border border-border bg-card px-3 py-1.5 text-[13px] font-medium text-foreground hover:border-primary/40">
+                  {toolSeo(t).h1} (any size)
+                </Link>
+              </li>
+            )}
+            {exactSizes.map(([s, p]) => (
+              <li key={s}>
+                <Link href={`/${s}`} className="inline-flex rounded-lg border border-border bg-card px-3 py-1.5 text-[13px] font-medium text-foreground hover:border-primary/40">
+                  {p.h1}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {related.length > 0 && (
         <nav aria-labelledby="related" className="flex flex-col gap-3">

@@ -10,6 +10,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import dynamic from "next/dynamic";
 import Button from "@/components/_ui/button";
 import QrStudio from "./qr-studio";
+import { DEV_PANEL_TOOLS } from "./dev-tools";
 
 /* ------------------------------------------------------------------ */
 /* Shared bits                                                          */
@@ -903,11 +904,12 @@ const TranscribeText = ({ initialFiles }: { initialFiles?: File[] }) => <Transcr
 const SubtitleGenerator = ({ initialFiles }: { initialFiles?: File[] }) => <Transcriber mode="subtitles" initialFile={initialFiles?.[0]} />;
 
 /** Panels that need a wider dialog. */
-export const WIDE_TOOLS = new Set(["qr-studio", "text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles"]);
+export const WIDE_TOOLS = new Set(["jwt-decoder", "text-cleaner", "markdown-to-html", "qr-studio", "text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles"]);
 
 /** Panels may be handed files from the tray ("Continue with"); most ignore them. */
 export const PANEL_TOOLS: Record<string, React.ComponentType<{ initialFiles?: File[] }>> = {
   "qr-studio": QrStudio,
+  ...DEV_PANEL_TOOLS,
   "text-to-image": QuoteCard,
   "transcribe-audio": TranscribeText,
   "auto-subtitles": SubtitleGenerator,

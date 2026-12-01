@@ -14,6 +14,7 @@ import { toast } from "@/components/_ui/toaster";
 import { formatBytes, formatDuration } from "@/lib/utils";
 import type { ToolDefinition } from "./tools-registry";
 import { toolSeo } from "@/lib/tool-pages";
+import type { ToolPreset } from "@/lib/seo-content";
 import {
   UploadCloudIcon,
   DownloadIcon,
@@ -91,6 +92,8 @@ export interface ToolModalProps {
   onClose: () => void;
   /** Render in the page (tool pages) instead of a dialog. */
   inline?: boolean;
+  /** Options set by an exact-task page (e.g. /compress-image-to-50kb). */
+  preset?: ToolPreset;
 }
 
 /** Built-in tools whose result depends on a choice, so they wait for the button. */
@@ -125,6 +128,7 @@ export default function ToolModal({
   open,
   onClose,
   inline = false,
+  preset,
 }: ToolModalProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -137,8 +141,8 @@ export default function ToolModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Tool specific options
-  const [targetKb, setTargetKb] = useState<number>(200);
-  const [targetMb, setTargetMb] = useState<number>(25);
+  const [targetKb, setTargetKb] = useState<number>(preset?.targetKb ?? 200);
+  const [targetMb, setTargetMb] = useState<number>(preset?.targetMb ?? 25);
   const [watermarkText, setWatermarkText] = useState("CONFIDENTIAL");
   const [addNumbers, setAddNumbers] = useState(true);
   const [dataTargetFormat, setDataTargetFormat] = useState<"json" | "csv" | "xlsx">("csv");
@@ -153,7 +157,7 @@ export default function ToolModal({
   const [pdfPassword, setPdfPassword] = useState("");
   const [pdfSecurityAction, setPdfSecurityAction] = useState<"unlock" | "protect">("unlock");
   const [extraOpts, setExtraOpts] = useState<ExtraOpts>({});
-  const [passportSize, setPassportSize] = useState("35x45");
+  const [passportSize, setPassportSize] = useState<string>(preset?.passportSize ?? "35x45");
   const [passportCopies, setPassportCopies] = useState<4 | 6 | 8>(6);
   const [passportSheet, setPassportSheet] = useState<"4x6" | "A4">("4x6");
   const mounted = useMounted();
