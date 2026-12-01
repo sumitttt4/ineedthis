@@ -290,7 +290,7 @@ export function faq(t: ToolDefinition): Array<{ q: string; a: string }> {
         ? "This tool asks our server to resolve the video link. Everything else on the site runs on your device."
         : NO_FILE_TOOLS.has(t.id)
           ? "No. Everything you type or record stays in your browser."
-          : "No. The file is processed by your own browser using WebAssembly. It never reaches a server, which is why it also works offline once loaded.",
+          : "No. The file is processed by your own browser using WebAssembly. It never reaches a server.",
     },
     { q: "Does it work on my phone?", a: "Yes. It works in current Chrome, Safari, Edge and Firefox on phones, tablets and computers, and you can install the site as an app." },
   ];
@@ -301,7 +301,9 @@ export function faq(t: ToolDefinition): Array<{ q: string; a: string }> {
         ? "The two devices need a network connection to find each other, but the file goes directly between them."
         : ["transcribe-audio", "auto-subtitles", "image-bg-remove"].includes(t.id)
           ? "Yes, after the first use. The AI model downloads once, then it runs on your device even without a connection."
-          : "Yes. Once the page has loaded, it keeps working without a connection, and you can install the site as an app.",
+          : t.category === "media" && !["screen-recorder", "voice-recorder"].includes(t.id)
+            ? "Yes, after you've used it once online. The video engine (about 30 MB) downloads on first use and is saved, then it runs without a connection."
+            : "Yes. Once the page has loaded, it keeps working without a connection, and you can install the site as an app.",
     });
   }
   if (!NO_FILE_TOOLS.has(t.id) && !SERVER_TOOLS.has(t.id) && t.formats.length) {

@@ -183,6 +183,16 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
 
   if (msg.type === "init") {
     post({ type: "ready" });
+    // Offline warm-up: load the engines now so the service worker caches their code.
+    if ((msg.config as { warm?: boolean } | undefined)?.warm) {
+      void Promise.allSettled([
+        import("../engines/pdf/pdf-engine"),
+        import("../engines/pdf/document-engine"),
+        import("../engines/data/data-engine"),
+        import("../engines/image/image-engine"),
+        import("../lib/pdfjs").then((m) => m.loadPdfJs()),
+      ]);
+    }
     return;
   }
 

@@ -436,7 +436,7 @@ export const GUIDES: Record<string, Guide> = {
       {
         h2: "Check any tool in a minute",
         body: [
-          "Offline test: open the tool, wait for it to load, turn off Wi-Fi and mobile data, then convert a file. If it still works, the processing happened on your device.",
+          "Offline test: open the tool, wait for it to load, turn off Wi-Fi and mobile data, then convert a file. If it still works, the processing happened on your device. (Tools with a large engine, like video converters, may need one online run first so the engine is saved.)",
           "Network test (on a computer): open the browser's developer tools (F12), go to the Network tab, then run the tool. An upload-based tool shows a large request carrying your file; an in-browser tool shows none.",
         ],
       },

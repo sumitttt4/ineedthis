@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { takeFromTray } from "@/lib/file-tray";
+import { warmForOffline } from "@/lib/offline";
 import { toast } from "@/components/_ui/toaster";
 import AppSidebar from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -55,6 +56,10 @@ export default function ToolPageShell({
     };
   }, [toolId]);
   const tool = toolId ? TOOLS.find((t) => t.id === toolId) : undefined;
+  // Make the tool on screen work offline: cache its engine code once the service worker is in control.
+  useEffect(() => {
+    if (tool) void warmForOffline(tool.id, tool.category);
+  }, [tool]);
   const catId = (tool?.category ?? categoryId)!;
   const category = CATEGORIES.find((c) => c.id === catId);
   const catHref = categoryHref(catId);

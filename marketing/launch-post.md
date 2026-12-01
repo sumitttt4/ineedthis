@@ -20,7 +20,7 @@ ineedthis.site
 
 **Reply to your own post (the proof):**
 
-Don't take my word for it: open any tool, turn off your Wi-Fi, and use it. It still works.
+Don't take my word for it: open a PDF or image tool, turn off your Wi-Fi, and use it. It still works.
 
 **Second reply (the ask):**
 
@@ -42,7 +42,7 @@ Today I'm launching INeedThis: 72 free file tools that run entirely in your brow
 
 Most online converters upload your documents to a server first. That's a quiet risk every time you
 compress an ID for a form, sign a contract, or convert a medical report. INeedThis does the work on
-your own device, so the file never leaves it. You can check: load a tool, switch off your Wi-Fi, and
+your own device, so the file never leaves it. You can check: load a PDF or image tool, switch off your Wi-Fi, and
 it still works.
 
 → Edit and sign PDFs, merge, compress, convert to Word
@@ -80,7 +80,7 @@ Link: ineedthis.site
 - Tagline: Every file tool you need. None of the uploads.
 - First comment: Hi Product Hunt! I kept needing small file tools (shrink a photo to 50 KB for a
   form, sign a PDF, HEIC to JPG) and every site wanted my documents. So I built them to run in the
-  browser. Free, no account. Quick test: open a tool, turn off Wi-Fi — it still works. What should
+  browser. Free, no account. Quick test: open a PDF or image tool, turn off Wi-Fi — it still works. What should
   I add next?
 
 ---

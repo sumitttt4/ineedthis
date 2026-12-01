@@ -18,7 +18,7 @@ about the file tools, and don't claim "zero server" for the whole site.
 - **Why it's different (lead with this):** most "free online converters" upload your file to their
   server. These run on your own device, so they work on IDs, contracts and medical documents you'd
   never upload — and they keep working offline.
-- **Proof anyone can check:** open a tool, turn off Wi-Fi, use it. It still works.
+- **Proof anyone can check:** open a PDF or image tool, turn off Wi-Fi, use it. It still works.
 
 Use the proof line everywhere. It's the most persuasive thing you have and nobody can argue with it.
 
@@ -41,7 +41,7 @@ That's fine for a meme. It's not fine for your Aadhaar, a contract, or a medical
 Here, the work happens on your own device with WebAssembly. Nothing to upload, nothing to delete
 later.
 
-**3/** Don't take my word for it: open any tool, turn off your Wi-Fi, and use it.
+**3/** Don't take my word for it: open a PDF or image tool, turn off your Wi-Fi, and use it.
 
 It still works.
 
@@ -63,7 +63,7 @@ I just launched INeedThis: 72 free file tools that run entirely in your browser.
 
 Most online converters upload your documents to a server. That's a quiet risk every time someone
 compresses an ID for a form or converts a contract to Word. INeedThis does the work on your own
-device instead, so the file never leaves it. You can check: load a tool, switch off Wi-Fi, and it
+device instead, so the file never leaves it. You can check: load a PDF or image tool, switch off Wi-Fi, and it
 still works.
 
 What's in it:
@@ -90,8 +90,8 @@ ineedthis.site
 - **First comment (maker):**
   > Hi Product Hunt! I kept needing small file tools — shrink a photo to 50 KB for a form, sign a
   > PDF, turn HEIC into JPG — and every site wanted me to upload my documents. So I built them to
-  > run in the browser instead. Everything is free with no account. Quick test: open a tool, turn
-  > off Wi-Fi, and it still works. What tool should I add next?
+  > run in the browser instead. Everything is free with no account. Quick test: open a PDF or image
+  > tool, turn off Wi-Fi, and it still works. What tool should I add next?
 
 Launch at 12:01 am Pacific, and reply to every comment on the day.
 

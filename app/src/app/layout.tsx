@@ -79,7 +79,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             // The install prompt event fires once, often before React hydrates: catch it here
             // so the Install button (pwa-install-button.tsx) can use it whenever it mounts.
-            __html: `window.__installPrompt=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__installPrompt=e;dispatchEvent(new Event("installprompt-ready"))});addEventListener("appinstalled",function(){window.__installPrompt=null;window.__appInstalled=true;dispatchEvent(new Event("installprompt-ready"))});history.scrollRestoration="manual";if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js?v=${process.env.NEXT_PUBLIC_BUILD_ID}').catch(()=>{});});}`,
+            __html: `window.__installPrompt=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__installPrompt=e;dispatchEvent(new Event("installprompt-ready"))});addEventListener("appinstalled",function(){window.__installPrompt=null;window.__appInstalled=true;dispatchEvent(new Event("installprompt-ready"))});history.scrollRestoration="manual";if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js?v=${process.env.NEXT_PUBLIC_BUILD_ID}').catch(()=>{});navigator.serviceWorker.ready.then(function(r){var w=r.active;if(w)w.postMessage({type:'cache-urls',urls:[location.href].concat(performance.getEntriesByType('resource').map(function(e){return e.name}))})}).catch(function(){});});}`,
           }}
         />
       </head>

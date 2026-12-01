@@ -155,9 +155,9 @@ export const HOME_FAQ: Array<{ q: string; a: string }> = [
     a: "No. Files are processed by your own browser using WebAssembly and on-device AI. The two exceptions are the video downloader, where our server resolves the link you paste, and peer-to-peer transfer, where a pairing service introduces the two browsers before the file goes directly between them.",
   },
   { q: "Does it work on my phone?", a: "Yes, in current Chrome, Safari, Edge and Firefox on phones, tablets and computers. You can also install the site as an app." },
-  { q: "Does it work offline?", a: "Yes, once a page has loaded. AI tools download their model the first time, then work offline too." },
+  { q: "Does it work offline?", a: "Yes. PDF, image and text tools work offline once their page has loaded. Video and AI tools download their engine or model the first time you use them, then work offline too." },
   { q: "How big can my files be?", a: "Up to 300 MB for PDFs, 150 MB for images, and 1 GB for video, audio and archives. Bigger files can make phones run out of memory, so we stop you before that happens." },
-  { q: "How can I check nothing is uploaded?", a: "Load a tool, turn off Wi-Fi and mobile data, then use it. If it still works, the work happened on your device." },
+  { q: "How can I check nothing is uploaded?", a: "Load a PDF or image tool, turn off Wi-Fi and mobile data, then use it. If it still works, the work happened on your device." },
 ];
 
 export function HomeFaq() {

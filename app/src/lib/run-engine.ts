@@ -18,6 +18,16 @@ function getController(): WorkerController {
 }
 
 /**
+ * Start the engine worker and have it load its engines now, so the service worker caches them
+ * and the tool works offline later (see lib/offline.ts).
+ */
+export function warmEngineWorker(): Promise<void> {
+  return getController()
+    .init({ warm: true })
+    .catch(() => {});
+}
+
+/**
  * Run a heavy engine action in a Web Worker when possible.
  * Falls back to the provided main-thread runner if the worker fails to boot
  * (e.g. unsupported bundling edge cases).

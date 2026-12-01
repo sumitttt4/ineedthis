@@ -3,13 +3,31 @@
 // (/sw.js?v=<build>), so every deploy gets a fresh cache and old ones are purged.
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
 const CACHE = `ineedthis-${VERSION}`;
-const SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
+const SHELL = ["/", "/offline", "/manifest.webmanifest", "/icon.svg"];
+
+// Version-pinned runtimes on jsDelivr: immutable, so cache them forever.
+const CDN_PREFIXES = ["/npm/@ffmpeg/core@", "/npm/onnxruntime-web@", "/npm/@huggingface/transformers@"];
+const isPinnedCdn = (url) =>
+  url.hostname === "cdn.jsdelivr.net" && CDN_PREFIXES.some((p) => url.pathname.startsWith(p));
+
+/** URLs the service worker may store when a page asks (see "cache-urls" below). */
+function cacheable(url) {
+  if (isPinnedCdn(url)) return true;
+  if (url.origin !== self.location.origin) return false;
+  return !url.pathname.startsWith("/api/");
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      .then(async (cache) => {
+        await cache.addAll(SHELL);
+        // The offline page must run without a network, so keep the scripts and styles it uses too.
+        const html = await (await cache.match("/offline")).text();
+        const assets = [...new Set(html.match(/\/_next\/static\/[^"'\s)\\]+/g) || [])];
+        await Promise.all(assets.map((u) => cache.add(u).catch(() => {})));
+      })
       .catch(() => {})
       .then(() => self.skipWaiting())
   );
@@ -44,7 +62,13 @@ async function networkFirst(request) {
   try {
     return await putInCache(request, await fetch(request));
   } catch {
-    return (await caches.match(request)) || (await caches.match("/")) || Response.error();
+    // Offline: the page as last seen, else a page listing the tools that are saved for offline use.
+    // Never the home page in its place: a tool's URL showing home looks like a broken link.
+    return (
+      (await caches.match(request, { ignoreSearch: true, ignoreVary: true })) ||
+      (await caches.match("/offline")) ||
+      Response.error()
+    );
   }
 }
 
@@ -60,8 +84,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  // Version-pinned ffmpeg core from jsDelivr (Cloudflare build): immutable, cache forever.
-  if (url.hostname === "cdn.jsdelivr.net" && url.pathname.startsWith("/npm/@ffmpeg/core@")) {
+  if (isPinnedCdn(url)) {
     event.respondWith(cacheFirst(request));
     return;
   }
@@ -90,5 +113,37 @@ self.addEventListener("fetch", (event) => {
         .catch(() => cached);
       return cached || network;
     })
+  );
+});
+
+// A page asks us to keep what it has already loaded: itself (the first visit happens before this
+// worker controls the page, so its HTML and early bundles were never seen here) and the engine
+// code it just warmed up. That's what makes "open a tool, go offline, use it" work.
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || data.type !== "cache-urls" || !Array.isArray(data.urls)) return;
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const seen = new Set();
+      for (const raw of data.urls.slice(0, 400)) {
+        let url;
+        try {
+          url = new URL(raw, self.location.origin);
+        } catch {
+          continue;
+        }
+        url.hash = "";
+        if (!cacheable(url) || seen.has(url.href)) continue;
+        seen.add(url.href);
+        if (await cache.match(url.href, { ignoreVary: true })) continue;
+        try {
+          const res = await fetch(url.href, { credentials: "same-origin" });
+          if (res.ok) await cache.put(url.href, res);
+        } catch {
+          // Offline or blocked: skip; the next visit tries again.
+        }
+      }
+    })()
   );
 });
