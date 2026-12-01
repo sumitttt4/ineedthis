@@ -5,6 +5,8 @@
 - `ineedthis-launch-montage-20s.mp4` — 20-second montage cut (horizon arcs of file materials, serif type), poster `launch-montage-poster.jpg`.
 - `ineedthis-launch-shaders-20s.mp4` — the montage rebuilt with real Paper Shaders (dithering, mesh, grain, warp, swirl, fluted glass, halftone) and fast product close-ups; poster `launch-shaders-poster.jpg`.
 - **`ineedthis-launch-final-20s.mp4` — recommended cut.** Real site screenshots in a browser card on top, shader horizons (dithering + gradients) cutting fast behind, Manrope only. Poster `launch-final-poster.jpg`.
+- `ineedthis-launch-final-9x16.mp4` — vertical (1080×1920) version of the final cut for Reels, TikTok and Shorts; poster `launch-final-9x16-poster.jpg`. Sources in `final-source-9x16/` (UI images shared with `final-source/ui`).
+- `launch-post.md` — ready-to-post launch copy for X, LinkedIn, Reels/TikTok/Shorts.
 - `launch-kit.md` — copy for X, LinkedIn, Product Hunt, Show HN, Reddit, directories, and SEO next steps.
 
 ## The video
