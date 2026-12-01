@@ -1,0 +1,206 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif.woff2") format("woff2"); }
+  @font-face { font-family: "Manrope"; src: url("file:///home/user/ineedthis/app/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W = 1920, H = 1080;
+const cv = document.getElementById("c");
+const ctx = cv.getContext("2d");
+
+/* ---------- helpers ---------- */
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const outExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const mk = (w = W, h = H) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
+const lerpColor = (a, b, k) => { const pa = a.match(/\w\w/g).map((x) => parseInt(x, 16)), pb = b.match(/\w\w/g).map((x) => parseInt(x, 16)); return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * k)).join(",")})`; };
+
+/* ---------- film grain ---------- */
+const GRAIN = [0, 1, 2, 3].map((i) => {
+  const [c, g] = mk(960, 540); const img = g.createImageData(960, 540); const r = rng(99 + i);
+  for (let p = 0; p < img.data.length; p += 4) { const v = r() * 255; img.data[p] = img.data[p + 1] = img.data[p + 2] = v; img.data[p + 3] = 255; }
+  g.putImageData(img, 0, 0); return c;
+});
+
+/* ---------- images (real product screenshots) ---------- */
+const IMGS = {};
+const loadImg = (k, src) => new Promise((res) => { const i = new Image(); i.onload = () => { IMGS[k] = i; res(); }; i.onerror = res; i.src = src; });
+const LOGO = new Image();
+
+/* ---------- materials: each paints the planet surface, full frame ---------- */
+function paperNoise(g, r, color, alpha = 0.05, n = 9000) {
+  g.fillStyle = color; for (let i = 0; i < n; i++) { g.globalAlpha = r() * alpha; g.fillRect(r() * W, r() * H, 1 + r() * 2, 1); } g.globalAlpha = 1;
+}
+function textLines(g, r, x0, x1, y0, y1, color, lh = 30, ragged = true) {
+  g.fillStyle = color;
+  for (let y = y0; y < y1; y += lh) {
+    if (r() < 0.12) continue; // paragraph gap
+    let x = x0;
+    const end = ragged ? x1 - r() * (x1 - x0) * 0.35 : x1;
+    while (x < end) { const w = 20 + r() * 90; g.fillRect(x, y, Math.min(w, end - x), lh * 0.32); x += w + 10 + r() * 8; }
+  }
+}
+const MATERIALS = {
+  pdf(g, r) { g.fillStyle = "#f2eee4"; g.fillRect(0, 0, W, H); paperNoise(g, r, "#6b5d48", 0.08); g.fillStyle = "#1d1f24"; g.fillRect(300, 560, 560, 24); textLines(g, r, 300, 1620, 612, 1080, "#9a958a", 32); g.fillStyle = "#c9c2b2"; g.fillRect(0, 0, W, 6); },
+  pixels(g, r, p) { const s = 54; for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) { const k = clamp(x / W * 0.6 + (y - 500) / 900 + (r() - 0.5) * 0.25); g.fillStyle = k < 0.5 ? lerpColor(p[0], p[1], k * 2) : lerpColor(p[1], p[2], (k - 0.5) * 2); g.fillRect(x, y, s - 1, s - 1); } },
+  wave(g, r, p) { g.fillStyle = p[0]; g.fillRect(0, 0, W, H); for (let row = 0; row < 16; row++) { const y = 520 + row * 36; g.strokeStyle = row % 3 === 0 ? p[1] : p[2]; g.globalAlpha = 0.35 + 0.65 * (1 - row / 16); g.lineWidth = 3; g.beginPath(); for (let x = 0; x < W; x += 6) { const a = Math.sin(x * 0.013 + row) * Math.sin(x * 0.0031 + row * 0.7) * (14 + r() * 10); g.moveTo(x, y - a); g.lineTo(x, y + a); } g.stroke(); } g.globalAlpha = 1; },
+  qr(g, r, p) { g.fillStyle = p[1]; g.fillRect(0, 0, W, H); const s = 46; g.fillStyle = p[0]; for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) if (r() < 0.5) g.fillRect(x, y, s, s); const finder = (x, y) => { g.fillStyle = p[0]; g.fillRect(x, y, s * 7, s * 7); g.fillStyle = p[1]; g.fillRect(x + s, y + s, s * 5, s * 5); g.fillStyle = p[0]; g.fillRect(x + s * 2, y + s * 2, s * 3, s * 3); }; finder(Math.round(560 / s) * s, Math.round(640 / s) * s); finder(Math.round(1200 / s) * s, Math.round(600 / s) * s); },
+  code(g, r) { g.fillStyle = "#0f1118"; g.fillRect(0, 0, W, H); const cols = ["#c792ea", "#82aaff", "#c3e88d", "#f78c6c", "#89ddff", "#5c6370"]; g.font = '600 30px "Manrope", monospace'; for (let y = 520; y < H; y += 44) { let x = 120 + (r() < 0.5 ? 0 : 60); while (x < W - 100) { const w = 40 + r() * 140; g.fillStyle = cols[Math.floor(r() * cols.length)]; g.fillRect(x, y, w, 16); x += w + 18; if (r() < 0.12) break; } } },
+  film(g, r, p) { g.fillStyle = "#141414"; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 300) { const grd = g.createLinearGradient(x, 700, x + 280, 1000); grd.addColorStop(0, p[0]); grd.addColorStop(1, p[1]); g.fillStyle = grd; g.globalAlpha = 0.85; g.fillRect(x + 10, 560, 270, 380); } g.globalAlpha = 1; g.fillStyle = "#e9e2d6"; for (let x = 20; x < W; x += 60) { g.fillRect(x, 500, 30, 34); g.fillRect(x, 980, 30, 34); } },
+  halftone(g, r, p) { g.fillStyle = p[1]; g.fillRect(0, 0, W, H); g.fillStyle = p[0]; const s = 22; for (let y = 440; y < H; y += s) for (let x = 0; x < W; x += s) { const k = 0.5 + 0.5 * Math.sin(x * 0.004 + y * 0.006); const rad = s * 0.48 * k; g.beginPath(); g.arc(x + ((y / s) % 2) * s / 2, y, rad, 0, 7); g.fill(); } },
+  blueprint(g, r) { g.fillStyle = "#1f4f86"; g.fillRect(0, 0, W, H); g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = 2.2; for (let i = 0; i < 40; i++) { g.beginPath(); const x = r() * W, y = 470 + r() * 600; g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 700, y + (r() - 0.5) * 300); g.stroke(); } g.lineWidth = 1.2; g.strokeStyle = "rgba(255,255,255,0.35)"; for (let x = 0; x < W; x += 64) { g.beginPath(); g.moveTo(x, 500); g.lineTo(x, H); g.stroke(); } for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(300 + r() * 1300, 800 + r() * 200, 60 + r() * 220, 0, 7); g.stroke(); } },
+  sheet(g, r) { g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.fillStyle = "#1e7145"; g.fillRect(0, 520, W, 52); g.strokeStyle = "#d3dbd6"; g.lineWidth = 2; for (let x = 0; x < W; x += 180) { g.beginPath(); g.moveTo(x, 520); g.lineTo(x, H); g.stroke(); } for (let y = 572; y < H; y += 46) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.fillStyle = "#3a4440"; for (let y = 588; y < H; y += 46) for (let x = 0; x < W; x += 180) g.fillRect(x + 180 - 30 - r() * 90, y, 18 + r() * 60, 14); },
+  ink(g, r) { g.fillStyle = "#efe7d6"; g.fillRect(0, 0, W, H); paperNoise(g, r, "#7a6a4f", 0.09); g.strokeStyle = "#1f2f6b"; g.lineCap = "round"; for (let s = 0; s < 3; s++) { g.lineWidth = 7 - s * 1.5; g.beginPath(); let x = 360 + s * 40, y = 700 + s * 50; g.moveTo(x, y); for (let i = 0; i < 18; i++) { const nx = x + 40 + r() * 70, ny = 620 + r() * 220 + s * 40; g.quadraticCurveTo(x + (nx - x) / 2, y - 120 * (r() - 0.3), nx, ny); x = nx; y = ny; } g.stroke(); } },
+  redact(g, r) { g.fillStyle = "#fbfbf8"; g.fillRect(0, 0, W, H); textLines(g, r, 200, 1720, 540, 1080, "#a7a59f", 34, false); g.fillStyle = "#0b0b0b"; for (let i = 0; i < 12; i++) g.fillRect(200 + r() * 1200, 540 + Math.floor(r() * 15) * 34 - 6, 140 + r() * 280, 26); },
+  grain(g, r, p) { const grd = g.createRadialGradient(W * 0.6, 760, 50, W * 0.5, 800, 1100); grd.addColorStop(0, p[2]); grd.addColorStop(0.45, p[1]); grd.addColorStop(1, p[0]); g.fillStyle = grd; g.fillRect(0, 0, W, H); paperNoise(g, r, "#ffffff", 0.35, 60000); },
+  zip(g, r, p) { g.fillStyle = p[0]; g.fillRect(0, 0, W, H); g.strokeStyle = p[1]; g.lineWidth = 46; for (let x = -H; x < W; x += 120) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + H, 0); g.stroke(); } },
+  shot(g, r, p) { const img = IMGS[p[0]]; g.fillStyle = "#0b0c10"; g.fillRect(0, 0, W, H); if (img) { const s = 1.45; g.drawImage(img, -p[1] * s, -p[2] * s + 470 - 560, img.width * s, img.height * s); } },
+};
+
+/* ---------- the edit ---------- */
+const CUTS = [1.25, 2.25, 3.25, 3.75, 4.25, 4.75, 5.25, 5.75, 6.25, 6.75, 7.25, 7.75, 8.25, 8.75, 9.0, 9.5, 10.0, 10.5, 10.75, 11.0, 11.5, 11.75, 12.0, 12.5, 12.75, 13.0, 13.25, 13.5, 13.75, 14.0, 14.25, 14.5, 14.75, 15.0, 15.25, 15.5, 15.75, 16.0];
+// [material, palette/args, background above the arc, ink colour for the words]
+const LOOKS = [
+  ["pdf", [], "#121418", "#f4f1ea"],
+  ["pixels", ["2b1b5e", "e2563b", "f6c76b"], "#f2eee7", "#141414"],
+  ["blueprint", [], "#e7e4dc", "#141414"],
+  ["wave", ["#0b0b10", "#ff5fa2", "#7cd6ff"], "#3b1452", "#f6effa"],
+  ["qr", ["#0d0d0d", "#f5f2ea"], "#2445e6", "#ffffff"],
+  ["film", ["#f08a5d", "#3b0a45"], "#d9562a", "#fff4ea"],
+  ["shot", ["pdf", 520, 120], "#0a0a0c", "#f4f1ea"],
+  ["halftone", ["#c8302c", "#efe5cf"], "#151515", "#f4ede0"],
+  ["code", [], "#e9e4d9", "#121212"],
+  ["sheet", [], "#0e2a1c", "#eaf6ef"],
+  ["ink", [], "#5b2a2a", "#fbefe6"],
+  ["grain", ["#050508", "#1f35b8", "#ff7a3d"], "#050508", "#f2f3f7"],
+  ["redact", [], "#b9b4aa", "#121212"],
+  ["zip", ["#f0c419", "#151515"], "#142b5a", "#fdf6e0"],
+  ["shot", ["qr", 860, 80], "#e9e6df", "#121212"],
+  ["pixels", ["0c3b2e", "6fb98f", "e8f0c8"], "#1a1222", "#f3f0f7"],
+  ["shot", ["ss", 520, 300], "#d9d4ff", "#121212"],
+  ["halftone", ["#1b2cc1", "#f3efe4"], "#ff8c5a", "#141414"],
+  ["wave", ["#101010", "#ffd166", "#06d6a0"], "#efe9dd", "#121212"],
+];
+const SHOTS = CUTS.slice(0, -1).map((t0, i) => {
+  const r = rng(1000 + i * 7);
+  const look = LOOKS[(i * 5 + 3) % LOOKS.length]; // spread the looks so neighbours differ
+  return { t0, t1: CUTS[i + 1], look, seed: 500 + i, R: 1500 + r() * 1300, top: 470 + r() * 120, cx: 960 + (r() - 0.5) * 120 };
+});
+
+/* Words built on the arcs, then the sky line, like a sentence being written. */
+const WORDS = [
+  { t0: 9.0, t1: 11.5, text: "Nothing" },
+  { t0: 11.5, t1: 13.5, text: "leaves your" },
+  { t0: 13.5, t1: 16.0, text: "device." },
+];
+
+/* ---------- drawing ---------- */
+let cache = { key: null, canvas: null };
+function shotCanvas(s) {
+  if (cache.key === s.t0) return cache.canvas;
+  const [c, g] = mk();
+  const [kind, pal, bg] = s.look;
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // background texture: very light grain so flat colours feel printed
+  paperNoise(g, rng(s.seed + 3), "#000000", 0.05, 6000);
+  const [m, mg] = mk();
+  MATERIALS[kind](mg, rng(s.seed), pal);
+  const cy = s.top + s.R;
+  g.save(); g.beginPath(); g.arc(s.cx, cy, s.R, 0, Math.PI * 2); g.clip();
+  g.drawImage(m, 0, 0);
+  // planet shading: darker towards the bottom, a soft light on the rim
+  const sh = g.createLinearGradient(0, s.top, 0, H);
+  sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,0.42)");
+  g.fillStyle = sh; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = "overlay"; g.globalAlpha = 0.22; g.drawImage(GRAIN[s.seed % 4], 0, 0, W, H);
+  g.restore();
+  g.save(); g.beginPath(); g.arc(s.cx, cy, s.R, Math.PI * 1.05, Math.PI * 1.95); g.strokeStyle = "rgba(255,255,255,0.28)"; g.lineWidth = 2.5; g.shadowColor = "rgba(255,255,255,0.35)"; g.shadowBlur = 12; g.stroke(); g.restore();
+  cache = { key: s.t0, canvas: c };
+  return c;
+}
+
+function sky(t, top, glow) {
+  ctx.fillStyle = "#07080c"; ctx.fillRect(0, 0, W, H);
+  const R = 2600, cx = 960, cy = top + R;
+  // atmosphere: wide blue haze, orange band, thin bright rim
+  const layers = [[150, `rgba(40,90,190,${0.32 * glow})`, 120], [60, `rgba(120,160,220,${0.35 * glow})`, 60], [26, `rgba(255,120,50,${0.85 * glow})`, 30], [5, `rgba(255,214,170,${glow})`, 8]];
+  for (const [lw, col, blur] of layers) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI * 1.02, Math.PI * 1.98); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.shadowColor = col; ctx.shadowBlur = blur; ctx.stroke(); ctx.restore(); }
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - 2, 0, Math.PI * 2); const pl = ctx.createLinearGradient(0, top, 0, H); pl.addColorStop(0, "#151b28"); pl.addColorStop(0.25, "#0a0d14"); pl.addColorStop(1, "#05060a"); ctx.fillStyle = pl; ctx.fill(); ctx.restore();
+}
+
+function curvedText(text, cx, cy, radius, size, color, alpha) {
+  ctx.save();
+  ctx.font = `${size}px "Instrument Serif"`;
+  ctx.fillStyle = color; ctx.globalAlpha = alpha; ctx.textBaseline = "alphabetic";
+  const widths = [...text].map((ch) => ctx.measureText(ch).width);
+  const total = widths.reduce((a, b) => a + b, 0);
+  let a = -Math.PI / 2 - total / 2 / radius;
+  [...text].forEach((ch, i) => {
+    const w = widths[i];
+    const ang = a + w / 2 / radius;
+    ctx.save(); ctx.translate(cx + radius * Math.cos(ang), cy + radius * Math.sin(ang)); ctx.rotate(ang + Math.PI / 2); ctx.fillText(ch, -w / 2, 0); ctx.restore();
+    a += w / radius;
+  });
+  ctx.restore();
+}
+
+window.render = (t) => {
+  ctx.globalAlpha = 1;
+  const s = SHOTS.find((x) => t >= x.t0 && t < x.t1);
+  if (t < CUTS[0]) {
+    // opening: dark sky, the horizon light rises
+    const k = outCubic(prog(t, 0, 1.25));
+    sky(t, 820 - 60 * k, 0.35 + 0.65 * k);
+  } else if (s) {
+    const c = shotCanvas(s);
+    const k = prog(t, s.t0, s.t1);
+    const z = 1 + 0.035 * k;
+    ctx.save(); ctx.translate(s.cx, s.top); ctx.scale(z, z); ctx.translate(-s.cx, -s.top); ctx.drawImage(c, 0, 0); ctx.restore();
+    const w = WORDS.find((x) => t >= x.t0 && t < x.t1);
+    if (w) {
+      const a = outExpo(prog(t, w.t0, w.t0 + 0.18));
+      curvedText(w.text, s.cx, s.top + s.R, s.R + 34, 112, s.look[3], a);
+    }
+  } else if (t < 17.75) {
+    // the line, on the sky
+    sky(t, 760, 1);
+    const a = outCubic(prog(t, 16.0, 16.35));
+    ctx.save(); ctx.font = '104px "Instrument Serif"'; ctx.fillStyle = "#f3f1ec"; ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.fillText("Every file tool you need.", 960, 470 + (1 - a) * 12); ctx.restore();
+  } else {
+    // end card: logo, then the address; the horizon glow settles at the bottom
+    const k = prog(t, 17.75, 20);
+    sky(t, 930 - 40 * outCubic(k), 1);
+    const a = outCubic(prog(t, 17.75, 18.15));
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.font = '600 76px "Manrope"';
+    const tw = ctx.measureText("INeedThis").width, iconS = 78, gap = 22, total = iconS + gap + tw, x0 = 960 - total / 2, y = 500;
+    if (LOGO.complete) ctx.drawImage(LOGO, x0, y - iconS / 2 - 4, iconS, iconS);
+    ctx.fillStyle = "#f6f6f8"; ctx.textBaseline = "middle"; ctx.fillText("INeedThis", x0 + iconS + gap, y);
+    const b = outCubic(prog(t, 18.45, 18.9));
+    ctx.globalAlpha = b; ctx.font = '40px "Instrument Serif"'; ctx.fillStyle = "#b9bdc9"; ctx.textAlign = "center"; ctx.fillText("ineedthis.site  ·  free, no uploads", 960, 600);
+    ctx.restore();
+  }
+  // grain and vignette over everything
+  ctx.save(); ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.09; ctx.drawImage(GRAIN[Math.floor(t * 24) % 4], 0, 0, W, H); ctx.restore();
+  const v = ctx.createRadialGradient(960, 540, 500, 960, 540, 1150); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.35)"); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  if (t > 19.55) { ctx.fillStyle = `rgba(0,0,0,${outCubic(prog(t, 19.55, 20))})`; ctx.fillRect(0, 0, W, H); }
+};
+
+window.ready = (async () => {
+  LOGO.src = "file:///home/user/ineedthis/app/public/icon.svg";
+  await Promise.all([loadImg("pdf", "pdf-editor.png"), loadImg("qr", "qr.png"), loadImg("ss", "screenshot-editor.png"), LOGO.decode().catch(() => {})]);
+  await document.fonts.load('112px "Instrument Serif"'); await document.fonts.load('600 76px "Manrope"'); await document.fonts.ready;
+})();
+</script>
+</body>
+</html>

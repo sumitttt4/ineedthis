@@ -2,6 +2,7 @@
 
 - `ineedthis-launch-20s.mp4` — 20-second launch video, 1920×1080, 30 fps, H.264 + AAC, -13 LUFS.
 - `launch-poster.jpg` — end-card still for thumbnails and link previews.
+- `ineedthis-launch-montage-20s.mp4` — 20-second montage cut (horizon arcs of file materials, serif type), poster `launch-montage-poster.jpg`.
 - `launch-kit.md` — copy for X, LinkedIn, Product Hunt, Show HN, Reddit, directories, and SEO next steps.
 
 ## The video
@@ -35,3 +36,19 @@ ffmpeg -framerate 30 -i frames/%04d.jpg -i music.wav -c:v libx264 -preset slow -
 ```
 
 The scripts use absolute paths under `/tmp/claude-0/video/`; change them to wherever you run this.
+
+## The montage cut
+
+`ineedthis-launch-montage-20s.mp4` is a different take: a fast montage of curved horizons, each one
+a different file material drawn procedurally (a PDF page, pixels, an audio waveform, QR modules,
+code, film, a spreadsheet, halftone, a blueprint, an ink signature, redactions, a grain gradient,
+plus real tool screenshots). Cuts accelerate from one a second to one every quarter second, and a
+serif line is built on the arcs: "Nothing / leaves your / device." Then a sunrise horizon carries
+"Every file tool you need." and the logo.
+
+- Visuals: `montage-source/montage.html` (one canvas, deterministic `render(t)`), rendered with
+  `node montage-source/render.js full` into 600 frames.
+- Music: `montage-source/music2.py`, an original score (mallet ostinato, pizzicato bass, strings
+  crescendo, hard stop at 16 s, piano chord and bell for the logo). Normalised to -15 LUFS with
+  two-pass *linear* loudnorm so the crescendo isn't flattened.
+- Font: Instrument Serif (SIL Open Font License), in `montage-source/fonts/`.
