@@ -3,6 +3,7 @@
 - `ineedthis-launch-20s.mp4` — 20-second launch video, 1920×1080, 30 fps, H.264 + AAC, -13 LUFS.
 - `launch-poster.jpg` — end-card still for thumbnails and link previews.
 - `ineedthis-launch-montage-20s.mp4` — 20-second montage cut (horizon arcs of file materials, serif type), poster `launch-montage-poster.jpg`.
+- `ineedthis-launch-shaders-20s.mp4` — the montage rebuilt with real Paper Shaders (dithering, mesh, grain, warp, swirl, fluted glass, halftone) and fast product close-ups; poster `launch-shaders-poster.jpg`.
 - `launch-kit.md` — copy for X, LinkedIn, Product Hunt, Show HN, Reddit, directories, and SEO next steps.
 
 ## The video
@@ -52,3 +53,18 @@ serif line is built on the arcs: "Nothing / leaves your / device." Then a sunris
   crescendo, hard stop at 16 s, piano chord and bell for the logo). Normalised to -15 LUFS with
   two-pass *linear* loudnorm so the crescendo isn't flattened.
 - Font: Instrument Serif (SIL Open Font License), in `montage-source/fonts/`.
+
+## The shader cut
+
+`ineedthis-launch-shaders-20s.mp4` keeps the montage's edit and score but every surface is a real
+Paper Shaders render (the library the site's hero and Text to Image already use): Dithering
+(sphere, warp, swirl, ripple, wave, simplex), MeshGradient, GrainGradient, Warp, Swirl, and the
+image shaders ImageDithering, HalftoneDots and FlutedGlass run over cropped product screenshots.
+Full-bleed product close-ups (clean, or dithered in a duotone) are cut in between.
+
+- `shaders-source/main.jsx`: React composition, deterministic `window.setT(t)`; shaders run with
+  `speed={0}` and an explicit `frame`, so every video frame is reproducible.
+- Build: `NODE_PATH=app/node_modules esbuild main.jsx --bundle --format=iife --jsx=automatic
+  --define:process.env.NODE_ENV='"production"' --outfile=bundle.js`, then
+  `node shaders-source/render.js full` (Chromium with SwiftShader WebGL) and encode with the montage
+  score (`montage-source/score.wav`).
