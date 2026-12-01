@@ -6,7 +6,7 @@ import {
   Scaling, Eraser, Quote, Crop, Type, Palette, Frame, Download, FileVideo, Gauge, Scissors, Film, Music, Volume2,
   ScreenShare, AudioLines, Captions, VolumeX, AudioWaveform, FastForward, RotateCw, Mic, FileArchive, ArrowLeftRight,
   Fingerprint, QrCode, WholeWord, CaseSensitive, Braces, Binary, Link, KeyRound, Clock, Diff, Send,
-  KeySquare, Regex, Hash, Pilcrow, Link2, ListFilter, Contrast, FileCode2,
+  KeySquare, Regex, Hash, Pilcrow, Link2, ListFilter, Contrast, FileCode2, RotateCcwSquare, ScanFace, Clapperboard,
 } from "lucide-react";
 
 /**
@@ -14,6 +14,9 @@ import {
  * the same category are easy to tell apart at a glance.
  */
 export const TOOL_ICONS: Record<string, ComponentType<IconProps>> = {
+  "pdf-rotate": RotateCcwSquare,
+  "image-redact": ScanFace,
+  "video-frames": Clapperboard,
   "jwt-decoder": KeySquare,
   "regex-tester": Regex,
   "hash-generator": Hash,

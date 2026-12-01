@@ -23,6 +23,7 @@ import {
 } from "@/lib/tool-pages";
 import { CATEGORY_PAGES, type CategorySlug, type ToolPreset, type ToolSeo } from "@/lib/seo-content";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { GUIDES } from "@/lib/guides";
 
 export const dynamicParams = false;
 
@@ -96,6 +97,7 @@ function ToolPage({
   const questions = faq(t);
   const related = relatedTools(t);
   const exactSizes = presetsForTool(t.id).filter(([s]) => s !== slug);
+  const guides = Object.entries(GUIDES).filter(([, g]) => g.tools.includes(t.id));
   const baseSlug = toolSlug(t.id);
   const limit = limitText(t);
   const facts: Array<[string, string]> = [
@@ -239,6 +241,22 @@ function ToolPage({
               <li key={s}>
                 <Link href={`/${s}`} className="inline-flex rounded-lg border border-border bg-card px-3 py-1.5 text-[13px] font-medium text-foreground hover:border-primary/40">
                   {p.h1}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      {guides.length > 0 && (
+        <nav aria-labelledby="guides" className="flex flex-col gap-3">
+          <h2 id="guides" className={H2}>Related guides</h2>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {guides.map(([s, g]) => (
+              <li key={s}>
+                <Link href={`/guides/${s}`} className="flex h-full flex-col rounded-xl border border-border bg-card p-3 transition-colors duration-150 hover:border-primary/40">
+                  <span className="text-[14px] font-medium text-foreground">{g.h1}</span>
+                  <span className="line-clamp-2 text-[12px] text-muted-foreground">{g.description}</span>
                 </Link>
               </li>
             ))}

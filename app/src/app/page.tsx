@@ -243,6 +243,7 @@ function Home() {
 
                   <div className="flex flex-wrap items-center gap-3">
                     <nav aria-label="Legal" className="flex items-center gap-3">
+                      <Link href="/guides" className="hover:text-foreground">Guides</Link>
                       <Link href="/about" className="hover:text-foreground">About</Link>
                       <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
                       <Link href="/terms" className="hover:text-foreground">Terms</Link>

@@ -306,6 +306,21 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     uses: ["See what changed between two drafts", "Compare two config files", "Check edits made to a contract"],
   },
 
+  "pdf-rotate": {
+    h1: "Rotate PDF Pages",
+    intro: "Turn sideways or upside-down pages the right way up: rotate every page, only odd or even pages, or the ones you pick, and save the PDF without re-rendering it.",
+    uses: ["Fix pages a scanner fed in sideways", "Turn landscape tables upright for reading", "Straighten a PDF before merging it with others"],
+  },
+  "image-redact": {
+    h1: "Blur Image & Redact Screenshot",
+    intro: "Drag over faces, names, phone or account numbers in a photo or screenshot to black them out, pixelate or blur them, before you share it.",
+    uses: ["Hide personal details in a screenshot before posting it", "Blur faces or number plates in a photo", "Black out an account number on a document photo"],
+  },
+  "video-frames": {
+    h1: "Extract Frames from Video",
+    intro: "Save still images from a video at full resolution: pick how many frames you want spread across the video, or grab one every few seconds.",
+    uses: ["Pick the sharpest still for a thumbnail", "Make a storyboard of a clip", "Save a moment from a phone video as a photo"],
+  },
   "jwt-decoder": {
     h1: "JWT Decoder",
     intro: "Paste a JSON Web Token to read its header and payload, with issued and expiry times in your local time. The token never leaves this page.",

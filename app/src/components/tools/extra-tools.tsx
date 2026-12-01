@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Button from "@/components/_ui/button";
 import type { TaskProgress, TaskResult, BatchTaskResult } from "@/lib/types";
+import { MORE_FILE_TOOLS } from "./file-tools-more";
 
 export type ExtraOpts = Record<string, unknown>;
 export interface ExtraOptionsProps {
@@ -899,6 +900,7 @@ const imageBgRemove: ExtraTool = {
 /* ------------------------------------------------------------------ */
 
 export const EXTRA_TOOLS: Record<string, ExtraTool> = {
+  ...MORE_FILE_TOOLS,
   "images-to-pdf": imagesToPdfTool,
   "pdf-organize": pdfOrganize,
   "pdf-flatten": pdfFlatten,

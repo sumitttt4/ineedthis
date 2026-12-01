@@ -64,6 +64,9 @@ const SLUGS: Record<string, string> = {
   "timestamp-converter": "unix-timestamp-converter",
   "text-diff": "text-diff-checker",
   "p2p-transfer": "send-files-p2p",
+  "pdf-rotate": "rotate-pdf",
+  "image-redact": "blur-image",
+  "video-frames": "extract-frames-from-video",
   "jwt-decoder": "jwt-decoder",
   "regex-tester": "regex-tester",
   "hash-generator": "hash-generator",
@@ -163,6 +166,7 @@ export function categoryHref(category: ToolCategory | "all"): string {
 const ADJUST_THEN_RUN = new Set([
   "image-crop", "image-text", "image-colors", "screenshot-beautify", "pdf-organize", "video-speed",
   "video-rotate", "audio-trim", "image-bg-remove", "image-passport", "image-compress-kb", "video-compress-mb",
+  "pdf-rotate", "image-redact", "video-frames",
 ]);
 /** File tools with options that apply the moment a file is chosen, so set them first. */
 const OPTIONS_FIRST = new Set([

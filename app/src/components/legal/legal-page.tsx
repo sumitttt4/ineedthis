@@ -4,7 +4,20 @@ import type { ReactNode } from "react";
 
 export const LEGAL_UPDATED = "22 November 2026";
 
-export function LegalPage({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+export function LegalPage({
+  title,
+  intro,
+  updated = LEGAL_UPDATED,
+  breadcrumb,
+  children,
+}: {
+  title: string;
+  intro?: string;
+  updated?: string;
+  /** Shown above the title, e.g. a link back to the guides index. */
+  breadcrumb?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <header className="border-b border-border">
@@ -19,8 +32,9 @@ export function LegalPage({ title, intro, children }: { title: string; intro?: s
         </div>
       </header>
       <main id="main" className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
-        <h1 className="text-[30px] font-semibold tracking-[-0.03em] sm:text-[36px]">{title}</h1>
-        <p className="mt-2 text-[13px] text-muted-foreground">Last updated {LEGAL_UPDATED}</p>
+        {breadcrumb && <div className="mb-3 text-[13px] text-muted-foreground">{breadcrumb}</div>}
+        <h1 className="text-balance text-[30px] font-semibold tracking-[-0.03em] sm:text-[36px]">{title}</h1>
+        <p className="mt-2 text-[13px] text-muted-foreground">Last updated {updated}</p>
         {intro && <p className="mt-5 text-pretty text-[16px] leading-relaxed text-foreground/85">{intro}</p>}
         <div className="legal-prose mt-8">{children}</div>
       </main>
@@ -33,6 +47,7 @@ export function LegalFooter() {
   return (
     <footer className="border-t border-border">
       <nav aria-label="Legal" className="mx-auto flex max-w-3xl flex-wrap gap-x-5 gap-y-2 px-5 py-6 text-[13px] text-muted-foreground">
+        <Link href="/guides" className="hover:text-foreground">Guides</Link>
         <Link href="/about" className="hover:text-foreground">About</Link>
         <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
         <Link href="/terms" className="hover:text-foreground">Terms</Link>

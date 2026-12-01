@@ -176,6 +176,15 @@ const BASE_TOOLS: ToolDefinition[] = [
     action: "unlock",
   },
   {
+    id: "pdf-rotate",
+    name: "Rotate PDF Pages",
+    description: "Rotate all, odd, even or chosen pages of a PDF, keeping text sharp.",
+    category: "pdf",
+    icon: FilePdfIcon,
+    formats: ["PDF"],
+    action: "pdf-rotate",
+  },
+  {
     id: "images-to-pdf",
     name: "Images to PDF",
     description: "Turn photos and scans into one PDF, one image per page, A4, Letter or fit-to-image.",
@@ -333,6 +342,15 @@ const BASE_TOOLS: ToolDefinition[] = [
 
   // Video & Audio
   {
+    id: "image-redact",
+    name: "Blur & Redact Image",
+    description: "Black out, pixelate or blur faces, names and numbers in a photo or screenshot.",
+    category: "image",
+    icon: ImageIcon,
+    formats: ["JPG", "PNG", "WEBP", "HEIC"],
+    action: "image-redact",
+  },
+  {
     id: "universal-video-downloader",
     name: "One-Tap Video Downloader",
     description:
@@ -459,6 +477,15 @@ const BASE_TOOLS: ToolDefinition[] = [
     icon: RotateIcon,
     formats: ["MP4", "MOV", "WEBM"],
     action: "video-rotate",
+  },
+  {
+    id: "video-frames",
+    name: "Extract Video Frames",
+    description: "Save stills from a video as JPG or PNG: a set number, or one every few seconds.",
+    category: "media",
+    icon: VideoIcon,
+    formats: ["MP4", "MOV", "WEBM"],
+    action: "video-frames",
   },
   {
     id: "voice-recorder",

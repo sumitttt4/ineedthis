@@ -140,6 +140,7 @@ export default function ToolPageShell({
                 )}
               />
               <nav aria-label="Legal" className="flex gap-3 sm:ml-auto">
+                <Link href="/guides" className="hover:text-foreground">Guides</Link>
                 <Link href="/about" className="hover:text-foreground">About</Link>
                 <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
                 <Link href="/terms" className="hover:text-foreground">Terms</Link>

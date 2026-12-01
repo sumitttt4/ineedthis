@@ -1,5 +1,6 @@
 import { TOOLS, CATEGORIES } from "@/components/tools/tools-registry";
 import { PRESET_PAGES } from "@/lib/seo-content";
+import { GUIDES } from "@/lib/guides";
 import { SITE_DESCRIPTION, SITE_NAME, TOOL_COUNT, absoluteUrl } from "@/lib/site";
 import { categoryHref, limitText, privacyLine, toolSeo, toolSlug } from "@/lib/tool-pages";
 
@@ -72,6 +73,10 @@ export function GET() {
     ...Object.entries(PRESET_PAGES).map(([slug, p]) => `- [${p.h1}](${at(`/${slug}`)}): ${p.intro}`),
     "",
     ...sections.flatMap((s) => [s, ""]),
+    "## Guides",
+    "",
+    ...Object.entries(GUIDES).map(([slug, g]) => `- [${g.h1}](${at(`/guides/${slug}`)}): ${g.answer}`),
+    "",
     "## About",
     "",
     `- [About ${SITE_NAME}](${at("/about")})`,

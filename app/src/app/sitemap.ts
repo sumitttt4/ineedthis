@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/site";
 import { allPresetSlugs, allToolSlugs } from "@/lib/tool-pages";
+import { guideSlugs } from "@/lib/guides";
 import { CATEGORY_PAGES } from "@/lib/seo-content";
 
 // Pages change when the site is deployed, so the build time is an honest lastModified.
@@ -27,6 +28,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: BUILT,
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    })),
+    { url: at("/guides"), lastModified: BUILT, changeFrequency: "monthly" as const, priority: 0.6 },
+    ...guideSlugs().map((slug) => ({
+      url: at(`/guides/${slug}`),
+      lastModified: BUILT,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     })),
     ...["about", "privacy", "terms"].map((p) => ({
       url: at(`/${p}`),
