@@ -373,7 +373,7 @@ const BASE_TOOLS: ToolDefinition[] = [
   {
     id: "video-compress-mb",
     name: "Target-MB Video Compressor",
-    description: "Compress videos to hit exact size limits like 8MB for Discord or 25MB for email.",
+    description: "Compress videos to hit exact size limits like 20 MB for Discord or 25 MB for email.",
     category: "media",
     icon: VideoIcon,
     formats: ["MP4", "MOV", "WEBM", "MKV"],

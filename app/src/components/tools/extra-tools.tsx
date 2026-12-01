@@ -831,7 +831,7 @@ const audioTrim: ExtraTool = {
         onChange={(v) => onChange({ ...value, format: v })}
       />
       {value.format === "m4r" && Number(value.end) - Number(value.start) > 40 && (
-        <p className="text-[12px] text-warning">iPhone ringtones must be 40 seconds or shorter.</p>
+        <p className="text-[12px] text-warning">iPhone ringtones can be up to 40 seconds, but keep them to 30 seconds or less: longer tones often don\u2019t show up in the ringtone list.</p>
       )}
     </Panel>
   ),

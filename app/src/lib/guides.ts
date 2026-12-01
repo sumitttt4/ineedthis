@@ -78,7 +78,7 @@ export const GUIDES: Record<string, Guide> = {
       rows: [
         ["Compression", "Lossless", "Lossy", "Lossy or lossless"],
         ["Transparency", "Yes", "No", "Yes"],
-        ["Photos", "Very large files", "Good", "Good, usually 25–35% smaller than JPG"],
+        ["Photos", "Very large files", "Good", "Good: 25–34% smaller than JPG at the same quality in Google's tests"],
         ["Screenshots, text, logos", "Best", "Blurry edges, artefacts", "Good"],
         ["Support", "Everywhere", "Everywhere", "All modern browsers; some apps and forms don't accept it"],
       ],
@@ -189,7 +189,7 @@ export const GUIDES: Record<string, Guide> = {
     faq: [
       { q: "Does converting MP3 to WAV improve quality?", a: "No. It only makes the file bigger; the detail MP3 removed doesn't come back." },
       { q: "What bitrate should I use for MP3?", a: "128 kbps is fine for voice and casual listening; 192–320 kbps for music you care about." },
-      { q: "What format are iPhone ringtones?", a: "M4R, which is AAC audio in an M4A-style file with a different extension, up to 40 seconds." },
+      { q: "What format are iPhone ringtones?", a: "M4R, which is AAC audio in an M4A-style file with a different extension. Ringtones can be up to 40 seconds, but tones over 30 seconds often don't appear in the ringtone list, so 30 seconds is the safe length." },
     ],
     tools: ["audio-extract-convert", "audio-trim", "audio-booster", "voice-recorder"],
   },
@@ -286,13 +286,14 @@ export const GUIDES: Record<string, Guide> = {
     description: "Exam, job and government forms set strict limits on photo and signature size. How to read the requirements and get your files to fit, on your phone.",
     h1: "Photo and signature size for online application forms",
     answer:
-      "Most online application forms ask for a recent passport-style photo of roughly 20 to 50 KB and a signature of roughly 10 to 30 KB, both as JPG, often with fixed pixel dimensions. The exact numbers differ from form to form, so read the notification, then crop, resize and compress to that target before uploading.",
+      "Many online application forms, including the big bank and staff-selection exams, ask for a recent passport-style photo of 20 to 50 KB and a signature of 10 to 20 KB, both as JPG, often with fixed pixel dimensions such as 200 × 230 and 140 × 60. The exact numbers differ from form to form, so read the notification, then crop, resize and compress to that target before uploading.",
     updated: "1 December 2026",
     table: {
       caption: "What forms usually ask for",
       head: ["", "Photo", "Signature"],
       rows: [
-        ["Typical file size", "About 20–50 KB (some allow up to 100–200 KB)", "About 10–30 KB"],
+        ["Typical file size", "Often 20–50 KB (some allow up to 100–200 KB)", "Often 10–20 KB"],
+        ["Typical dimensions", "For example 200 × 230 pixels", "For example 140 × 60 pixels"],
         ["Format", "JPG / JPEG", "JPG / JPEG"],
         ["Shape", "Portrait, face centred, plain light background", "Wide strip, black or blue ink on white paper"],
         ["Common mistake", "Selfie-style crop, shadows, coloured background", "Lined paper, phone shadow, too much empty space"],
@@ -316,6 +317,7 @@ export const GUIDES: Record<string, Guide> = {
         h2: "Get a signature to fit",
         body: [
           "Sign with a dark pen on plain white paper, photograph it in daylight without a shadow, and crop tightly around the signature. A tight crop keeps the signature readable even at 10–20 KB.",
+          "Some forms now take the photo live through your webcam or phone camera instead of an upload. If yours does, follow its on-screen instructions; the size rules above don't apply.",
         ],
       },
     ],
@@ -459,15 +461,16 @@ export const GUIDES: Record<string, Guide> = {
     description: "Each app has a size limit. How big your video can be for Gmail, Discord and WhatsApp, and how to get it under the limit without wrecking the quality.",
     h1: "Compress a video for email, Discord or WhatsApp",
     answer:
-      "Check the limit, then compress to just under it: about 25 MB for a Gmail attachment and 10 MB for Discord without Nitro. WhatsApp accepts much bigger files but recompresses videos you send as media, so send as a document if quality matters. If a video still won't fit, trim it first: length matters more than anything else.",
+      "Check the limit, then compress to just under it: 25 MB for a Gmail attachment and 20 MB for Discord without Nitro. WhatsApp recompresses videos you send as normal media; sending the video as a document keeps the original quality and allows much bigger files. If a video still won't fit, trim it first: length matters more than anything else.",
     updated: "1 December 2026",
     table: {
       caption: "Common video size limits",
       head: ["Where", "Limit", "What to do"],
       rows: [
         ["Gmail attachment", "25 MB", "Compress to 25 MB, or it becomes a Drive link"],
-        ["Discord (free)", "10 MB", "Compress to 10 MB, trim long clips"],
-        ["WhatsApp", "Up to 2 GB as a document; videos sent as media are recompressed", "Send as a document to keep quality"],
+        ["Discord (free)", "20 MB", "Compress to 20 MB, trim long clips"],
+        ["Discord Nitro Basic / Nitro", "50 MB / 500 MB", "Usually no compression needed"],
+        ["WhatsApp", "Videos sent as media are recompressed; documents allow much larger files", "Send as a document to keep quality"],
       ],
     },
     sections: [
@@ -486,13 +489,15 @@ export const GUIDES: Record<string, Guide> = {
     ],
     faq: [
       { q: "Will compressing a video reduce quality?", a: "Some, because detail is traded for size. Short clips compressed to 25 MB usually look fine; long videos squeezed to 10 MB will look soft." },
+      { q: "What's Discord's upload limit?", a: "20 MB per file on a free account, 50 MB with Nitro Basic and 500 MB with Nitro. Discord has changed these several times, so check its help centre if an upload fails." },
       { q: "Should I convert to GIF instead?", a: "Only for short, silent loops. A GIF is usually bigger than an MP4 of the same clip." },
       { q: "Can I just remove the sound to save space?", a: "Audio is a small part of most videos' size, so it helps only a little." },
     ],
     tools: ["video-compress-mb", "video-trim", "video-mute", "video-to-gif"],
     links: [
+      ["Compress video to 20 MB (Discord)", "/compress-video-to-20mb"],
+      ["Compress video to 25 MB (Gmail)", "/compress-video-to-25mb"],
       ["Compress video to 10 MB", "/compress-video-to-10mb"],
-      ["Compress video to 25 MB", "/compress-video-to-25mb"],
       ["Compress video to 50 MB", "/compress-video-to-50mb"],
     ],
   },

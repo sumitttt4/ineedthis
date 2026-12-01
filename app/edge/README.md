@@ -14,3 +14,15 @@ To try the real thing locally: `npm run cf:preview`.
   host exists; the `dl.ineedthis.site/*` route is already in `wrangler.jsonc`. Then the main site's
   `/video-downloader` 301s there, its `/api/video-downloader` answers 410, and the sitemap drops the
   page. Leave the var empty to keep everything on the main host.
+
+## Deploying this branch (first time with the Durable Object)
+
+1. `npm run build` from the repo root (Workers Builds does this). It writes `wrangler.json` with
+   `main: app/edge/worker.ts`, the `SIGNAL_ROOM` binding and the `v1-signal-room` migration.
+2. `npx wrangler deploy`. The migration creates the SQLite-backed `SignalRoom` class (available on
+   the free plan). No KV, R2 or D1 to provision.
+3. Check: `curl -sI https://ineedthis.site/compress-video | grep -i cross-origin` shows COOP/COEP;
+   `curl -s https://ineedthis.site/api/p2p-room/bad` answers `Bad room code`; on two devices,
+   /send-files-p2p → Create code → open the QR link on the other device.
+4. Search Console: resubmit `https://ineedthis.site/sitemap.xml` and request indexing for
+   `/guides` and a couple of the exact-size pages.

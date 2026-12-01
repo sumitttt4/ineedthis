@@ -1061,8 +1061,8 @@ export default function ToolModal({
           <div className="border-border bg-card flex flex-col gap-2 rounded-xl border p-4 shadow-sm">
             <div role="group" aria-label="Quick sizes" className="flex flex-wrap gap-1.5">
               {[
-                { mb: 10, label: "10 MB · Discord" },
-                { mb: 16, label: "16 MB" },
+                { mb: 10, label: "10 MB" },
+                { mb: 20, label: "20 MB · Discord" },
                 { mb: 25, label: "25 MB · Email" },
                 { mb: 50, label: "50 MB" },
               ].map((p) => (

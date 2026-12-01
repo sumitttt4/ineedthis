@@ -178,7 +178,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   },
   "video-compress-mb": {
     h1: "Compress Video",
-    intro: "Shrink a video to a target size, like 8 MB for Discord or 25 MB for email, while keeping it watchable.",
+    intro: "Shrink a video to a target size, like 20 MB for Discord or 25 MB for email, while keeping it watchable.",
     uses: ["Send a video on Discord without Nitro", "Attach a clip to an email", "Save phone storage"],
   },
   "video-trim": {
@@ -461,9 +461,17 @@ export const PRESET_PAGES: Record<string, PresetPage> = {
     toolId: "video-compress-mb",
     preset: { targetMb: 10 },
     h1: "Compress Video to 10 MB",
-    intro: "Fit a video under 10 MB, the free upload limit on Discord, by re-encoding it in your browser at the best quality that fits.",
+    intro: "Fit a video under 10 MB for upload forms, support tickets and chat apps with tight limits, by re-encoding it in your browser at the best quality that fits.",
     presetNote: "Target is set to 10 MB. Drop your video and press Process.",
-    uses: ["Share a clip on Discord without Nitro", "Attach a short video to a form", "Send a screen recording in chat"],
+    uses: ["Attach a short video to a form or support ticket", "Send a screen recording in chat", "Share a clip on a slow connection"],
+  },
+  "compress-video-to-20mb": {
+    toolId: "video-compress-mb",
+    preset: { targetMb: 20 },
+    h1: "Compress Video to 20 MB",
+    intro: "Get a video under 20 MB, Discord's upload limit without Nitro, by re-encoding it in your browser at the best quality that fits. Nothing is uploaded to a converter site.",
+    presetNote: "Target is set to 20 MB. Drop your video and press Process.",
+    uses: ["Share a clip on Discord without Nitro", "Post a gameplay highlight in a server", "Send a screen recording to a friend"],
   },
   "compress-video-to-25mb": {
     toolId: "video-compress-mb",
