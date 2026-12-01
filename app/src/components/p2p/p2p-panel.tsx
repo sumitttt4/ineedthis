@@ -54,13 +54,19 @@ function Step({ n, done, active, children }: { n: number; done: boolean; active:
   );
 }
 
-export default function P2PPanel() {
+export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
   const [role, setRole] = useState<"send" | "receive">("send");
   const [connected, setConnected] = useState(false);
   const [transferredPercent, setTransferredPercent] = useState(0);
   const [localSignal, setLocalSignal] = useState("");
   const [remoteSignal, setRemoteSignal] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(initialFile ?? null);
+  // A file handed over from another tool ("Continue with") arrives after mount.
+  const [seenInitial, setSeenInitial] = useState(initialFile);
+  if (initialFile && initialFile !== seenInitial) {
+    setSeenInitial(initialFile);
+    setSelectedFile(initialFile);
+  }
   const [status, setStatus] = useState("Idle. Pick a role to start.");
   const [busy, setBusy] = useState(false);
   /** Inline problem with the pasted code, shown next to the box it's about. */

@@ -899,13 +899,14 @@ const Transcriber = dynamic(() => import("./ai/transcriber"), {
   ssr: false,
   loading: () => <div className="h-[320px] animate-pulse rounded-xl bg-muted" />,
 });
-const TranscribeText = () => <Transcriber mode="text" />;
-const SubtitleGenerator = () => <Transcriber mode="subtitles" />;
+const TranscribeText = ({ initialFiles }: { initialFiles?: File[] }) => <Transcriber mode="text" initialFile={initialFiles?.[0]} />;
+const SubtitleGenerator = ({ initialFiles }: { initialFiles?: File[] }) => <Transcriber mode="subtitles" initialFile={initialFiles?.[0]} />;
 
 /** Panels that need a wider dialog. */
 export const WIDE_TOOLS = new Set(["qr-studio", "text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles"]);
 
-export const PANEL_TOOLS: Record<string, React.ComponentType> = {
+/** Panels may be handed files from the tray ("Continue with"); most ignore them. */
+export const PANEL_TOOLS: Record<string, React.ComponentType<{ initialFiles?: File[] }>> = {
   "qr-studio": QrStudio,
   "text-to-image": QuoteCard,
   "transcribe-audio": TranscribeText,

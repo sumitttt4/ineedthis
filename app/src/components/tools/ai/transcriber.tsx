@@ -39,8 +39,14 @@ function save(text: string, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-export default function Transcriber({ mode }: { mode: "text" | "subtitles" }) {
-  const [file, setFile] = useState<File | null>(null);
+export default function Transcriber({ mode, initialFile }: { mode: "text" | "subtitles"; initialFile?: File }) {
+  const [file, setFile] = useState<File | null>(initialFile ?? null);
+  // A file handed over from another tool ("Continue with") arrives after mount.
+  const [seenInitial, setSeenInitial] = useState(initialFile);
+  if (initialFile && initialFile !== seenInitial) {
+    setSeenInitial(initialFile);
+    setFile(initialFile);
+  }
   const [model, setModel] = useState<"tiny" | "base">("base");
   const [language, setLanguage] = useState("");
   const [task, setTask] = useState<"transcribe" | "translate">("transcribe");

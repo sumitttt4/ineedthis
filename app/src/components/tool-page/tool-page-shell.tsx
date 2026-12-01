@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { takeFromTray } from "@/lib/file-tray";
+import { toast } from "@/components/_ui/toaster";
 import AppSidebar from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -28,6 +30,23 @@ export default function ToolPageShell({
   children: ReactNode;
 }) {
   const router = useRouter();
+  // "Continue with": files handed over from another tool arrive as ?tray=<ids>.
+  const [trayFiles, setTrayFiles] = useState<File[]>([]);
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("tray");
+    if (!raw || !toolId) return;
+    let live = true;
+    takeFromTray(raw.split(",").filter(Boolean)).then((files) => {
+      if (!live) return;
+      // Drop the param so a refresh or a shared link doesn't re-run the tool.
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+      if (files.length) setTrayFiles(files);
+      else toast("That file is no longer available. Choose it again.", { type: "info" });
+    });
+    return () => {
+      live = false;
+    };
+  }, [toolId]);
   const tool = toolId ? TOOLS.find((t) => t.id === toolId) : undefined;
   const catId = (tool?.category ?? categoryId)!;
   const category = CATEGORIES.find((c) => c.id === catId);
@@ -92,9 +111,9 @@ export default function ToolPageShell({
             {intro}
             {tool &&
               (tool.id === "p2p-transfer" ? (
-                <P2PPanel />
+                <P2PPanel initialFile={trayFiles[0]} />
               ) : (
-                <ToolModal tool={tool} open inline onClose={() => router.push("/")} />
+                <ToolModal tool={tool} open inline initialFiles={trayFiles} onClose={() => router.push("/")} />
               ))}
             {children}
             <nav aria-label="Tool categories" className="flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-6 text-[13px]">

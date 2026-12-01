@@ -5,6 +5,7 @@ import { useMounted } from "@/lib/use-mounted";
 import { EXTRA_TOOLS, type ExtraOpts } from "./extra-tools";
 import { PANEL_TOOLS, WIDE_TOOLS } from "./panel-tools";
 import ResultPreview from "./result-preview";
+import { ContinueWith, RecentResults } from "./continue-with";
 import { ArrowRight } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import Dialog from "@/components/_ui/dialog";
@@ -747,14 +748,15 @@ export default function ToolModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialFiles]);
 
+  const pickFiles = (selected: File[]) => {
+    setFiles(selected);
+    setResult(null);
+    setErrorMsg(null);
+    if (!waitsForOptions) executeTool(selected);
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const selected = Array.from(e.target.files);
-      setFiles(selected);
-      setResult(null);
-      setErrorMsg(null);
-      if (!waitsForOptions) executeTool(selected);
-    }
+    if (e.target.files && e.target.files.length > 0) pickFiles(Array.from(e.target.files));
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -897,7 +899,11 @@ export default function ToolModal({
       <div className="flex flex-col gap-5">
         {/* File Dropzone or Input Area */}
         {/* Panels use randomness / the clock, so render them only in the browser. */}
-        {Panel && (mounted ? <Panel /> : <div className="h-64 animate-pulse rounded-xl bg-muted" aria-hidden="true" />)}
+        {Panel && (mounted ? <Panel initialFiles={initialFiles} /> : <div className="h-64 animate-pulse rounded-xl bg-muted" aria-hidden="true" />)}
+
+        {!Panel && tool.id !== "screen-recorder" && tool.id !== "universal-video-downloader" && (
+          <RecentResults toolId={tool.id} onPick={pickFiles} />
+        )}
 
         {!Panel && tool.id !== "screen-recorder" && tool.id !== "universal-video-downloader" && (
           <div
@@ -1644,6 +1650,7 @@ export default function ToolModal({
             onDownload={(f) => downloadFile(f)}
           />
         )}
+        {result && !isProcessing && <ContinueWith result={result} fromTool={tool.id} />}
       </div>
     </Frame>
   );
