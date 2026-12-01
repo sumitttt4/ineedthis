@@ -42,6 +42,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       description: g.description,
       url,
       dateModified: new Date(g.updated).toISOString().slice(0, 10),
+      image: `${url}/opengraph-image`,
+      mainEntityOfPage: url,
       author: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
       publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
     },
@@ -118,6 +120,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         {tools.map((t) => (
           <li key={t.id}>
             <Link href={`/${toolSlug(t.id)}`}>{toolSeo(t).h1}</Link>: {t.description}
+          </li>
+        ))}
+        {g.links?.map(([label, href]) => (
+          <li key={href}>
+            <Link href={href}>{label}</Link>
           </li>
         ))}
       </ul>

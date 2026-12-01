@@ -9,7 +9,7 @@ import Header from "@/components/header/header";
 import GlobalDropzone from "@/components/dropzone/global-dropzone";
 import Hero from "@/components/hero/hero";
 import FeatureRequest from "@/components/feedback/feature-request";
-import { EverydaySection, GemsSection, AllByCategory } from "@/components/home/home-sections";
+import { EverydaySection, GemsSection, AllByCategory, GuidesSection, HomeFaq } from "@/components/home/home-sections";
 import ToolCard from "@/components/tools/tool-card";
 import ToolModal from "@/components/tools/tool-modal";
 import Toaster from "@/components/_ui/toaster";
@@ -175,6 +175,8 @@ function Home() {
                     <EverydaySection />
                     <GemsSection />
                     <AllByCategory />
+                    <GuidesSection />
+                    <HomeFaq />
                   </>
                 ) : (
                 <>

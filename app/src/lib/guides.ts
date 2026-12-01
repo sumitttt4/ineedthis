@@ -14,6 +14,8 @@ export interface Guide {
   sections: Array<{ h2: string; body: string[] }>;
   faq: Array<{ q: string; a: string }>;
   tools: string[];
+  /** Extra links shown with the tools, e.g. exact-size pages: [label, path]. */
+  links?: Array<[string, string]>;
 }
 
 export const GUIDES: Record<string, Guide> = {
@@ -277,6 +279,258 @@ export const GUIDES: Record<string, Guide> = {
       { q: "Can I make subtitles from a video automatically?", a: "Yes: our subtitle generator transcribes the speech on your device and exports SRT or VTT." },
     ],
     tools: ["auto-subtitles", "transcribe-audio", "video-trim"],
+  },
+
+  "photo-and-signature-size-for-online-forms": {
+    title: "Photo and Signature Size for Online Forms (KB and Pixels)",
+    description: "Exam, job and government forms set strict limits on photo and signature size. How to read the requirements and get your files to fit, on your phone.",
+    h1: "Photo and signature size for online application forms",
+    answer:
+      "Most online application forms ask for a recent passport-style photo of roughly 20 to 50 KB and a signature of roughly 10 to 30 KB, both as JPG, often with fixed pixel dimensions. The exact numbers differ from form to form, so read the notification, then crop, resize and compress to that target before uploading.",
+    updated: "1 December 2026",
+    table: {
+      caption: "What forms usually ask for",
+      head: ["", "Photo", "Signature"],
+      rows: [
+        ["Typical file size", "About 20–50 KB (some allow up to 100–200 KB)", "About 10–30 KB"],
+        ["Format", "JPG / JPEG", "JPG / JPEG"],
+        ["Shape", "Portrait, face centred, plain light background", "Wide strip, black or blue ink on white paper"],
+        ["Common mistake", "Selfie-style crop, shadows, coloured background", "Lined paper, phone shadow, too much empty space"],
+      ],
+    },
+    sections: [
+      {
+        h2: "Read the exact requirement first",
+        body: [
+          "Every recruitment, exam and visa portal publishes its own limits: a minimum and maximum size in KB, sometimes exact dimensions in pixels or centimetres, and the file type. These change between forms and even between years of the same exam, so always use the numbers in your notification rather than a general rule.",
+        ],
+      },
+      {
+        h2: "Get a photo to fit",
+        body: [
+          "Crop first, so the face fills the frame the way the form shows. Then resize if pixel dimensions are given, and compress to the KB limit last: compressing an uncropped photo wastes the size budget on background.",
+          "If the form needs a minimum size as well as a maximum (for example 20–50 KB), aim for the middle of the range.",
+        ],
+      },
+      {
+        h2: "Get a signature to fit",
+        body: [
+          "Sign with a dark pen on plain white paper, photograph it in daylight without a shadow, and crop tightly around the signature. A tight crop keeps the signature readable even at 10–20 KB.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "Why does the form say my photo is too large when it looks small?", a: "The limit is usually in KB (file size), not how big it looks. A phone photo is often 2–5 MB; it needs compressing to the KB limit." },
+      { q: "Can I do this on my phone?", a: "Yes. The tools run in your phone's browser, and the photo never leaves the phone." },
+      { q: "What's the difference between KB and pixels?", a: "Pixels are the image's dimensions (for example 200 × 230); KB is the file size. Forms may limit either or both." },
+    ],
+    tools: ["image-compress-kb", "image-crop", "image-resize", "image-passport"],
+    links: [
+      ["Compress image to 20 KB", "/compress-image-to-20kb"],
+      ["Compress image to 50 KB", "/compress-image-to-50kb"],
+      ["Compress image to 100 KB", "/compress-image-to-100kb"],
+    ],
+  },
+
+  "what-is-exif-data": {
+    title: "What Is EXIF Data, and Should You Remove It?",
+    description: "Photos can carry hidden details: camera, date and time, and often the exact GPS location. What EXIF contains, when it's shared, and how to remove it.",
+    h1: "What is EXIF data?",
+    answer:
+      "EXIF is information your camera or phone saves inside each photo: the device model, settings, date and time, and, if location is switched on, the exact GPS coordinates of where it was taken. Many social networks remove it when you post, but photos sent as files, by email or in cloud links usually keep it, so remove it before sharing photos taken at home.",
+    updated: "1 December 2026",
+    table: {
+      caption: "What EXIF can contain",
+      head: ["Field", "Example", "Why it matters"],
+      rows: [
+        ["GPS location", "Latitude and longitude", "Can reveal your home, school or workplace"],
+        ["Date and time", "Exact second the photo was taken", "Shows routines and when you were somewhere"],
+        ["Device", "Phone or camera model, sometimes serial number", "Links photos to the same device"],
+        ["Camera settings", "Exposure, ISO, lens", "Harmless, useful to photographers"],
+        ["Orientation", "Rotate 90°", "Tells apps which way up to show the photo"],
+      ],
+    },
+    sections: [
+      {
+        h2: "When EXIF gets shared",
+        body: [
+          "Big social networks generally strip location data from photos you post publicly. It tends to survive when you send the original file: as an email attachment, a document in a chat app, a cloud-storage link, a marketplace upload or a file shared over AirDrop or Bluetooth.",
+        ],
+      },
+      {
+        h2: "How removal works here",
+        body: [
+          "The EXIF remover decodes the photo and saves a fresh copy with no metadata at all, at high quality. It happens in your browser, so the original never leaves your device. Because the photo is re-saved, a JPG changes by a tiny, invisible amount.",
+          "To stop new photos recording location, turn off location for the camera app in your phone's privacy settings.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "Does WhatsApp remove EXIF data?", a: "Photos sent normally are recompressed and lose most metadata. Photos sent as a document keep the original file, EXIF included." },
+      { q: "Will removing EXIF change how my photo looks?", a: "No visible change. If a photo appeared sideways afterwards, rotate it with the crop tool, since the orientation tag is removed too." },
+      { q: "Can I see a photo's EXIF before removing it?", a: "Most phone galleries show it under photo details or info, including a map if location was saved." },
+    ],
+    tools: ["image-exif", "image-redact", "image-compress-kb"],
+  },
+
+  "how-to-send-large-files": {
+    title: "How to Send Large Files (Without Email Limits)",
+    description: "Email stops at around 20–25 MB. The ways to send bigger files, from shrinking them to sending them directly between devices without uploading.",
+    h1: "How to send large files",
+    answer:
+      "Email attachments usually stop at 20–25 MB. For anything bigger, either make the file smaller (compress the video or PDF, zip a folder), upload it to cloud storage and send a link, or send it directly from your browser to the other person's with a peer-to-peer transfer, which uploads nothing but needs both of you online at the same time.",
+    updated: "1 December 2026",
+    table: {
+      caption: "Ways to send a large file",
+      head: ["Method", "Size", "Uploads your file?", "Both online?"],
+      rows: [
+        ["Email attachment", "Up to about 20–25 MB", "Yes, to the mail servers", "No"],
+        ["Compress first, then email", "Depends how far it shrinks", "Yes", "No"],
+        ["Cloud link (Drive, Dropbox…)", "Large, within your storage plan", "Yes, to the cloud provider", "No"],
+        ["Peer-to-peer in the browser", "No limit from us", "No, goes device to device", "Yes"],
+      ],
+    },
+    sections: [
+      {
+        h2: "Make it smaller first",
+        body: [
+          "Videos and scanned PDFs usually shrink a lot. A phone video can often be compressed to a quarter of its size with little visible difference; a scanned PDF to a fraction. Zipping helps for folders of documents, but barely changes photos and videos, which are already compressed.",
+        ],
+      },
+      {
+        h2: "Send directly, device to device",
+        body: [
+          "A peer-to-peer transfer connects your browser to the receiver's over an encrypted WebRTC connection. Here, a 4-word code introduces the two browsers, then the file travels directly between them and is never stored on a server. Keep both tabs open until it finishes.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "What's Gmail's attachment limit?", a: "25 MB. Larger files are sent as a Google Drive link instead." },
+      { q: "Is peer-to-peer transfer secure?", a: "WebRTC connections are encrypted end to end between the two browsers. The pairing code is single-use and expires after 10 minutes." },
+      { q: "Why is my zip almost the same size as the files?", a: "Photos, videos and most PDFs are already compressed, so zipping can't shrink them much." },
+    ],
+    tools: ["p2p-transfer", "video-compress-mb", "pdf-compress", "archive-zip"],
+    links: [["Compress video to 25 MB", "/compress-video-to-25mb"]],
+  },
+
+  "are-online-file-converters-safe": {
+    title: "Are Online File Converters Safe? How to Check",
+    description: "Most online converters upload your file to their server. How to tell whether a tool processes files in your browser instead, and check it yourself in a minute.",
+    h1: "Are online file converters safe?",
+    answer:
+      "Most online converters upload your file to a server, process it there, and keep it for some time. That's a real risk for IDs, contracts and medical documents. A safer kind of tool processes the file in your own browser instead, and you can check which kind you're using: watch the browser's network activity while it works, or disconnect from the internet after the page loads and see if it still works.",
+    updated: "1 December 2026",
+    table: {
+      caption: "Upload-based vs in-browser tools",
+      head: ["", "Upload-based converter", "In-browser tool"],
+      rows: [
+        ["Where your file goes", "To the company's server", "Stays on your device"],
+        ["Who could see it", "The service, its hosting provider, anyone who breaches them", "Only you"],
+        ["Works offline", "No", "Usually, once loaded"],
+        ["Large files", "Limited by upload speed", "Limited by your device's memory"],
+      ],
+    },
+    sections: [
+      {
+        h2: "Check any tool in a minute",
+        body: [
+          "Offline test: open the tool, wait for it to load, turn off Wi-Fi and mobile data, then convert a file. If it still works, the processing happened on your device.",
+          "Network test (on a computer): open the browser's developer tools (F12), go to the Network tab, then run the tool. An upload-based tool shows a large request carrying your file; an in-browser tool shows none.",
+        ],
+      },
+      {
+        h2: "How INeedThis handles your files",
+        body: [
+          "File tools here run in your browser with WebAssembly and on-device AI. Pages for tools that run fully on your device also tell the browser, through a Content Security Policy, that they may only connect back to this site; you can see that in the page's response headers. AI tools additionally allow the CDNs their model downloads from.",
+          "Two features do use a network: the video downloader asks our server to resolve the link you paste, and peer-to-peer transfer uses a pairing service to introduce the two browsers before the file goes directly between them. AI tools download their model once, from a CDN, and never send your file.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "Do in-browser tools work on phones?", a: "Yes, in modern mobile browsers. Very large videos can run out of memory on older phones." },
+      { q: "If a site says 'we delete files after an hour', is that safe?", a: "It's a promise about what happens after the upload. Your file still left your device and sat on someone else's server." },
+      { q: "Which kinds of documents should never go to an upload-based converter?", a: "Anything with ID numbers, signatures, bank or medical details, or contracts. Use an in-browser tool for those." },
+    ],
+    tools: ["pdf-compress", "pdf-to-docx", "pdf-redact", "image-exif"],
+  },
+
+  "compress-video-for-email-discord-whatsapp": {
+    title: "How to Compress a Video for Email, Discord or WhatsApp",
+    description: "Each app has a size limit. How big your video can be for Gmail, Discord and WhatsApp, and how to get it under the limit without wrecking the quality.",
+    h1: "Compress a video for email, Discord or WhatsApp",
+    answer:
+      "Check the limit, then compress to just under it: about 25 MB for a Gmail attachment and 10 MB for Discord without Nitro. WhatsApp accepts much bigger files but recompresses videos you send as media, so send as a document if quality matters. If a video still won't fit, trim it first: length matters more than anything else.",
+    updated: "1 December 2026",
+    table: {
+      caption: "Common video size limits",
+      head: ["Where", "Limit", "What to do"],
+      rows: [
+        ["Gmail attachment", "25 MB", "Compress to 25 MB, or it becomes a Drive link"],
+        ["Discord (free)", "10 MB", "Compress to 10 MB, trim long clips"],
+        ["WhatsApp", "Up to 2 GB as a document; videos sent as media are recompressed", "Send as a document to keep quality"],
+      ],
+    },
+    sections: [
+      {
+        h2: "Why length matters most",
+        body: [
+          "A video's size is roughly its bitrate multiplied by its length. To fit 25 MB, a 30-second clip can keep a high bitrate, while a 5-minute video has to drop to a much lower one and will look softer. Trimming to the part people need to see is the most effective step.",
+        ],
+      },
+      {
+        h2: "How the compressor picks quality",
+        body: [
+          "You choose the target size; the compressor works out the bitrate that fits that size for your video's length and re-encodes it in your browser. Nothing is uploaded, which also means a long video takes a while on a slow phone.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "Will compressing a video reduce quality?", a: "Some, because detail is traded for size. Short clips compressed to 25 MB usually look fine; long videos squeezed to 10 MB will look soft." },
+      { q: "Should I convert to GIF instead?", a: "Only for short, silent loops. A GIF is usually bigger than an MP4 of the same clip." },
+      { q: "Can I just remove the sound to save space?", a: "Audio is a small part of most videos' size, so it helps only a little." },
+    ],
+    tools: ["video-compress-mb", "video-trim", "video-mute", "video-to-gif"],
+    links: [
+      ["Compress video to 10 MB", "/compress-video-to-10mb"],
+      ["Compress video to 25 MB", "/compress-video-to-25mb"],
+      ["Compress video to 50 MB", "/compress-video-to-50mb"],
+    ],
+  },
+
+  "how-to-make-a-pdf-from-photos": {
+    title: "How to Make a PDF from Photos (Phone or Computer)",
+    description: "Turn photos of documents into one PDF: crop each page, put them in order, choose A4 or Letter, and keep the file small enough to upload.",
+    h1: "How to make a PDF from photos",
+    answer:
+      "Crop each photo to the page, select the images in the order you want, and convert them to one PDF on A4 or Letter pages. If the PDF is too big to upload, compress it afterwards. Everything can be done in your phone's browser without installing an app.",
+    updated: "1 December 2026",
+    sections: [
+      {
+        h2: "Take better photos of documents",
+        body: [
+          "Shoot in daylight from straight above, with the page filling the frame and no shadow from your phone. Dark text on plain paper compresses far better than a page photographed at an angle on a patterned table.",
+        ],
+      },
+      {
+        h2: "Convert and order the pages",
+        body: [
+          "Choose the images in the order the pages should appear; each becomes one page. Pick A4 or US Letter to print or upload to forms, or Fit each image to keep each photo's own shape, and set a margin if you want white space around it.",
+          "Got the order wrong? Rearrange or delete pages afterwards with the page organiser, rather than starting again.",
+        ],
+      },
+      {
+        h2: "Keep the file small",
+        body: [
+          "Photos make big PDFs. Resize very large photos first, or compress the finished PDF if a portal rejects it.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "Can I convert HEIC photos from an iPhone?", a: "Yes, HEIC photos are accepted directly." },
+      { q: "Will the text in my PDF be searchable?", a: "No. A PDF made from photos contains images of the pages, so the text can't be selected or searched without OCR." },
+      { q: "How many photos can I add?", a: "As many as your device's memory allows; dozens of phone photos are fine on most devices." },
+    ],
+    tools: ["images-to-pdf", "image-crop", "pdf-organize", "pdf-compress"],
   },
 };
 

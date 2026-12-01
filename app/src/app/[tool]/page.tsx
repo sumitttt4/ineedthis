@@ -21,7 +21,7 @@ import {
   toolSeo,
   toolSlug,
 } from "@/lib/tool-pages";
-import { CATEGORY_PAGES, type CategorySlug, type ToolPreset, type ToolSeo } from "@/lib/seo-content";
+import { CATEGORY_PAGES, PRESET_PAGES, type CategorySlug, type ToolPreset, type ToolSeo } from "@/lib/seo-content";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { GUIDES } from "@/lib/guides";
 
@@ -293,10 +293,32 @@ function ToolPage({
   );
 }
 
+function categoryFaq(category: string, count: number): Array<{ q: string; a: string }> {
+  const limit: Record<string, string> = { pdf: "300 MB", image: "150 MB", media: "1 GB", data: "1 GB" };
+  const items = [
+    { q: "Are these tools free?", a: `Yes, all ${count} of them, with no account, no watermark and no usage limit.` },
+    {
+      q: "Are my files uploaded?",
+      a: category === "media"
+        ? "No, except for the video downloader, where our server resolves the link you paste. Every other tool here processes files in your browser."
+        : category === "text"
+          ? "No. Everything you type or paste stays in your browser."
+          : "No. Files are processed by your browser and never sent to a server.",
+    },
+    { q: "Do they work on a phone?", a: "Yes, in current Chrome, Safari, Edge and Firefox on phones, tablets and computers." },
+  ];
+  if (limit[category]) items.push({ q: "Is there a file size limit?", a: `Up to ${limit[category]} per file, so phones don't run out of memory.` });
+  return items;
+}
+
 function CategoryPage({ slug }: { slug: CategorySlug }) {
   const c = CATEGORY_PAGES[slug];
   const tools = TOOLS.filter((t) => t.category === c.category);
   const url = abs(`/${slug}`);
+  const toolIds = new Set(tools.map((t) => t.id));
+  const tasks = Object.entries(PRESET_PAGES).filter(([, p]) => toolIds.has(p.toolId));
+  const guides = Object.entries(GUIDES).filter(([, g]) => g.tools.some((id) => toolIds.has(id)));
+  const questions = categoryFaq(c.category, tools.length);
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -318,6 +340,11 @@ function CategoryPage({ slug }: { slug: CategorySlug }) {
         { "@type": "ListItem", position: 2, name: c.h1, item: url },
       ],
     },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: questions.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
+    },
   ];
 
   return (
@@ -333,6 +360,54 @@ function CategoryPage({ slug }: { slug: CategorySlug }) {
     >
       <JsonLd data={jsonLd} />
       <CategoryGrid category={c.category} />
+
+      {tasks.length > 0 && (
+        <nav aria-labelledby="tasks" className="flex flex-col gap-3">
+          <h2 id="tasks" className={H2}>Popular exact sizes</h2>
+          <ul className="flex flex-wrap gap-2">
+            {tasks.map(([s, p]) => (
+              <li key={s}>
+                <Link href={`/${s}`} className="inline-flex rounded-lg border border-border bg-card px-3 py-1.5 text-[13px] font-medium text-foreground hover:border-primary/40">
+                  {p.h1}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      {guides.length > 0 && (
+        <nav aria-labelledby="cat-guides" className="flex flex-col gap-3">
+          <h2 id="cat-guides" className={H2}>Guides</h2>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {guides.map(([s, g]) => (
+              <li key={s}>
+                <Link href={`/guides/${s}`} className="flex h-full flex-col rounded-xl border border-border bg-card p-3 transition-colors duration-150 hover:border-primary/40">
+                  <span className="text-[14px] font-medium text-foreground">{g.h1}</span>
+                  <span className="line-clamp-2 text-[12px] text-muted-foreground">{g.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <section aria-labelledby="cat-faq" className="flex flex-col gap-3">
+        <h2 id="cat-faq" className={H2}>Questions</h2>
+        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          {questions.map((x) => (
+            <details key={x.q} className="group px-4 py-3">
+              <summary className="cursor-pointer list-none text-[14px] font-medium text-foreground marker:hidden">
+                <span className="flex items-center justify-between gap-3">
+                  {x.q}
+                  <span aria-hidden="true" className="text-muted-foreground transition-transform duration-200 group-open:rotate-45">+</span>
+                </span>
+              </summary>
+              <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{x.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
     </ToolPageShell>
   );
 }
