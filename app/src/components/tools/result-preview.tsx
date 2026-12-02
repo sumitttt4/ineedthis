@@ -10,6 +10,7 @@ import Button from "@/components/_ui/button";
 import { DownloadIcon } from "@/components/_ui/icons";
 import { formatBytes } from "@/lib/utils";
 import type { TaskResult, BatchTaskResult } from "@/lib/types";
+import { useLanguage } from "@/components/i18n-provider";
 
 type Kind = "image" | "video" | "audio" | "pdf" | "zip" | "text" | "doc" | "sheet" | "slides" | "other";
 
@@ -64,6 +65,7 @@ function ImagePreview({ blob, alt, compact }: { blob: Blob; alt: string; compact
 }
 
 function PdfPreview({ blob, compact }: { blob: Blob; compact?: boolean }) {
+  const { t } = useLanguage();
   const [pages, setPages] = useState<string[]>([]);
   const [total, setTotal] = useState(0);
   const [failed, setFailed] = useState<null | "locked" | "error">(null);
@@ -104,9 +106,7 @@ function PdfPreview({ blob, compact }: { blob: Blob; compact?: boolean }) {
   if (failed)
     return (
       <p className="rounded-lg border border-border bg-muted/40 p-3 text-[13px] text-muted-foreground">
-        {failed === "locked"
-          ? "This PDF is password-protected, so it can't be previewed here. It opens with your password."
-          : "Preview isn't available for this PDF, but the file is ready."}
+        {failed === "locked" ? t("preview.pdfLocked") : t("preview.pdfUnavailable")}
       </p>
     );
   if (compact)
@@ -129,7 +129,8 @@ function PdfPreview({ blob, compact }: { blob: Blob; compact?: boolean }) {
       </div>
       {total > 0 && (
         <p className="text-[12px] text-muted-foreground">
-          {total} page{total === 1 ? "" : "s"}{total > 6 ? ", showing the first 6" : ""}
+          {t(total === 1 ? "preview.pageCount" : "preview.pagesCount", { count: total })}
+          {total > 6 ? t("preview.showingFirst6") : ""}
         </p>
       )}
     </div>
@@ -137,10 +138,11 @@ function PdfPreview({ blob, compact }: { blob: Blob; compact?: boolean }) {
 }
 
 function TextPreview({ blob }: { blob: Blob }) {
+  const { t } = useLanguage();
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    blob.slice(0, 200_000).text().then((t) => live && setText(t));
+    blob.slice(0, 200_000).text().then((val) => live && setText(val));
     return () => { live = false; };
   }, [blob]);
   if (text === null) return <div className="h-32 animate-pulse rounded-lg bg-muted" />;
@@ -149,9 +151,9 @@ function TextPreview({ blob }: { blob: Blob }) {
   return (
     <div className="flex flex-col gap-1.5">
       <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-muted/40 p-3 font-mono text-[12px] leading-relaxed text-foreground">
-        {shown || "(empty file)"}
+        {shown || t("preview.emptyFile")}
       </pre>
-      {(lines.length > 300 || blob.size > 200_000) && <p className="text-[12px] text-muted-foreground">Showing the start of the file.</p>}
+      {(lines.length > 300 || blob.size > 200_000) && <p className="text-[12px] text-muted-foreground">{t("preview.showingStart")}</p>}
     </div>
   );
 }
@@ -159,6 +161,7 @@ function TextPreview({ blob }: { blob: Blob }) {
 type ZipEntry = { name: string; size: number; blob?: Blob };
 
 function ZipPreview({ blob }: { blob: Blob }) {
+  const { t } = useLanguage();
   const [entries, setEntries] = useState<ZipEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -185,14 +188,14 @@ function ZipPreview({ blob }: { blob: Blob }) {
     return () => { live = false; };
   }, [blob]);
 
-  if (failed) return <p className="text-[13px] text-muted-foreground">Couldn&apos;t list this ZIP, but the file is ready.</p>;
+  if (failed) return <p className="text-[13px] text-muted-foreground">{t("preview.zipError")}</p>;
   if (!entries) return <div className="h-32 animate-pulse rounded-lg bg-muted" />;
   const images = entries.filter((e) => e.blob);
   const others = entries.filter((e) => !e.blob);
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[12px] text-muted-foreground">
-        {entries.length} file{entries.length === 1 ? "" : "s"} inside
+        {t(entries.length === 1 ? "preview.zipFile" : "preview.zipFiles", { count: entries.length })}
       </p>
       {images.length > 0 && (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
@@ -230,13 +233,14 @@ function ZipThumb({ blob, name }: { blob: Blob; name: string }) {
 }
 
 function FileCard({ kind }: { kind: Kind }) {
+  const { t } = useLanguage();
   const Icon = kind === "zip" ? FileArchive : kind === "sheet" ? FileSpreadsheet : kind === "slides" ? Presentation : kind === "doc" || kind === "text" ? FileText : FileIcon;
   const label =
-    kind === "doc" ? "Word document" : kind === "sheet" ? "Spreadsheet" : kind === "slides" ? "Presentation" : "File";
+    kind === "doc" ? t("preview.doc") : kind === "sheet" ? t("preview.sheet") : kind === "slides" ? t("preview.slides") : t("preview.file");
   return (
     <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/40 p-4">
       <Icon className="size-8 shrink-0 text-primary" aria-hidden="true" />
-      <p className="text-[13px] text-muted-foreground">{label} ready. Open it after downloading to check it.</p>
+      <p className="text-[13px] text-muted-foreground">{t("preview.readyNote", { label })}</p>
     </div>
   );
 }
@@ -276,25 +280,27 @@ export interface ResultPreviewProps {
 }
 
 function SizeChange({ before, after }: { before?: number; after: number }) {
+  const { t } = useLanguage();
   const pct = before && after ? Math.round((1 - after / before) * 100) : 0;
   // Only compare when the file actually shrank (compressing, resizing); otherwise it's a different output.
   if (pct < 1) return <span className="tabular-nums">{formatBytes(after)}</span>;
   return (
     <span className="tabular-nums">
       {formatBytes(before!)} → {formatBytes(after)}
-      <span className="ml-1.5 font-medium text-emerald-700 dark:text-emerald-400">{pct}% smaller</span>
+      <span className="ml-1.5 font-medium text-emerald-700 dark:text-emerald-400">{t("preview.smaller", { pct })}</span>
     </span>
   );
 }
 
 export default function ResultPreview({ result, inputBytes, onDownload }: ResultPreviewProps) {
+  const { t } = useLanguage();
   if ("files" in result) {
     const total = result.files.reduce((s, f) => s + f.sizeBytes, 0);
     return (
       <section aria-label="Results" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col">
-            <h3 className="text-[14px] font-semibold text-foreground">{result.files.length} files ready. Check them, then download.</h3>
+            <h3 className="text-[14px] font-semibold text-foreground">{t("preview.filesReady", { count: result.files.length })}</h3>
             <p className="text-[12px] text-muted-foreground"><SizeChange before={inputBytes} after={total} /></p>
           </div>
         </div>

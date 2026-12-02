@@ -167,14 +167,14 @@ export default function GeminiOcr() {
           className="hidden"
           onChange={(e) => pick(e.target.files?.[0])}
         />
-        <p className="text-[14px] font-semibold">{file ? file.name : "Drop a scanned PDF or image, or click to choose"}</p>
+        <p className="text-[14px] font-semibold">{file ? file.name : t("ocr.dropPrompt")}</p>
         <p className="text-[12px] text-muted-foreground">
-          {file ? formatBytes(file.size) : "PDF, PNG, JPG, WebP up to 15 MB · Powered by Gemini 4 Hydrogen"}
+          {file ? formatBytes(file.size) : t("ocr.dropFormats")}
         </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-medium text-muted-foreground">What should Gemini extract?</span>
+        <span className="text-[12px] font-medium text-muted-foreground">{t("ocr.extractQuestion")}</span>
         <div role="radiogroup" aria-label="Extraction mode" className="flex flex-wrap gap-1.5">
           {([
             ["ocr", t("ocr.modeOcr")],
@@ -197,13 +197,13 @@ export default function GeminiOcr() {
       </div>
 
       <label className="flex flex-col gap-1 text-[12px] font-medium text-muted-foreground">
-        Custom instruction (optional)
+        {t("ocr.customPrompt")}
         <input
           type="text"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           disabled={state === "working"}
-          placeholder="e.g. Extract invoice number, date, and total amount"
+          placeholder={t("ocr.customPlaceholder")}
           className={`${field} h-9 py-0`}
         />
       </label>
@@ -211,14 +211,14 @@ export default function GeminiOcr() {
       {serverConfigured === false && (
         <label className="flex flex-col gap-1 text-[12px] font-medium text-muted-foreground">
           <span>
-            Gemini API key{" "}
+            {t("ocr.apiKeyLabel")}{" "}
             <a
               href="https://aistudio.google.com/apikey"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline underline-offset-2"
             >
-              (get a free key in AI Studio)
+              {t("ocr.getFreeKey")}
             </a>
           </span>
           <input
@@ -231,7 +231,7 @@ export default function GeminiOcr() {
             className={`${field} h-9 py-0 font-mono`}
           />
           <span className="text-[11px] font-normal">
-            Kept only in this browser tab&apos;s sessionStorage and sent straight to Google&apos;s Gemini API (store: false).
+            {t("ocr.keyStorageNote")}
           </span>
         </label>
       )}

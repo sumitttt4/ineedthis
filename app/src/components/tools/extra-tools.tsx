@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Button from "@/components/_ui/button";
 import type { TaskProgress, TaskResult, BatchTaskResult } from "@/lib/types";
+import { I18nText, useLanguage } from "@/components/i18n-provider";
 
 export type ExtraOpts = Record<string, unknown>;
 export interface ExtraOptionsProps {
@@ -227,31 +228,7 @@ const imageCrop: ExtraTool = {
   accept: IMAGE_ACCEPT,
   manual: true,
   defaults: { aspect: "original", rotate: 0, flipH: false, flipV: false },
-  Options: ({ files, value, onChange }) => (
-    <Panel>
-      <Choice
-        label="Crop to"
-        value={String(value.aspect)}
-        options={ASPECTS.map((a) => ({ value: a.value, label: a.label }))}
-        onChange={(v) => onChange({ ...value, aspect: v })}
-      />
-      <div className="flex flex-wrap gap-1.5">
-        <Button size="xs" variant="secondary" onClick={() => onChange({ ...value, rotate: (Number(value.rotate) + 270) % 360 })}>
-          ⟲ Rotate left
-        </Button>
-        <Button size="xs" variant="secondary" onClick={() => onChange({ ...value, rotate: (Number(value.rotate) + 90) % 360 })}>
-          ⟳ Rotate right
-        </Button>
-        <Button size="xs" variant={value.flipH ? "primary" : "secondary"} aria-pressed={!!value.flipH} onClick={() => onChange({ ...value, flipH: !value.flipH })}>
-          Flip horizontal
-        </Button>
-        <Button size="xs" variant={value.flipV ? "primary" : "secondary"} aria-pressed={!!value.flipV} onClick={() => onChange({ ...value, flipV: !value.flipV })}>
-          Flip vertical
-        </Button>
-      </div>
-      <Preview file={files[0]} deps={[value.aspect, value.rotate, value.flipH, value.flipV]} draw={(b) => cropRotate(b, value, 640)} />
-    </Panel>
-  ),
+  Options: CropOptions,
   run: async (files, o) => {
     const t = performance.now();
     const f = files[0];
@@ -260,6 +237,35 @@ const imageCrop: ExtraTool = {
     return result(await toBlob(c, type, 0.92), `${baseName(f.name)}_edited.${ext}`, t);
   },
 };
+
+function CropOptions({ files, value, onChange }: ExtraOptionsProps) {
+  const { t } = useLanguage();
+  return (
+    <Panel>
+      <Choice
+        label={t("panel.cropTo")}
+        value={String(value.aspect)}
+        options={ASPECTS.map((a) => ({ value: a.value, label: a.label }))}
+        onChange={(v) => onChange({ ...value, aspect: v })}
+      />
+      <div className="flex flex-wrap gap-1.5">
+        <Button size="xs" variant="secondary" onClick={() => onChange({ ...value, rotate: (Number(value.rotate) + 270) % 360 })}>
+          ⟲ {t("panel.rotateLeft")}
+        </Button>
+        <Button size="xs" variant="secondary" onClick={() => onChange({ ...value, rotate: (Number(value.rotate) + 90) % 360 })}>
+          ⟳ {t("panel.rotateRight")}
+        </Button>
+        <Button size="xs" variant={value.flipH ? "primary" : "secondary"} aria-pressed={!!value.flipH} onClick={() => onChange({ ...value, flipH: !value.flipH })}>
+          {t("panel.flipH")}
+        </Button>
+        <Button size="xs" variant={value.flipV ? "primary" : "secondary"} aria-pressed={!!value.flipV} onClick={() => onChange({ ...value, flipV: !value.flipV })}>
+          {t("panel.flipV")}
+        </Button>
+      </div>
+      <Preview file={files[0]} deps={[value.aspect, value.rotate, value.flipH, value.flipV]} draw={(b) => cropRotate(b, value, 640)} />
+    </Panel>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Image: text / watermark on image                                    */
@@ -295,14 +301,12 @@ function drawTextOn(bmp: ImageBitmap, o: ExtraOpts, maxSide = Infinity) {
   return c;
 }
 
-const imageText: ExtraTool = {
-  accept: IMAGE_ACCEPT,
-  manual: true,
-  defaults: { text: "© Your name", position: "bottom", size: 6, color: "white" },
-  Options: ({ files, value, onChange }) => (
+function ImageTextOptions({ files, value, onChange }: ExtraOptionsProps) {
+  const { t } = useLanguage();
+  return (
     <Panel>
       <label className="flex flex-col gap-1 text-[12px] font-medium text-muted-foreground">
-        Text
+        {t("panel.text")}
         <input
           value={String(value.text)}
           onChange={(e) => onChange({ ...value, text: e.target.value })}
@@ -310,31 +314,38 @@ const imageText: ExtraTool = {
         />
       </label>
       <Choice
-        label="Position"
+        label={t("panel.position")}
         value={String(value.position)}
         options={[
-          { value: "top", label: "Top" },
-          { value: "center", label: "Center" },
-          { value: "bottom", label: "Bottom" },
-          { value: "tile", label: "Tiled watermark" },
+          { value: "top", label: t("panel.top") },
+          { value: "center", label: t("panel.center") },
+          { value: "bottom", label: t("panel.bottom") },
+          { value: "tile", label: t("panel.tiledWatermark") },
         ]}
         onChange={(v) => onChange({ ...value, position: v })}
       />
       <div className="grid grid-cols-2 gap-3">
-        <NumberField label="Size" value={Number(value.size)} min={2} max={30} suffix="%" onChange={(n) => onChange({ ...value, size: n })} />
+        <NumberField label={t("panel.size")} value={Number(value.size)} min={2} max={30} suffix="%" onChange={(n) => onChange({ ...value, size: n })} />
         <Choice
-          label="Color"
+          label={t("panel.color")}
           value={String(value.color)}
           options={[
-            { value: "white", label: "White" },
-            { value: "black", label: "Black" },
+            { value: "white", label: t("panel.white") },
+            { value: "black", label: t("panel.black") },
           ]}
           onChange={(v) => onChange({ ...value, color: v })}
         />
       </div>
       <Preview file={files[0]} deps={[value.text, value.position, value.size, value.color]} draw={(b) => drawTextOn(b, value, 640)} />
     </Panel>
-  ),
+  );
+}
+
+const imageText: ExtraTool = {
+  accept: IMAGE_ACCEPT,
+  manual: true,
+  defaults: { text: "© Your name", position: "bottom", size: 6, color: "white" },
+  Options: ImageTextOptions,
   run: async (files, o) => {
     const t = performance.now();
     const f = files[0];
@@ -379,6 +390,7 @@ function extractPalette(bmp: ImageBitmap, count = 6): string[] {
 }
 
 function PaletteSwatches({ file }: { file?: File }) {
+  const { t } = useLanguage();
   const [colors, setColors] = useState<string[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
   useEffect(() => {
@@ -389,7 +401,7 @@ function PaletteSwatches({ file }: { file?: File }) {
       live = false;
     };
   }, [file]);
-  if (!file) return <p className="text-[13px] text-muted-foreground">Add an image to see its colours.</p>;
+  if (!file) return <p className="text-[13px] text-muted-foreground">{t("panel.addImgColors")}</p>;
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
       {colors.map((c) => (
@@ -405,7 +417,7 @@ function PaletteSwatches({ file }: { file?: File }) {
           aria-label={`Copy ${c}`}
         >
           <span className="h-14 w-full" style={{ background: c }} />
-          <span className="px-2 py-1.5 font-mono text-[12px] text-foreground">{copied === c ? "Copied" : c}</span>
+          <span className="px-2 py-1.5 font-mono text-[12px] text-foreground">{copied === c ? t("common.copied") : c}</span>
         </button>
       ))}
     </div>
@@ -418,7 +430,7 @@ const imageColors: ExtraTool = {
   defaults: {},
   Options: ({ files }) => (
     <Panel>
-      <span className="text-[12px] font-medium text-muted-foreground">Palette: click a swatch to copy its hex</span>
+      <span className="text-[12px] font-medium text-muted-foreground"><I18nText k="panel.palettePrompt" /></span>
       <PaletteSwatches file={files[0]} />
     </Panel>
   ),
@@ -486,34 +498,39 @@ function beautify(bmp: ImageBitmap, o: ExtraOpts, maxSide = Infinity) {
   return c;
 }
 
-const screenshotBeautify: ExtraTool = {
-  accept: "image/png,image/jpeg,image/webp",
-  manual: true,
-  defaults: { background: "cobalt", padding: 8, radius: 2, shadow: true },
-  Options: ({ files, value, onChange }) => (
+function BeautifyOptions({ files, value, onChange }: ExtraOptionsProps) {
+  const { t } = useLanguage();
+  return (
     <Panel>
       <Choice
-        label="Background"
+        label={t("panel.background")}
         value={String(value.background)}
         options={Object.keys(BACKGROUNDS).map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) }))}
         onChange={(v) => onChange({ ...value, background: v })}
       />
       <div className="grid grid-cols-2 gap-3">
-        <NumberField label="Padding" value={Number(value.padding)} min={0} max={30} suffix="%" onChange={(n) => onChange({ ...value, padding: n })} />
-        <NumberField label="Corner radius" value={Number(value.radius)} min={0} max={10} suffix="%" onChange={(n) => onChange({ ...value, radius: n })} />
+        <NumberField label={t("panel.padding")} value={Number(value.padding)} min={0} max={30} suffix="%" onChange={(n) => onChange({ ...value, padding: n })} />
+        <NumberField label={t("panel.cornerRadius")} value={Number(value.radius)} min={0} max={10} suffix="%" onChange={(n) => onChange({ ...value, radius: n })} />
       </div>
       <Choice
-        label="Shadow"
+        label={t("panel.shadow")}
         value={value.shadow ? "on" : "off"}
         options={[
-          { value: "on", label: "On" },
-          { value: "off", label: "Off" },
+          { value: "on", label: t("panel.on") },
+          { value: "off", label: t("panel.off") },
         ]}
         onChange={(v) => onChange({ ...value, shadow: v === "on" })}
       />
       <Preview file={files[0]} deps={[value.background, value.padding, value.radius, value.shadow]} draw={(b) => beautify(b, value, 720)} />
     </Panel>
-  ),
+  );
+}
+
+const screenshotBeautify: ExtraTool = {
+  accept: "image/png,image/jpeg,image/webp",
+  manual: true,
+  defaults: { background: "cobalt", padding: 8, radius: 2, shadow: true },
+  Options: BeautifyOptions,
   run: async (files, o) => {
     const t = performance.now();
     const f = files[0];
@@ -531,28 +548,33 @@ const PAGE_SIZES: Record<string, [number, number] | null> = {
   fit: null,
 };
 
-const imagesToPdfTool: ExtraTool = {
-  accept: IMAGE_ACCEPT,
-  multiple: true,
-  defaults: { page: "a4", margin: 24 },
-  Options: ({ files, value, onChange }) => (
+function ImagesToPdfOptions({ files, value, onChange }: ExtraOptionsProps) {
+  const { t } = useLanguage();
+  return (
     <Panel>
       <Choice
-        label="Page size"
+        label={t("panel.pageSize")}
         value={String(value.page)}
         options={[
           { value: "a4", label: "A4" },
           { value: "letter", label: "US Letter" },
-          { value: "fit", label: "Fit each image" },
+          { value: "fit", label: t("panel.fitEachImage") },
         ]}
         onChange={(v) => onChange({ ...value, page: v })}
       />
-      <NumberField label="Margin" value={Number(value.margin)} min={0} max={96} suffix="pt" onChange={(n) => onChange({ ...value, margin: n })} />
+      <NumberField label={t("panel.margin")} value={Number(value.margin)} min={0} max={96} suffix="pt" onChange={(n) => onChange({ ...value, margin: n })} />
       {files.length > 1 && (
-        <p className="text-[12px] text-muted-foreground">{files.length} images, one per page, in the order selected.</p>
+        <p className="text-[12px] text-muted-foreground">{files.length} × 1</p>
       )}
     </Panel>
-  ),
+  );
+}
+
+const imagesToPdfTool: ExtraTool = {
+  accept: IMAGE_ACCEPT,
+  multiple: true,
+  defaults: { page: "a4", margin: 24 },
+  Options: ImagesToPdfOptions,
   run: async (files, o, onProgress) => {
     const t = performance.now();
     const { PDFDocument } = await import("pdf-lib");
@@ -584,6 +606,7 @@ const imagesToPdfTool: ExtraTool = {
 type PageState = { rotate: number; deleted: boolean };
 
 function PageOrganizer({ files, value, onChange }: ExtraOptionsProps) {
+  const { t } = useLanguage();
   const file = files[0];
   const [thumbs, setThumbs] = useState<string[]>([]);
   const order = (value.order as number[]) ?? [];
@@ -633,9 +656,9 @@ function PageOrganizer({ files, value, onChange }: ExtraOptionsProps) {
     <Panel>
       <div className="flex items-center justify-between text-[12px] text-muted-foreground">
         <span>
-          {order.length} pages · <span className="tabular-nums">{kept}</span> kept
+          {t("preview.pagesCount", { count: order.length })} · <span className="tabular-nums">{t("panel.keptCount", { kept })}</span>
         </span>
-        <span>Rotate, reorder or remove, then press the button below.</span>
+        <span>{t("panel.organizeHint")}</span>
       </div>
       <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {order.map((idx, pos) => {
@@ -647,15 +670,15 @@ function PageOrganizer({ files, value, onChange }: ExtraOptionsProps) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={thumbs[idx]}
-                    alt={`Page ${idx + 1}`}
+                    alt={t("panel.pageLabel", { n: idx + 1 })}
                     className="max-h-full max-w-full transition-transform duration-200 ease-out"
                     style={{ transform: `rotate(${st.rotate}deg)` }}
                   />
                 ) : (
-                  <span className="text-[11px] text-muted-foreground">Page {idx + 1}</span>
+                  <span className="text-[11px] text-muted-foreground">{t("panel.pageLabel", { n: idx + 1 })}</span>
                 )}
               </div>
-              <span className="text-center text-[11px] tabular-nums text-muted-foreground">Page {idx + 1}</span>
+              <span className="text-center text-[11px] tabular-nums text-muted-foreground">{t("panel.pageLabel", { n: idx + 1 })}</span>
               <div className="grid grid-cols-4 gap-1">
                 <Button size="xs" variant="ghost" aria-label={`Move page ${idx + 1} earlier`} disabled={pos === 0} onClick={() => move(pos, -1)}>←</Button>
                 <Button size="xs" variant="ghost" aria-label={`Rotate page ${idx + 1}`} onClick={() => patch(idx, { rotate: (st.rotate + 90) % 360 })}>⟳</Button>
@@ -761,79 +784,94 @@ const videoMute: ExtraTool = {
   },
 };
 
-const videoSpeed: ExtraTool = {
-  accept: VIDEO_ACCEPT,
-  manual: true,
-  defaults: { speed: 2 },
-  Options: ({ value, onChange }) => (
+function VideoSpeedOptions({ value, onChange }: ExtraOptionsProps) {
+  const { t } = useLanguage();
+  return (
     <Panel>
       <Choice
-        label="Speed"
+        label={t("panel.speed")}
         value={Number(value.speed)}
         options={[0.25, 0.5, 0.75, 1.25, 1.5, 2, 3, 4].map((s) => ({ value: s, label: `${s}×` }))}
         onChange={(v) => onChange({ ...value, speed: v })}
       />
-      <p className="text-[12px] text-muted-foreground">Audio pitch is preserved.</p>
+      <p className="text-[12px] text-muted-foreground">{t("panel.pitchPreserved")}</p>
     </Panel>
-  ),
+  );
+}
+
+const videoSpeed: ExtraTool = {
+  accept: VIDEO_ACCEPT,
+  manual: true,
+  defaults: { speed: 2 },
+  Options: VideoSpeedOptions,
   run: async (files, o, onProgress) => {
     const { changeVideoSpeed } = await import("@/engines/media/media-engine");
     return changeVideoSpeed(files[0], Number(o.speed) || 1, onProgress);
   },
 };
 
-const videoRotate: ExtraTool = {
-  accept: VIDEO_ACCEPT,
-  manual: true,
-  defaults: { rotation: "90" },
-  Options: ({ value, onChange }) => (
+function VideoRotateOptions({ value, onChange }: ExtraOptionsProps) {
+  const { t } = useLanguage();
+  return (
     <Panel>
       <Choice
-        label="Rotate or flip"
+        label={t("panel.rotateOrFlip")}
         value={String(value.rotation)}
         options={[
-          { value: "90", label: "90° right" },
-          { value: "270", label: "90° left" },
+          { value: "90", label: t("panel.rot90R") },
+          { value: "270", label: t("panel.rot90L") },
           { value: "180", label: "180°" },
-          { value: "flip-h", label: "Flip horizontal" },
-          { value: "flip-v", label: "Flip vertical" },
+          { value: "flip-h", label: t("panel.flipH") },
+          { value: "flip-v", label: t("panel.flipV") },
         ]}
         onChange={(v) => onChange({ ...value, rotation: v })}
       />
     </Panel>
-  ),
+  );
+}
+
+const videoRotate: ExtraTool = {
+  accept: VIDEO_ACCEPT,
+  manual: true,
+  defaults: { rotation: "90" },
+  Options: VideoRotateOptions,
   run: async (files, o, onProgress) => {
     const { rotateVideo } = await import("@/engines/media/media-engine");
     return rotateVideo(files[0], o.rotation as "90", onProgress);
   },
 };
 
-const audioTrim: ExtraTool = {
-  accept: "audio/*,video/*",
-  manual: true,
-  defaults: { start: 0, end: 30, fadeIn: 0, fadeOut: 1, format: "mp3" },
-  Options: ({ value, onChange }) => (
+function AudioTrimOptions({ value, onChange }: ExtraOptionsProps) {
+  const { t } = useLanguage();
+  return (
     <Panel>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <NumberField label="Start" value={Number(value.start)} min={0} step={0.5} suffix="s" onChange={(n) => onChange({ ...value, start: n })} />
-        <NumberField label="End" value={Number(value.end)} min={0} step={0.5} suffix="s" onChange={(n) => onChange({ ...value, end: n })} />
-        <NumberField label="Fade in" value={Number(value.fadeIn)} min={0} max={10} step={0.5} suffix="s" onChange={(n) => onChange({ ...value, fadeIn: n })} />
-        <NumberField label="Fade out" value={Number(value.fadeOut)} min={0} max={10} step={0.5} suffix="s" onChange={(n) => onChange({ ...value, fadeOut: n })} />
+        <NumberField label={t("panel.start")} value={Number(value.start)} min={0} step={0.5} suffix="s" onChange={(n) => onChange({ ...value, start: n })} />
+        <NumberField label={t("panel.end")} value={Number(value.end)} min={0} step={0.5} suffix="s" onChange={(n) => onChange({ ...value, end: n })} />
+        <NumberField label={t("panel.fadeIn")} value={Number(value.fadeIn)} min={0} max={10} step={0.5} suffix="s" onChange={(n) => onChange({ ...value, fadeIn: n })} />
+        <NumberField label={t("panel.fadeOut")} value={Number(value.fadeOut)} min={0} max={10} step={0.5} suffix="s" onChange={(n) => onChange({ ...value, fadeOut: n })} />
       </div>
       <Choice
-        label="Save as"
+        label={t("panel.saveAs")}
         value={String(value.format)}
         options={[
           { value: "mp3", label: "MP3" },
-          { value: "m4r", label: "iPhone ringtone (M4R)" },
+          { value: "m4r", label: "iPhone (M4R)" },
         ]}
         onChange={(v) => onChange({ ...value, format: v })}
       />
       {value.format === "m4r" && Number(value.end) - Number(value.start) > 40 && (
-        <p className="text-[12px] text-warning">iPhone ringtones must be 40 seconds or shorter.</p>
+        <p className="text-[12px] text-warning">{t("panel.ringtoneLimit")}</p>
       )}
     </Panel>
-  ),
+  );
+}
+
+const audioTrim: ExtraTool = {
+  accept: "audio/*,video/*",
+  manual: true,
+  defaults: { start: 0, end: 30, fadeIn: 0, fadeOut: 1, format: "mp3" },
+  Options: AudioTrimOptions,
   run: async (files, o, onProgress) => {
     const start = Number(o.start) || 0;
     const end = Number(o.end) || 0;
@@ -851,28 +889,33 @@ const audioTrim: ExtraTool = {
 /* AI: background remover (on device)                                  */
 /* ------------------------------------------------------------------ */
 
-const imageBgRemove: ExtraTool = {
-  accept: IMAGE_ACCEPT,
-  manual: true,
-  defaults: { model: "portrait", background: "transparent" },
-  Options: ({ value, onChange }) => (
+function BgRemoveOptions({ value, onChange }: ExtraOptionsProps) {
+  const { t } = useLanguage();
+  return (
     <Panel>
       <p className="text-[12px] text-muted-foreground">
-        Works best on photos of people. The 13 MB AI model downloads once and is then cached. Your photo never leaves this device.
+        {t("panel.bgRemoveNote")}
       </p>
       <Choice
-        label="New background"
+        label={t("panel.newBackground")}
         value={String(value.background)}
         options={[
-          { value: "transparent", label: "Transparent (PNG)" },
-          { value: "#ffffff", label: "White" },
-          { value: "#000000", label: "Black" },
-          { value: "#2445e6", label: "Blue" },
+          { value: "transparent", label: t("panel.transparentPng") },
+          { value: "#ffffff", label: t("panel.white") },
+          { value: "#000000", label: t("panel.black") },
+          { value: "#2445e6", label: t("panel.blue") },
         ]}
         onChange={(v) => onChange({ ...value, background: v })}
       />
     </Panel>
-  ),
+  );
+}
+
+const imageBgRemove: ExtraTool = {
+  accept: IMAGE_ACCEPT,
+  manual: true,
+  defaults: { model: "portrait", background: "transparent" },
+  Options: BgRemoveOptions,
   run: async (files, o, onProgress) => {
     const t = performance.now();
     const f = files[0];

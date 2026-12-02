@@ -19,6 +19,7 @@ Built with Next.js, TypeScript, Tailwind CSS, Geist, and [Paper Shaders](https:/
 - **Every tool has its own page** (`/pdf-to-word`, `/compress-pdf`, …) with its own title, FAQ and share image — 59 statically generated pages in the sitemap.
 - **On-device AI** (transformers.js, models download once and are cached): background removal (MODNet, Apache-2.0) and speech-to-text / subtitles in 99 languages (Whisper tiny/base, MIT) running in a Web Worker. Files never leave the device.
 - **Gemini AI OCR & Document Reader** (`/ocr-pdf-and-image`): Extract Markdown, plain text, tables, or structured JSON from scanned PDFs and photos via the Gemini API (`GEMINI_API_KEY` or bring-your-own API key in-browser).
+- **12-language UI with RTL**: Instant switcher for English, Español, 中文, हिन्दी, العربية (RTL), Português, Français, Deutsch, 日本語, Русский, 한국어, and Bahasa Indonesia with auto-detection and local persistence.
 - **Real WebRTC P2P**: Manual SDP offer/answer exchange for browser-to-browser transfer. STUN by default; add a TURN relay via env for strict NATs.
 - **PWA ready**: Installable on desktop and mobile. After a tool has been used once, its WASM / worker runtime is cached and works offline.
 
