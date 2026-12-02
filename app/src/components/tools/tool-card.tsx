@@ -6,6 +6,7 @@ import { toolSlug } from "@/lib/tool-pages";
 import { toolTexture, toolVariant } from "@/lib/category-style";
 import { ChevronRightIcon } from "@/components/_ui/icons";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n-provider";
 
 export interface ToolCardProps {
   tool: ToolDefinition;
@@ -14,6 +15,8 @@ export interface ToolCardProps {
 
 export default function ToolCard({ tool, className }: ToolCardProps) {
   const Icon = tool.icon;
+  const { t, toolText } = useLanguage();
+  const text = toolText(tool);
 
   return (
     <Link
@@ -32,10 +35,10 @@ export default function ToolCard({ tool, className }: ToolCardProps) {
         </div>
 
         <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-foreground group-hover:text-primary transition-colors">
-          {tool.name}
+          {text.name}
         </h3>
         <p className="text-muted-foreground mt-1.5 text-[13px] leading-snug line-clamp-2">
-          {tool.description}
+          {text.description}
         </p>
       </div>
 
@@ -57,8 +60,8 @@ export default function ToolCard({ tool, className }: ToolCardProps) {
         </div>
 
         <div className="text-muted-foreground group-hover:text-primary [@media(hover:hover)]:group-hover:translate-x-0.5 flex items-center gap-0.5 text-[12px] font-medium transition-[color,transform] duration-150">
-          <span>Run</span>
-          <ChevronRightIcon className="size-3.5" />
+          <span>{t("common.run")}</span>
+          <ChevronRightIcon className="size-3.5 rtl:rotate-180" />
         </div>
       </div>
     </Link>

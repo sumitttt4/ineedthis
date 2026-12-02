@@ -1,6 +1,8 @@
 "use client";
 
 import { ThemeToggle } from "@/components/_ui/theme-toggle";
+import { LanguageSwitcher } from "@/components/_ui/language-switcher";
+import { useLanguage } from "@/components/i18n-provider";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -23,6 +25,7 @@ export default function Header({
   searchQuery,
   onSearchQueryChange,
 }: HeaderProps) {
+  const { t, categoryName } = useLanguage();
   const currentCategoryObj =
     CATEGORIES.find((c) => c.id === activeCategory) ?? CATEGORIES[0];
 
@@ -36,18 +39,18 @@ export default function Header({
 
           <div className="flex items-center gap-2 truncate">
             <span className="text-[16px] font-semibold tracking-[-0.02em] text-foreground truncate">
-              {currentCategoryObj.name}
+              {categoryName(currentCategoryObj.id, currentCategoryObj.name)}
             </span>
           </div>
         </div>
 
-        {/* Right: Search + Privacy Pill + Theme Switcher */}
+        {/* Right: Search + Privacy Pill + Language + Theme Switcher */}
         <div className="flex items-center gap-2.5">
           {/* Quick Search */}
           <div className="relative hidden md:block w-52 lg:w-64">
             <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <label htmlFor="board-search" className="sr-only">
-              Search tools
+              {t("common.searchTools")}
             </label>
             <input
               id="board-search"
@@ -55,15 +58,17 @@ export default function Header({
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchQueryChange(e.target.value)}
-              placeholder="Search tools (press /)"
+              placeholder={t("common.searchPlaceholder")}
               className="border-input bg-secondary/80 focus:bg-background text-foreground placeholder:text-muted-foreground h-8 w-full rounded-lg border pl-8 pr-3 text-[13px] outline-none transition-[background-color,box-shadow] focus:ring-2 focus:ring-primary/40"
             />
           </div>
 
           <div className="hidden xl:flex items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
             <ShieldCheckIcon className="size-3.5 text-emerald-500" />
-            <span>Local-first</span>
+            <span>{t("common.localFirst")}</span>
           </div>
+
+          <LanguageSwitcher />
 
           {/* Next-Themes Light / Dark Toggle */}
           <ThemeToggle />
@@ -86,7 +91,7 @@ export default function Header({
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
               }`}
             >
-              <span>{cat.name}</span>
+              <span>{categoryName(cat.id, cat.name)}</span>
               <span
                 className={`text-[10px] tabular-nums px-1 rounded ${
                   isActive

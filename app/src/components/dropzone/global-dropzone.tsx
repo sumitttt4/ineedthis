@@ -14,6 +14,7 @@ import {
   ChevronRightIcon,
 } from "@/components/_ui/icons";
 import { TOOLS, type ToolDefinition } from "@/components/tools/tools-registry";
+import { useLanguage } from "@/components/i18n-provider";
 
 export interface GlobalDropzoneProps {
   onSelectToolWithFile: (tool: ToolDefinition, file: File) => void;
@@ -22,6 +23,7 @@ export interface GlobalDropzoneProps {
 export default function GlobalDropzone({
   onSelectToolWithFile,
 }: GlobalDropzoneProps) {
+  const { t, toolText } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
   const [inspectedFile, setInspectedFile] = useState<InspectedFile | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -90,7 +92,7 @@ export default function GlobalDropzone({
       <div
         role="button"
         tabIndex={0}
-        aria-label="Choose a file, or drop one here"
+        aria-label={t("dropzone.aria")}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -119,16 +121,16 @@ export default function GlobalDropzone({
 
         <div>
           <p className="text-[16px] font-semibold tracking-[-0.02em] text-foreground">
-            {isDragging ? "Release to inspect" : "Drop a file, or click to browse"}
+            {isDragging ? t("dropzone.release") : t("dropzone.prompt")}
           </p>
           <p className="mx-auto mt-1 max-w-sm text-[13px] text-muted-foreground">
-            PDF, Word, Excel, images, HEIC, video, audio and ZIP. We suggest the right tool.
+            {t("dropzone.formats")}
           </p>
         </div>
 
         <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
           <ShieldCheckIcon className="size-3.5 text-success" aria-hidden="true" />
-          Processed locally, never uploaded
+          {t("dropzone.localBadge")}
         </span>
       </div>
 
@@ -155,7 +157,7 @@ export default function GlobalDropzone({
 
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[12px] font-medium text-muted-foreground mr-1">
-              Actions:
+              {t("dropzone.actions")}
             </span>
             {matchingTools.slice(0, 4).map((tool) => (
               <Button
@@ -167,12 +169,12 @@ export default function GlobalDropzone({
                   onSelectToolWithFile(tool, inspectedFile.file);
                 }}
               >
-                {tool.name}
+                {toolText(tool).name}
                 <ChevronRightIcon className="size-3" />
               </Button>
             ))}
             {matchingTools.length === 0 && (
-              <span className="text-[12px] text-muted-foreground">No matching tools</span>
+              <span className="text-[12px] text-muted-foreground">{t("dropzone.noMatch")}</span>
             )}
           </div>
         </div>

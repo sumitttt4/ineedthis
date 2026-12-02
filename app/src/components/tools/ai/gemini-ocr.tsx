@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "@/components/_ui/button";
 import { formatBytes } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n-provider";
 
 type Mode = "ocr" | "tables" | "summarize";
 
@@ -37,6 +38,7 @@ function saveText(text: string, name: string, type: string) {
 }
 
 export default function GeminiOcr() {
+  const { t } = useLanguage();
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<Mode>("ocr");
   const [prompt, setPrompt] = useState("");
@@ -175,9 +177,9 @@ export default function GeminiOcr() {
         <span className="text-[12px] font-medium text-muted-foreground">What should Gemini extract?</span>
         <div role="radiogroup" aria-label="Extraction mode" className="flex flex-wrap gap-1.5">
           {([
-            ["ocr", "OCR to text / Markdown"],
-            ["tables", "Extract tables / fields (JSON)"],
-            ["summarize", "Summarize & key points"],
+            ["ocr", t("ocr.modeOcr")],
+            ["tables", t("ocr.modeTables")],
+            ["summarize", t("ocr.modeSummarize")],
           ] as const).map(([id, label]) => (
             <Button
               key={id}
@@ -235,7 +237,7 @@ export default function GeminiOcr() {
       )}
 
       <Button variant="primary" onClick={run} disabled={!file || state === "working"}>
-        {state === "working" ? "Reading with Gemini 4 Hydrogen…" : state === "done" ? "Run again" : "Extract with Gemini"}
+        {state === "working" ? t("ocr.working") : state === "done" ? t("common.runAgain") : t("ocr.run")}
       </Button>
 
       {error && (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ToolPageShell from "@/components/tool-page/tool-page-shell";
 import CategoryGrid from "@/components/tools/category-grid";
+import { I18nText, LocalizedToolField } from "@/components/i18n-provider";
 import { CATEGORIES, TOOLS, type ToolDefinition } from "@/components/tools/tools-registry";
 import {
   allToolSlugs,
@@ -125,7 +126,7 @@ function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
       <JsonLd data={jsonLd} />
 
       <section aria-labelledby="how" className="flex flex-col gap-3">
-        <h2 id="how" className={H2}>How it works</h2>
+        <h2 id="how" className={H2}><I18nText k="toolPage.howItWorks" /></h2>
         <ol className="grid gap-3 sm:grid-cols-3">
           {steps.map((s, i) => (
             <li key={i} className="flex gap-3 rounded-xl border border-border bg-card p-4">
@@ -140,7 +141,7 @@ function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
 
       {seo.uses[0] && (
         <section aria-labelledby="uses" className="flex flex-col gap-3">
-          <h2 id="uses" className={H2}>What people use it for</h2>
+          <h2 id="uses" className={H2}><I18nText k="toolPage.usesTitle" /></h2>
           <ul className="grid gap-2 sm:grid-cols-3">
             {seo.uses.map((u) => (
               <li key={u} className="rounded-xl border border-border bg-card p-4 text-[14px] leading-snug text-foreground">
@@ -152,7 +153,7 @@ function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
       )}
 
       <section aria-labelledby="faq" className="flex flex-col gap-3">
-        <h2 id="faq" className={H2}>Questions</h2>
+        <h2 id="faq" className={H2}><I18nText k="toolPage.faqTitle" /></h2>
         <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {questions.map((x) => (
             <details key={x.q} className="group px-4 py-3">
@@ -171,10 +172,10 @@ function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
       {related.length > 0 && (
         <nav aria-labelledby="related" className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 id="related" className={H2}>Related tools</h2>
+            <h2 id="related" className={H2}><I18nText k="toolPage.relatedTitle" /></h2>
             {catSlug && (
               <Link href={`/${catSlug}`} className="text-[13px] font-medium text-primary hover:underline">
-                All {cat?.name}
+                <I18nText k="toolPage.allCategory" vars={{ category: cat?.name ?? "" }} />
               </Link>
             )}
           </div>
@@ -185,8 +186,8 @@ function ToolPage({ t, slug }: { t: ToolDefinition; slug: string }) {
                   href={`/${toolSlug(r.id)}`}
                   className="flex h-full flex-col rounded-xl border border-border bg-card p-3 transition-colors duration-150 hover:border-primary/40"
                 >
-                  <span className="text-[14px] font-medium text-foreground">{toolSeo(r).h1}</span>
-                  <span className="line-clamp-2 text-[12px] text-muted-foreground">{r.description}</span>
+                  <span className="text-[14px] font-medium text-foreground"><LocalizedToolField id={r.id} fallback={toolSeo(r).h1} field="name" /></span>
+                  <span className="line-clamp-2 text-[12px] text-muted-foreground"><LocalizedToolField id={r.id} fallback={r.description} field="description" /></span>
                 </Link>
               </li>
             ))}
@@ -231,7 +232,7 @@ function CategoryPage({ slug }: { slug: CategorySlug }) {
         <header className="flex flex-col gap-2">
           <h1 className="text-balance text-[28px] font-semibold tracking-[-0.03em] text-foreground sm:text-[34px]">{c.h1}</h1>
           <p className="max-w-2xl text-pretty text-[15px] leading-relaxed text-muted-foreground">{c.intro}</p>
-          <p className="text-[13px] tabular-nums text-foreground/80">{tools.length} tools · free · no sign-up</p>
+          <p className="text-[13px] tabular-nums text-foreground/80"><I18nText k="toolPage.categoryStats" vars={{ count: tools.length }} /></p>
         </header>
       }
     >

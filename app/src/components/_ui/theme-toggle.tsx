@@ -5,9 +5,11 @@ import { useTheme } from "next-themes";
 
 import Button from "./button";
 import { SunIcon, MoonIcon } from "./icons";
+import { useLanguage } from "@/components/i18n-provider";
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
+  const { t } = useLanguage();
   const mounted = useMounted();
 
   if (!mounted) {
@@ -30,9 +32,9 @@ export function ThemeToggle({ className }: { className?: string }) {
       variant="secondary"
       size="icon"
       className={className}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={isDark ? t("common.switchLight") : t("common.switchDark")}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? t("common.switchLight") : t("common.switchDark")}
     >
       {isDark ? (
         <SunIcon className="size-4 text-warning transition-transform hover:rotate-45" />

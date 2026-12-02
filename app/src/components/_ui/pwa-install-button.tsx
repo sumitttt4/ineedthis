@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Button from "@/components/_ui/button";
 import Dialog from "@/components/_ui/dialog";
 import { DownloadIcon, CheckCircleIcon, ShareP2PIcon } from "@/components/_ui/icons";
+import { useLanguage } from "@/components/i18n-provider";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -24,6 +25,7 @@ function detectIos(): boolean {
 }
 
 export default function PwaInstallButton() {
+  const { t } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const standalone = useSyncExternalStore(noopSubscribe, detectStandalone, () => false);
@@ -88,12 +90,12 @@ export default function PwaInstallButton() {
         {isInstalled ? (
           <>
             <CheckCircleIcon className="size-3.5 text-emerald-400" />
-            <span>Installed</span>
+            <span>{t("pwa.installed")}</span>
           </>
         ) : (
           <>
             <DownloadIcon className="size-3.5 text-muted-foreground" />
-            <span>Install App</span>
+            <span>{t("pwa.installApp")}</span>
           </>
         )}
       </button>
