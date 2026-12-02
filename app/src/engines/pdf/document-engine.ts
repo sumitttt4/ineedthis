@@ -4,6 +4,7 @@
 
 import type { TaskResult } from "@/lib/types";
 import { loadPdfJs } from "@/lib/pdfjs";
+import { safePdfText } from "@/lib/pdf-text";
 
 // ============================================================================
 // DOCX → PDF (using mammoth for HTML extraction, then canvas/pdf-lib)
@@ -45,42 +46,20 @@ export async function docxToPdf(
   let y = pageHeight - margin;
 
   const writeText = (
-    text: string,
+    rawText: string,
     currentFont = font,
     size = fontSize
   ): void => {
-    const words = text.split(/\s+/);
+    const text = safePdfText(rawText, currentFont);
+    const words = text.split(/\s+/).filter(Boolean);
     let line = "";
 
-    for (const word of words) {
-      const testLine = line ? `${line} ${word}` : word;
-      const testWidth = currentFont.widthOfTextAtSize(testLine, size);
-
-      if (testWidth > maxWidth && line) {
-        if (y < margin + lineHeight) {
-          currentPage = doc.addPage([pageWidth, pageHeight]);
-          y = pageHeight - margin;
-        }
-        currentPage.drawText(line, {
-          x: margin,
-          y,
-          size,
-          font: currentFont,
-          color: rgb(0, 0, 0),
-        });
-        y -= lineHeight;
-        line = word;
-      } else {
-        line = testLine;
-      }
-    }
-
-    if (line) {
+    const pushLine = (textLine: string) => {
       if (y < margin + lineHeight) {
         currentPage = doc.addPage([pageWidth, pageHeight]);
         y = pageHeight - margin;
       }
-      currentPage.drawText(line, {
+      currentPage.drawText(textLine, {
         x: margin,
         y,
         size,
@@ -88,7 +67,36 @@ export async function docxToPdf(
         color: rgb(0, 0, 0),
       });
       y -= lineHeight;
+    };
+
+    for (const word of words) {
+      const testLine = line ? `${line} ${word}` : word;
+      if (currentFont.widthOfTextAtSize(testLine, size) <= maxWidth) {
+        line = testLine;
+        continue;
+      }
+      if (line) {
+        pushLine(line);
+        line = "";
+      }
+      if (currentFont.widthOfTextAtSize(word, size) <= maxWidth) {
+        line = word;
+      } else {
+        // Break overlong token (e.g. URL) so it never overflows the page width.
+        let chunk = "";
+        for (const ch of word) {
+          if (chunk && currentFont.widthOfTextAtSize(chunk + ch, size) > maxWidth) {
+            pushLine(chunk);
+            chunk = ch;
+          } else {
+            chunk += ch;
+          }
+        }
+        line = chunk;
+      }
     }
+
+    if (line) pushLine(line);
   };
 
   // Walk DOM nodes
@@ -214,14 +222,15 @@ export async function spreadsheetToPdf(
       }
 
       for (let colIdx = 0; colIdx < maxCols; colIdx++) {
-        const cellText = String(row[colIdx] ?? "").substring(0, 40); // truncate long cells
+        const cellFont = isHeader ? boldFont : font;
+        const cellText = safePdfText(String(row[colIdx] ?? "").substring(0, 40), cellFont); // truncate long cells
         const x = margin + colIdx * colWidth + cellPadding;
 
         currentPage.drawText(cellText, {
           x,
           y: y - cellPadding,
           size: fontSize,
-          font: isHeader ? boldFont : font,
+          font: cellFont,
           color: rgb(0, 0, 0),
           maxWidth: colWidth - cellPadding * 2,
         });
@@ -287,43 +296,53 @@ export async function markdownToPdf(
   const htmlDoc = parser.parseFromString(await htmlBlob.text(), "text/html");
 
   const writeText = (
-    textContent: string,
+    rawText: string,
     currentFont = font,
     size = fontSize
   ): void => {
+    const textContent = safePdfText(rawText, currentFont);
     const lh = size * 1.4;
     const words = textContent.split(/\s+/).filter(Boolean);
     let line = "";
 
-    for (const word of words) {
-      const testLine = line ? `${line} ${word}` : word;
-      const testWidth = currentFont.widthOfTextAtSize(testLine, size);
-
-      if (testWidth > maxWidth && line) {
-        if (y < margin + lh) {
-          currentPage = doc.addPage([pageWidth, pageHeight]);
-          y = pageHeight - margin;
-        }
-        currentPage.drawText(line, {
-          x: margin, y, size, font: currentFont, color: rgb(0, 0, 0),
-        });
-        y -= lh;
-        line = word;
-      } else {
-        line = testLine;
-      }
-    }
-
-    if (line) {
+    const pushLine = (textLine: string) => {
       if (y < margin + lh) {
         currentPage = doc.addPage([pageWidth, pageHeight]);
         y = pageHeight - margin;
       }
-      currentPage.drawText(line, {
+      currentPage.drawText(textLine, {
         x: margin, y, size, font: currentFont, color: rgb(0, 0, 0),
       });
       y -= lh;
+    };
+
+    for (const word of words) {
+      const testLine = line ? `${line} ${word}` : word;
+      if (currentFont.widthOfTextAtSize(testLine, size) <= maxWidth) {
+        line = testLine;
+        continue;
+      }
+      if (line) {
+        pushLine(line);
+        line = "";
+      }
+      if (currentFont.widthOfTextAtSize(word, size) <= maxWidth) {
+        line = word;
+      } else {
+        let chunk = "";
+        for (const ch of word) {
+          if (chunk && currentFont.widthOfTextAtSize(chunk + ch, size) > maxWidth) {
+            pushLine(chunk);
+            chunk = ch;
+          } else {
+            chunk += ch;
+          }
+        }
+        line = chunk;
+      }
     }
+
+    if (line) pushLine(line);
   };
 
   const walk = (node: Node): void => {
@@ -447,8 +466,9 @@ export async function pptxToPdf(
         const textSize = sizeAttr ? parseInt(sizeAttr) / 100 : 14;
 
         const currentFont = isBold ? boldFont : font;
+        const safeText = safePdfText(text, currentFont);
 
-        page.drawText(text, {
+        page.drawText(safeText, {
           x: Math.max(10, Math.min(x, slideW - 50)),
           y: Math.max(10, Math.min(y - lineOffset, slideH - 10)),
           size: Math.min(textSize, 48),

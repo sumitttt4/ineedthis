@@ -184,7 +184,7 @@ function Home() {
 
                   <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
                     <ShieldCheckIcon className="size-3.5 text-success" aria-hidden="true" />
-                    <span>Only the video downloader touches a server</span>
+                    <span>Only the video downloader and Gemini OCR use a server</span>
                   </div>
                 </div>
 

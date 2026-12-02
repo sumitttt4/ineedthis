@@ -23,6 +23,7 @@ async function toMono16k(buf: ArrayBuffer): Promise<Float32Array> {
   const ctx = new OfflineAudioContext(1, 1, 16000);
   const decoded = await ctx.decodeAudioData(buf);
   const length = Math.ceil(decoded.duration * 16000);
+  if (!Number.isFinite(length) || length < 1) return new Float32Array(0);
   const off = new OfflineAudioContext(1, length, 16000);
   const src = off.createBufferSource();
   src.buffer = decoded;

@@ -97,6 +97,11 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     intro: "Extract all the text from a PDF into a plain .txt file, page by page.",
     uses: ["Copy text out of a PDF that won't let you select it cleanly", "Feed a document into another tool or script", "Search and quote from a long report"],
   },
+  "ai-ocr": {
+    h1: "AI OCR & Document Reader",
+    intro: "Extract text, Markdown, or structured JSON tables from scanned PDFs, receipts, handwritten notes, and photos using Gemini 4 Hydrogen.",
+    uses: ["Turn a scanned PDF into searchable Markdown text", "Extract line items and totals from receipts or invoices into JSON", "Summarize long PDFs or photos of documents in seconds"],
+  },
 
   // Image
   "image-heic": {

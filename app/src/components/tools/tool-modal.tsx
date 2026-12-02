@@ -80,7 +80,23 @@ export interface ToolModalProps {
 }
 
 /** Built-in tools whose result depends on a choice, so they wait for the button. */
-const OPTION_FIRST = new Set(["image-passport", "image-compress-kb", "video-compress-mb"]);
+const OPTION_FIRST = new Set([
+  "image-passport",
+  "image-compress-kb",
+  "video-compress-mb",
+  "pdf-sign",
+  "pdf-unlock",
+  "pdf-watermark",
+  "pdf-split",
+  "pdf-to-img",
+  "pdf-merge",
+  "video-trim",
+  "image-resize",
+  "image-convert",
+  "image-heic",
+  "audio-extract-convert",
+  "data-convert",
+]);
 
 /** Passport / ID photo sizes, grouped by the size each country uses. */
 const PASSPORT_PRESETS: Array<{
@@ -164,6 +180,21 @@ export default function ToolModal({
   const [signW, setSignW] = useState(160);
   const [signH, setSignH] = useState(60);
   const [heicFormat, setHeicFormat] = useState<"jpg" | "png">("jpg");
+  const [pdfImgFormat, setPdfImgFormat] = useState<"jpg" | "png">("jpg");
+  const [pdfSplitMode, setPdfSplitMode] = useState<"individual" | "half" | "ranges">("individual");
+  const [pdfSplitRanges, setPdfSplitRanges] = useState("1-3");
+
+  // Clear stale result when options change so user can re-run immediately.
+  const clearResult = () => {
+    setResult(null);
+    setErrorMsg(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (qrPreviewUrl) URL.revokeObjectURL(qrPreviewUrl);
+    };
+  }, [qrPreviewUrl]);
 
   // Video Downloader state
   const [videoUrl, setVideoUrl] = useState("");
@@ -176,6 +207,7 @@ export default function ToolModal({
     thumbnail?: string;
     author?: string;
     platform: string;
+    format?: string;
     duration?: number | string;
     variants?: Array<{ quality: string; url: string }>;
   } | null>(null);
@@ -184,7 +216,7 @@ export default function ToolModal({
     const downloadTarget = selectedUrl || videoData?.url;
     if (!downloadTarget) return;
 
-    const ext = videoFormat === "mp3" ? "mp3" : "mp4";
+    const ext = videoData?.format || (videoFormat === "mp3" ? "mp3" : "mp4");
     const rawTitle = customTitle || videoData?.title || "video";
     const filename = `${rawTitle.replace(/[/\\?%*:|"<>]/g, "_")}.${ext}`;
 
@@ -412,9 +444,17 @@ export default function ToolModal({
           break;
         }
         case "pdf-split": {
-          res = await maybeWorker("pdf-split", activeFiles, {}, async () => {
+          const ranges =
+            pdfSplitMode === "ranges"
+              ? pdfSplitRanges.split(",").map((s) => s.trim()).filter(Boolean)
+              : undefined;
+          if (pdfSplitMode === "ranges" && (!ranges || ranges.length === 0)) {
+            throw new Error("Enter at least one page range (e.g. 1-3, 4-6).");
+          }
+          const splitOpts = { mode: pdfSplitMode, ...(ranges ? { ranges } : {}) };
+          res = await maybeWorker("pdf-split", activeFiles, splitOpts, async () => {
             const buf = await activeFiles[0].arrayBuffer();
-            return splitPdf(buf, activeFiles[0].name, { mode: "individual" });
+            return splitPdf(buf, activeFiles[0].name, splitOpts);
           });
           break;
         }
@@ -426,9 +466,9 @@ export default function ToolModal({
           break;
         }
         case "pdf-to-img": {
-          res = await maybeWorker("pdf-to-img", activeFiles, {}, async () => {
+          res = await maybeWorker("pdf-to-img", activeFiles, { dpi: 300, format: pdfImgFormat }, async () => {
             const buf = await activeFiles[0].arrayBuffer();
-            return pdfToImages(buf, activeFiles[0].name, 300, "png");
+            return pdfToImages(buf, activeFiles[0].name, 300, pdfImgFormat);
           });
           break;
         }
@@ -751,24 +791,36 @@ export default function ToolModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialFiles]);
 
+  const syncDefaultsForFiles = (selected: File[]) => {
+    if (!tool || selected.length === 0) return;
+    if (tool.id === "data-convert") {
+      const name = selected[0].name.toLowerCase();
+      if (name.endsWith(".csv") && dataTargetFormat === "csv") setDataTargetFormat("json");
+      else if (name.endsWith(".json") && dataTargetFormat === "json") setDataTargetFormat("csv");
+      else if (/\.xlsx?$/i.test(name) && dataTargetFormat === "xlsx") setDataTargetFormat("csv");
+    }
+  };
+
+  const applySelectedFiles = (incoming: File[]) => {
+    const next = tool?.id === "pdf-merge" && files.length > 0 ? [...files, ...incoming] : incoming;
+    setFiles(next);
+    syncDefaultsForFiles(next);
+    setResult(null);
+    setErrorMsg(null);
+    if (!waitsForOptions) executeTool(next);
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      const selected = Array.from(e.target.files);
-      setFiles(selected);
-      setResult(null);
-      setErrorMsg(null);
-      if (!waitsForOptions) executeTool(selected);
+      applySelectedFiles(Array.from(e.target.files));
+      e.target.value = "";
     }
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const dropped = Array.from(e.dataTransfer.files);
-      setFiles(dropped);
-      setResult(null);
-      setErrorMsg(null);
-      if (!waitsForOptions) executeTool(dropped);
+      applySelectedFiles(Array.from(e.dataTransfer.files));
     }
   };
 
@@ -834,7 +886,9 @@ export default function ToolModal({
             <span className="text-[11px] opacity-75">
               {tool.id === "universal-video-downloader"
                 ? "Server-assisted download"
-                : "Processed locally on your device"}
+                : tool.id === "ai-ocr"
+                  ? "Powered by Gemini 4 Hydrogen API"
+                  : "Processed locally on your device"}
             </span>
           </div>
 
@@ -884,14 +938,19 @@ export default function ToolModal({
                 </Button>
               )
             ) : result ? (
-              <Button
-                variant="primary"
-                disabled={zipping}
-                onClick={() => ("files" in result ? downloadAll(result) : downloadFile(result))}
-              >
-                <DownloadIcon className="size-4" />
-                {"files" in result ? (zipping ? "Zipping…" : `Download all (${result.files.length})`) : "Download"}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button variant="secondary" onClick={() => executeTool()} disabled={isProcessing}>
+                  Run again
+                </Button>
+                <Button
+                  variant="primary"
+                  disabled={zipping}
+                  onClick={() => ("files" in result ? downloadAll(result) : downloadFile(result))}
+                >
+                  <DownloadIcon className="size-4" />
+                  {"files" in result ? (zipping ? "Zipping…" : `Download all (${result.files.length})`) : "Download"}
+                </Button>
+              </div>
             ) : (
               <Button
                 variant="primary"
@@ -953,7 +1012,7 @@ export default function ToolModal({
               </p>
             </div>
             {files.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5 justify-center">
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 justify-center">
                 {files.map((f, i) => (
                   <span
                     key={i}
@@ -962,7 +1021,81 @@ export default function ToolModal({
                     {f.name} ({formatBytes(f.size)})
                   </span>
                 ))}
+                {tool.id === "pdf-merge" && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFiles([]);
+                      clearResult();
+                    }}
+                    className="text-[11px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                  >
+                    Clear
+                  </button>
+                )}
               </div>
+            )}
+          </div>
+        )}
+
+        {tool.id === "pdf-to-img" && (
+          <div className="border-border bg-card flex flex-col gap-2 rounded-xl border p-4 shadow-sm">
+            <label className="text-[13px] font-medium">Output image format</label>
+            <div className="flex gap-2">
+              {(["jpg", "png"] as const).map((fmt) => (
+                <Button
+                  key={fmt}
+                  variant={pdfImgFormat === fmt ? "primary" : "secondary"}
+                  size="sm"
+                  onClick={() => {
+                    setPdfImgFormat(fmt);
+                    clearResult();
+                  }}
+                >
+                  {fmt.toUpperCase()}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tool.id === "pdf-split" && (
+          <div className="border-border bg-card flex flex-col gap-3 rounded-xl border p-4 shadow-sm">
+            <label className="text-[13px] font-medium">Split mode</label>
+            <div className="flex flex-wrap gap-2">
+              {([
+                ["individual", "Every page"],
+                ["half", "Split in half"],
+                ["ranges", "Page ranges"],
+              ] as const).map(([mode, label]) => (
+                <Button
+                  key={mode}
+                  variant={pdfSplitMode === mode ? "primary" : "secondary"}
+                  size="sm"
+                  onClick={() => {
+                    setPdfSplitMode(mode);
+                    clearResult();
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            {pdfSplitMode === "ranges" && (
+              <label className="flex flex-col gap-1 text-[12px] text-muted-foreground">
+                Ranges (comma-separated, e.g. 1-3, 4-6)
+                <input
+                  type="text"
+                  value={pdfSplitRanges}
+                  onChange={(e) => {
+                    setPdfSplitRanges(e.target.value);
+                    clearResult();
+                  }}
+                  placeholder="1-3, 4-6"
+                  className="border-input bg-background rounded-lg border px-3 py-2 text-[13px] text-foreground outline-none focus:ring-2 focus:ring-primary/50"
+                />
+              </label>
             )}
           </div>
         )}
@@ -1291,7 +1424,10 @@ export default function ToolModal({
                   key={fmt}
                   variant={audioFormat === fmt ? "primary" : "secondary"}
                   size="sm"
-                  onClick={() => setAudioFormat(fmt)}
+                  onClick={() => {
+                    setAudioFormat(fmt);
+                    clearResult();
+                  }}
                 >
                   {fmt.toUpperCase()}
                 </Button>
@@ -1313,7 +1449,10 @@ export default function ToolModal({
                   key={id}
                   variant={qrMode === id ? "primary" : "secondary"}
                   size="xs"
-                  onClick={() => setQrMode(id)}
+                  onClick={() => {
+                    setQrMode(id);
+                    clearResult();
+                  }}
                 >
                   {label}
                 </Button>
@@ -1393,7 +1532,10 @@ export default function ToolModal({
                     key={fmt}
                     variant={qrFormat === fmt ? "primary" : "secondary"}
                     size="xs"
-                    onClick={() => setQrFormat(fmt)}
+                    onClick={() => {
+                      setQrFormat(fmt);
+                      clearResult();
+                    }}
                   >
                     {fmt.toUpperCase()}
                   </Button>
@@ -1423,7 +1565,10 @@ export default function ToolModal({
                   key={fmt}
                   variant={dataTargetFormat === fmt ? "primary" : "secondary"}
                   size="sm"
-                  onClick={() => setDataTargetFormat(fmt)}
+                  onClick={() => {
+                    setDataTargetFormat(fmt);
+                    clearResult();
+                  }}
                 >
                   {fmt.toUpperCase()}
                 </Button>
@@ -1441,7 +1586,10 @@ export default function ToolModal({
                   key={fmt}
                   variant={imageFormat === fmt ? "primary" : "secondary"}
                   size="sm"
-                  onClick={() => setImageFormat(fmt)}
+                  onClick={() => {
+                    setImageFormat(fmt);
+                    clearResult();
+                  }}
                 >
                   {fmt.toUpperCase()}
                 </Button>

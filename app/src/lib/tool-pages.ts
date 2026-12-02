@@ -23,6 +23,7 @@ const SLUGS: Record<string, string> = {
   "pdf-organize": "organize-pdf-pages",
   "pdf-flatten": "flatten-pdf",
   "pdf-to-text": "pdf-to-text",
+  "ai-ocr": "ocr-pdf-and-image",
   "image-heic": "heic-to-jpg",
   "image-compress-kb": "compress-image",
   "image-exif": "remove-exif-data",
@@ -87,6 +88,7 @@ export function allToolSlugs(): string[] {
 /* ------------------------------------------------------------------ */
 
 const SERVER_TOOLS = new Set(["universal-video-downloader"]);
+const CLOUD_AI_TOOLS = new Set(["ai-ocr"]);
 const NO_FILE_TOOLS = new Set([
   "qr-studio", "screen-recorder", "voice-recorder", "text-to-image", "word-counter", "case-converter",
   "json-formatter", "base64-tool", "url-encoder", "uuid-password", "timestamp-converter", "text-diff",
@@ -102,6 +104,7 @@ const LIMIT_TEXT: Partial<Record<ToolCategory, string>> = {
 
 export function privacyLine(t: ToolDefinition): string {
   if (SERVER_TOOLS.has(t.id)) return "Links are resolved by our server; no account and no tracking.";
+  if (CLOUD_AI_TOOLS.has(t.id)) return "Files are sent directly to Google's Gemini API (store: false) with your key or configured server key.";
   if (t.id === "p2p-transfer") return "Files go straight from one browser to the other, encrypted, never through our servers.";
   return "Runs entirely in your browser. Your files never leave your device.";
 }
@@ -152,6 +155,13 @@ export function howItWorks(t: ToolDefinition): string[] {
       t.id === "auto-subtitles" ? "Preview the subtitles on your video, then download SRT or VTT." : "Copy the text or download it as TXT, SRT or VTT.",
     ];
   }
+  if (t.id === "ai-ocr") {
+    return [
+      "Drop a scanned PDF, receipt, note, or photo (up to 15 MB).",
+      "Choose OCR to Markdown, structured JSON extraction, or summarization (and paste your Gemini API key if needed).",
+      "Copy the extracted text or download it as .md, .json, or .txt.",
+    ];
+  }
   if (t.id === "voice-recorder" || t.id === "screen-recorder") {
     return ["Allow access when your browser asks.", "Record, then stop when you're done.", "Save the recording to your device."];
   }
@@ -179,9 +189,11 @@ export function faq(t: ToolDefinition): Array<{ q: string; a: string }> {
       q: "Are my files uploaded?",
       a: SERVER_TOOLS.has(t.id)
         ? "This tool asks our server to resolve the video link. Everything else on the site runs on your device."
-        : NO_FILE_TOOLS.has(t.id)
-          ? "No. Everything you type or record stays in your browser."
-          : "No. The file is processed by your own browser using WebAssembly. It never reaches a server, which is why it also works offline once loaded.",
+        : CLOUD_AI_TOOLS.has(t.id)
+          ? "Unlike the local WebAssembly tools, this OCR tool sends the file to Google's Gemini API (with storage disabled via store: false) using the server key or your own API key."
+          : NO_FILE_TOOLS.has(t.id)
+            ? "No. Everything you type or record stays in your browser."
+            : "No. The file is processed by your own browser using WebAssembly. It never reaches a server, which is why it also works offline once loaded.",
     },
     { q: "Does it work on my phone?", a: "Yes. It works in current Chrome, Safari, Edge and Firefox on phones, tablets and computers, and you can install the site as an app." },
   ];

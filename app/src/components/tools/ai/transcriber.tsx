@@ -211,7 +211,7 @@ export default function Transcriber({ mode }: { mode: "text" | "subtitles" }) {
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[12px] text-muted-foreground tabular-nums">
-              {cues.length} subtitle lines · {segments.reduce((n, s) => n + s.text.split(/\s+/).length, 0)} words
+              {cues.length} subtitle lines · {segments.reduce((n, s) => n + s.text.trim().split(/\s+/).filter(Boolean).length, 0)} words
             </span>
             <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
               <input type="checkbox" checked={withTimes} onChange={(e) => setWithTimes(e.target.checked)} className="accent-[var(--primary)]" />

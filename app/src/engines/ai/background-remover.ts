@@ -52,13 +52,25 @@ async function load(kind: BgModel, onProgress?: (p: LoadProgress) => void): Prom
       };
       const hasWebGPU = typeof navigator !== "undefined" && "gpu" in navigator && !!(await (navigator as any).gpu?.requestAdapter?.().catch(() => null));
       const device = hasWebGPU ? "webgpu" : "wasm";
-      const model = await t.AutoModel.from_pretrained(cfg.id, { dtype: cfg.dtype, device, progress_callback } as any).catch(async (err: unknown) => {
-        if (device !== "webgpu") throw err;
-        // Some GPUs/drivers can't run the model; fall back to WebAssembly.
-        return t.AutoModel.from_pretrained(cfg.id, { dtype: cfg.dtype, device: "wasm", progress_callback } as any);
-      });
+      const loadModel = (dev: string, dtype: string) =>
+        t.AutoModel.from_pretrained(cfg.id, { dtype, device: dev, progress_callback } as any);
+
+      let model;
+      let activeDevice = device;
+      try {
+        model = await loadModel(device, cfg.dtype);
+      } catch (err) {
+        if (device === "webgpu") {
+          activeDevice = "wasm";
+          model = await loadModel("wasm", cfg.dtype).catch(() => loadModel("wasm", "fp32"));
+        } else if (cfg.dtype !== "fp32") {
+          model = await loadModel("wasm", "fp32");
+        } else {
+          throw err;
+        }
+      }
       const processor = await t.AutoProcessor.from_pretrained(cfg.id);
-      return { model, processor, device };
+      return { model, processor, device: activeDevice };
     })();
     p.catch(() => cache.delete(key));
     cache.set(key, p);
@@ -88,19 +100,26 @@ export async function removeBackground(
   let tensor = outputs[cfg.output] ?? Object.values(outputs)[0];
   tensor = tensor[0];
   if (cfg.sigmoid) tensor = tensor.sigmoid();
-  const mask = await t.RawImage.fromTensor(tensor.mul(255).to("uint8")).resize(image.width, image.height);
+  // Clamp to [0, 1] before uint8 conversion so negative/overshoot logits never wrap around.
+  const clamped = tensor.clamp(0, 1).mul(255).round().to("uint8");
 
   // Composite: original RGB + mask as alpha.
   const bmp = await createImageBitmap(file);
   const c = document.createElement("canvas");
-  c.width = bmp.width;
-  c.height = bmp.height;
+  try {
+    c.width = bmp.width;
+    c.height = bmp.height;
+    const ctx = c.getContext("2d")!;
+    ctx.drawImage(bmp, 0, 0);
+  } finally {
+    bmp.close();
+  }
+  const mask = await t.RawImage.fromTensor(clamped).resize(c.width, c.height);
   const ctx = c.getContext("2d")!;
-  ctx.drawImage(bmp, 0, 0);
   const px = ctx.getImageData(0, 0, c.width, c.height);
   const m = mask.data as Uint8Array;
   const channels = mask.channels ?? 1;
-  for (let i = 0, j = 0; i < px.data.length; i += 4, j += channels) px.data[i + 3] = m[j];
+  for (let i = 0, j = 0; i < px.data.length && j < m.length; i += 4, j += channels) px.data[i + 3] = m[j];
   ctx.putImageData(px, 0, 0);
 
   if (opts.background !== "transparent") {

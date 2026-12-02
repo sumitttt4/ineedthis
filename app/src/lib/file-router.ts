@@ -104,10 +104,12 @@ const CATEGORY_ACTIONS: Record<FileCategory, string[]> = {
     "pdf-to-pptx",
     "pdf-organize",
     "pdf-to-text",
+    "ai-ocr",
     "pdf-flatten",
   ],
   image: [
     "image-bg-remove",
+    "ai-ocr",
     "image-crop",
     "image-convert",
     "image-compress-kb",

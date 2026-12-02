@@ -873,13 +873,20 @@ const Transcriber = dynamic(() => import("./ai/transcriber"), {
 const TranscribeText = () => <Transcriber mode="text" />;
 const SubtitleGenerator = () => <Transcriber mode="subtitles" />;
 
+// Gemini OCR loads @google/genai only when opened.
+const GeminiOcr = dynamic(() => import("./ai/gemini-ocr"), {
+  ssr: false,
+  loading: () => <div className="h-[320px] animate-pulse rounded-xl bg-muted" />,
+});
+
 /** Panels that need a wider dialog. */
-export const WIDE_TOOLS = new Set(["text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles"]);
+export const WIDE_TOOLS = new Set(["text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles", "ai-ocr"]);
 
 export const PANEL_TOOLS: Record<string, React.ComponentType> = {
   "text-to-image": QuoteCard,
   "transcribe-audio": TranscribeText,
   "auto-subtitles": SubtitleGenerator,
+  "ai-ocr": GeminiOcr,
   "word-counter": WordCounter,
   "case-converter": CaseConverter,
   "json-formatter": JsonFormatter,

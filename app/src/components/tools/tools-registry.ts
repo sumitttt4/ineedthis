@@ -47,8 +47,8 @@ export const CATEGORIES: Array<{
   count: number;
   icon: ComponentType<IconProps>;
 }> = [
-  { id: "all", name: "All Tools", count: 58, icon: LayersIcon },
-  { id: "pdf", name: "PDF & Docs", count: 17, icon: FilePdfIcon },
+  { id: "all", name: "All Tools", count: 59, icon: LayersIcon },
+  { id: "pdf", name: "PDF & Docs", count: 18, icon: FilePdfIcon },
   { id: "image", name: "Image Lab", count: 13, icon: ImageIcon },
   { id: "media", name: "Video & Audio", count: 15, icon: VideoIcon },
   { id: "data", name: "Data & Archives", count: 4, icon: DataIcon },
@@ -210,6 +210,15 @@ const BASE_TOOLS: ToolDefinition[] = [
     icon: TypeIcon,
     formats: ["PDF"],
     action: "pdf-to-text",
+  },
+  {
+    id: "ai-ocr",
+    name: "AI OCR & Document Reader (Gemini)",
+    description: "Extract text, Markdown, or JSON tables from scanned PDFs and photos using Gemini 4 Hydrogen.",
+    category: "pdf",
+    icon: TypeIcon,
+    formats: ["PDF", "PNG", "JPG", "WEBP"],
+    action: "ai-ocr",
   },
 
   // Image Lab

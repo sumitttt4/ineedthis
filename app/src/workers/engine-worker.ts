@@ -127,7 +127,9 @@ async function runAction(
     case "pdf-to-img": {
       const { pdfToImages } = await import("../engines/pdf/pdf-engine");
       progress(20, "Rendering PDF pages…");
-      return pdfToImages(buffers[0], names[0] ?? "document.pdf", 300, "png");
+      const dpi = (options.dpi as 150 | 300 | 600) ?? 300;
+      const fmt = (options.format as "png" | "jpg") ?? "jpg";
+      return pdfToImages(buffers[0], names[0] ?? "document.pdf", dpi, fmt);
     }
     case "docx-to-pdf": {
       const { docxToPdf } = await import("../engines/pdf/document-engine");

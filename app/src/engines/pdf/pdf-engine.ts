@@ -18,6 +18,7 @@ import type {
   PdfSecurityOptions,
 } from "@/lib/types";
 import { loadPdfJs } from "@/lib/pdfjs";
+import { safePdfText } from "@/lib/pdf-text";
 
 // ============================================================================
 // Helpers
@@ -441,7 +442,8 @@ export async function addWatermark(
     const { width, height } = page.getSize();
 
     if (options.text) {
-      const textWidth = font.widthOfTextAtSize(options.text, fontSize);
+      const safeText = safePdfText(options.text, font);
+      const textWidth = font.widthOfTextAtSize(safeText, fontSize);
       let x: number, y: number;
 
       switch (options.position ?? "center") {
@@ -476,7 +478,7 @@ export async function addWatermark(
           y = height / 2;
       }
 
-      page.drawText(options.text, {
+      page.drawText(safeText, {
         x,
         y,
         size: fontSize,
@@ -531,9 +533,10 @@ export async function addPageNumbers(
     const page = pages[i];
     const { width, height } = page.getSize();
     const pageNum = startNum + i;
-    const text = formatStr
-      .replace("{n}", String(pageNum))
-      .replace("{total}", String(total));
+    const text = safePdfText(
+      formatStr.replace("{n}", String(pageNum)).replace("{total}", String(total)),
+      font
+    );
 
     const textWidth = font.widthOfTextAtSize(text, fontSize);
     let x: number, y: number;
@@ -581,6 +584,10 @@ export async function signPdf(
     image = await doc.embedJpg(options.signatureImage);
   }
 
+  const pageCount = doc.getPageCount();
+  if (options.page < 0 || options.page >= pageCount) {
+    throw new Error(`Page ${options.page} is out of range (this PDF has ${pageCount} page${pageCount === 1 ? "" : "s"}, indexed 0–${pageCount - 1}).`);
+  }
   const page = doc.getPage(options.page);
   const [x, y, w, h] = options.rect;
   page.drawImage(image, { x, y, width: w, height: h });
@@ -622,7 +629,7 @@ const BUILTIN_PII_PATTERNS: Record<string, RegExp> = {
   pan: /\b[A-Z]{5}\d{4}[A-Z]\b/g,
   creditCard: /\b(?:\d{4}[\s-]?){3}\d{4}\b/g,
   email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g,
-  phone: /\b(?:\+?\d{1,3}[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g,
+  phone: /\b(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}|\d{5}[\s.-]?\d{5})\b/g,
   ssn: /\b\d{3}-\d{2}-\d{4}\b/g,
 };
 

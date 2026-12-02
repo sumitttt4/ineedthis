@@ -740,7 +740,7 @@ const pdfToText: ExtraTool = {
     }
     const text = out.join("\n\n");
     if (!text.replace(/--- Page \d+ ---/g, "").trim()) {
-      throw new Error("No text found. This PDF is probably scanned images, which needs OCR.");
+      throw new Error("No text found. This PDF is probably scanned images — try AI OCR & Document Reader (/ocr-pdf-and-image).");
     }
     return result(new Blob([text], { type: "text/plain;charset=utf-8" }), `${baseName(files[0].name)}.txt`, t);
   },
