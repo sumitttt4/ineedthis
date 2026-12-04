@@ -9,6 +9,18 @@ import "@fontsource/dancing-script/latin-600.css";
 import "@fontsource/great-vibes/latin-400.css";
 import "@fontsource/caveat/latin-600.css";
 import "@fontsource/libre-baskerville/latin-400-italic.css";
+import "@fontsource/sacramento/latin-400.css";
+import "@fontsource/allura/latin-400.css";
+import "@fontsource/alex-brush/latin-400.css";
+import "@fontsource/satisfy/latin-400.css";
+import "@fontsource/homemade-apple/latin-400.css";
+import "@fontsource/mr-dafoe/latin-400.css";
+import "@fontsource/la-belle-aurore/latin-400.css";
+import "@fontsource/herr-von-muellerhoff/latin-400.css";
+import "@fontsource/yellowtail/latin-400.css";
+import "@fontsource/cedarville-cursive/latin-400.css";
+import "@fontsource/kalam/latin-400.css";
+import "@fontsource/kalam/devanagari-400.css";
 import { Eraser, ImageUp, PenLine, Type } from "lucide-react";
 import Button from "@/components/_ui/button";
 import Dialog from "@/components/_ui/dialog";
@@ -23,8 +35,23 @@ export const SIGN_STYLES = [
   { id: "script", label: "Script", font: '"Dancing Script", cursive', weight: 600, italic: false },
   { id: "elegant", label: "Elegant", font: '"Great Vibes", cursive', weight: 400, italic: false },
   { id: "marker", label: "Marker", font: '"Caveat", cursive', weight: 600, italic: false },
+  { id: "signature", label: "Signature", font: '"Herr Von Muellerhoff", cursive', weight: 400, italic: false, preview: 1.3 },
+  { id: "flowing", label: "Flowing", font: '"Allura", cursive', weight: 400, italic: false },
+  { id: "slim", label: "Slim", font: '"Sacramento", cursive', weight: 400, italic: false },
+  { id: "brush", label: "Brush", font: '"Alex Brush", cursive', weight: 400, italic: false },
+  { id: "sweep", label: "Bold sweep", font: '"Mr Dafoe", cursive', weight: 400, italic: false },
+  { id: "quick", label: "Quick", font: '"La Belle Aurore", cursive', weight: 400, italic: false },
+  { id: "pen", label: "Ink pen", font: '"Homemade Apple", cursive', weight: 400, italic: false, preview: 0.72 },
+  { id: "casual", label: "Casual", font: '"Satisfy", cursive', weight: 400, italic: false },
+  { id: "retro", label: "Retro", font: '"Yellowtail", cursive', weight: 400, italic: false },
+  { id: "school", label: "Schoolbook", font: '"Cedarville Cursive", cursive', weight: 400, italic: false },
+  { id: "hindi", label: "Hand · हिंदी", font: '"Kalam", cursive', weight: 400, italic: false },
 ] as const;
 export type SignStyleId = (typeof SIGN_STYLES)[number]["id"];
+
+/** Hindi names: put the style that has Devanagari letters first (the others fall back to plain type). */
+const hasDevanagari = (t: string) => /[\u0900-\u097F]/.test(t);
+const stylesFor = (t: string) => (hasDevanagari(t) ? [...SIGN_STYLES].sort((a, b) => Number(b.id === "hindi") - Number(a.id === "hindi")) : SIGN_STYLES);
 
 export const INKS = [
   ["#111827", "Black"],
@@ -74,12 +101,20 @@ export async function typedSignature(text: string, styleId: SignStyleId, ink: st
   const c = document.createElement("canvas");
   const ctx = c.getContext("2d")!;
   ctx.font = spec;
-  c.width = Math.ceil(ctx.measureText(text).width + px);
-  c.height = Math.ceil(px * 1.8);
+  ctx.textBaseline = "alphabetic";
+  // Handwriting fonts swash past their advance width, so size the canvas from the real ink bounds.
+  const m = ctx.measureText(text);
+  const left = Math.max(m.actualBoundingBoxLeft || 0, 0);
+  const right = Math.max(m.actualBoundingBoxRight || 0, m.width);
+  const up = Math.max(m.actualBoundingBoxAscent || 0, px);
+  const down = Math.max(m.actualBoundingBoxDescent || 0, px * 0.4);
+  const pad = px * 0.3;
+  c.width = Math.ceil(left + right + pad * 2);
+  c.height = Math.ceil(up + down + pad * 2);
   ctx.font = spec;
+  ctx.textBaseline = "alphabetic";
   ctx.fillStyle = ink;
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, px / 2, c.height / 2);
+  ctx.fillText(text, pad + left, pad + up);
   return trim(c, 12);
 }
 
@@ -312,8 +347,8 @@ export default function SignatureMaker({
                 className="h-10 rounded-lg border border-input bg-background px-3 text-[15px] text-foreground outline-none focus:ring-2 focus:ring-primary/40"
               />
             </label>
-            <div role="radiogroup" aria-label="Style" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {SIGN_STYLES.map((s) => (
+            <div role="radiogroup" aria-label="Style" className="-mx-1 grid max-h-[46vh] grid-cols-2 gap-2 overflow-y-auto overscroll-contain px-1 py-1 sm:max-h-[360px]">
+              {stylesFor(name).map((s) => (
                 <button
                   key={s.id}
                   type="button"
@@ -325,8 +360,8 @@ export default function SignatureMaker({
                   }`}
                 >
                   <span
-                    className="max-w-full truncate text-[26px] leading-tight"
-                    style={{ fontFamily: s.font, fontWeight: s.weight, fontStyle: s.italic ? "italic" : "normal", color: ink }}
+                    className="max-w-full truncate py-1 pr-2 text-[calc(22px*var(--k,1))] leading-normal sm:text-[calc(26px*var(--k,1))]"
+                    style={{ fontFamily: s.font, fontWeight: s.weight, fontStyle: s.italic ? "italic" : "normal", color: ink, ["--k" as string]: "preview" in s ? s.preview : 1 }}
                   >
                     {name.trim() || (isInitials ? "AK" : "Your name")}
                   </span>
