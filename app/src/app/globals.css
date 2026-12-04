@@ -46,6 +46,146 @@
   }
 }
 
+/*
+ * Form controls: one look for every dropdown, check box and slider, in both themes. Native
+ * elements are kept (phone pickers, keyboard and screen-reader support come for free); only their
+ * drawing is replaced. Sizes stay with the utility classes on each element.
+ */
+@layer base {
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.25 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.55rem center;
+    background-size: 1rem;
+    text-overflow: ellipsis;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+  .dark select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239ca3af' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.25 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  }
+  select:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  select option {
+    background-color: var(--popover, var(--background));
+    color: var(--popover-foreground, var(--foreground));
+  }
+
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    display: inline-grid;
+    grid-template: 1fr / 1fr;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    /* A touch of the text colour so an empty box stays visible on dark backgrounds. */
+    border: 1.5px solid color-mix(in oklab, var(--input), var(--foreground) 22%);
+    border-radius: 0.3rem;
+    background-color: var(--background);
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out-strong);
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    background-color: var(--primary-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E") center / 78% no-repeat;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 120ms ease, transform 160ms var(--ease-out-strong);
+  }
+  input[type="checkbox"]:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+  }
+  input[type="checkbox"]:checked::before {
+    opacity: 1;
+    transform: scale(1);
+  }
+  input[type="checkbox"]:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+  input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  input[type="range"] {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 1.5rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--input);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--input);
+  }
+  input[type="range"]::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2px solid var(--primary);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+    transition: transform 150ms var(--ease-out-strong);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2px solid var(--primary);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  }
+  input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  @media (pointer: coarse) {
+    /* A finger needs a bigger target than a cursor. */
+    input[type="range"]::-webkit-slider-thumb {
+      width: 24px;
+      height: 24px;
+      margin-top: -10px;
+    }
+  }
+}
+
+/* Room for the chevron, whatever padding utility the element has. Unlayered so it wins. */
+select:not([multiple]):not([size]) {
+  padding-right: 2rem;
+}
+:root :is(select, input[type="checkbox"], input[type="range"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"],
+  input[type="checkbox"]::before,
+  input[type="range"]::-webkit-slider-thumb {
+    transition: none;
+  }
+}
+
 /* Slim scrollbars */
 ::-webkit-scrollbar {
   width: 5px;
