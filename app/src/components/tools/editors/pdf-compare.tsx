@@ -170,8 +170,8 @@ export default function PdfCompare({ initialFiles }: { initialFiles?: File[] }) 
                 <span className="font-semibold text-foreground">
                   {changed.filter(Boolean).length ? `${changed.filter(Boolean).length} of ${count} pages differ` : "No text differences"}
                 </span>
-                <span className="tabular-nums text-success">+{totals.added} words added</span>
-                <span className="tabular-nums text-destructive">−{totals.removed} words removed</span>
+                {totals.added > 0 && <span className="tabular-nums text-success">+{totals.added} words added</span>}
+                {totals.removed > 0 && <span className="tabular-nums text-destructive">−{totals.removed} words removed</span>}
               </>
             )}
           </div>
