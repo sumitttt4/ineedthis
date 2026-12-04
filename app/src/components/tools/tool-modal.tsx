@@ -15,6 +15,7 @@ import { formatBytes, formatDuration } from "@/lib/utils";
 import type { ToolDefinition } from "./tools-registry";
 import { toolSeo } from "@/lib/tool-pages";
 import type { ToolPreset } from "@/lib/seo-content";
+import { useLanguage } from "@/components/i18n-provider";
 import {
   UploadCloudIcon,
   DownloadIcon,
@@ -96,7 +97,23 @@ export interface ToolModalProps {
 }
 
 /** Built-in tools whose result depends on a choice, so they wait for the button. */
-const OPTION_FIRST = new Set(["image-passport", "image-compress-kb", "video-compress-mb"]);
+const OPTION_FIRST = new Set([
+  "image-passport",
+  "image-compress-kb",
+  "video-compress-mb",
+  "pdf-sign",
+  "pdf-unlock",
+  "pdf-watermark",
+  "pdf-split",
+  "pdf-to-img",
+  "pdf-merge",
+  "video-trim",
+  "image-resize",
+  "image-convert",
+  "image-heic",
+  "audio-extract-convert",
+  "data-convert",
+]);
 
 /** Passport / ID photo sizes, grouped by the size each country uses. */
 const PASSPORT_PRESETS: Array<{
@@ -129,6 +146,7 @@ export default function ToolModal({
   inline = false,
   preset,
 }: ToolModalProps) {
+  const { t, locale, toolText } = useLanguage();
   const [files, setFiles] = useState<File[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState<TaskProgress>({
@@ -165,6 +183,15 @@ export default function ToolModal({
   /** Tools that wait for options instead of running as soon as a file is chosen. */
   const waitsForOptions = !!extra?.manual || (!!tool && OPTION_FIRST.has(tool.id));
   const [heicFormat, setHeicFormat] = useState<"jpg" | "png">("jpg");
+  const [pdfImgFormat, setPdfImgFormat] = useState<"jpg" | "png">("jpg");
+  const [pdfSplitMode, setPdfSplitMode] = useState<"individual" | "half" | "ranges">("individual");
+  const [pdfSplitRanges, setPdfSplitRanges] = useState("1-3");
+
+  // Clear stale result when options change so user can re-run immediately.
+  const clearResult = () => {
+    setResult(null);
+    setErrorMsg(null);
+  };
 
   // Video Downloader state
   const [videoUrl, setVideoUrl] = useState("");
@@ -177,6 +204,7 @@ export default function ToolModal({
     thumbnail?: string;
     author?: string;
     platform: string;
+    format?: string;
     duration?: number | string;
     variants?: Array<{ quality: string; url: string }>;
   } | null>(null);
@@ -185,7 +213,7 @@ export default function ToolModal({
     const downloadTarget = selectedUrl || videoData?.url;
     if (!downloadTarget) return;
 
-    const ext = videoFormat === "mp3" ? "mp3" : "mp4";
+    const ext = videoData?.format || (videoFormat === "mp3" ? "mp3" : "mp4");
     const rawTitle = customTitle || videoData?.title || "video";
     const filename = `${rawTitle.replace(/[/\\?%*:|"<>]/g, "_")}.${ext}`;
 
@@ -454,9 +482,17 @@ export default function ToolModal({
           break;
         }
         case "pdf-split": {
-          res = await maybeWorker("pdf-split", activeFiles, {}, async () => {
+          const ranges =
+            pdfSplitMode === "ranges"
+              ? pdfSplitRanges.split(",").map((s) => s.trim()).filter(Boolean)
+              : undefined;
+          if (pdfSplitMode === "ranges" && (!ranges || ranges.length === 0)) {
+            throw new Error("Enter at least one page range (e.g. 1-3, 4-6).");
+          }
+          const splitOpts = { mode: pdfSplitMode, ...(ranges ? { ranges } : {}) };
+          res = await maybeWorker("pdf-split", activeFiles, splitOpts, async () => {
             const buf = await activeFiles[0].arrayBuffer();
-            return splitPdf(buf, activeFiles[0].name, { mode: "individual" });
+            return splitPdf(buf, activeFiles[0].name, splitOpts);
           });
           break;
         }
@@ -468,9 +504,9 @@ export default function ToolModal({
           break;
         }
         case "pdf-to-img": {
-          res = await maybeWorker("pdf-to-img", activeFiles, {}, async () => {
+          res = await maybeWorker("pdf-to-img", activeFiles, { dpi: 300, format: pdfImgFormat }, async () => {
             const buf = await activeFiles[0].arrayBuffer();
-            return pdfToImages(buf, activeFiles[0].name, 300, "png");
+            return pdfToImages(buf, activeFiles[0].name, 300, pdfImgFormat);
           });
           break;
         }
@@ -737,25 +773,37 @@ export default function ToolModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialFiles]);
 
-  const pickFiles = (selected: File[]) => {
-    setFiles(selected);
+  const syncDefaultsForFiles = (selected: File[]) => {
+    if (!tool || selected.length === 0) return;
+    if (tool.id === "data-convert") {
+      const name = selected[0].name.toLowerCase();
+      if (name.endsWith(".csv") && dataTargetFormat === "csv") setDataTargetFormat("json");
+      else if (name.endsWith(".json") && dataTargetFormat === "json") setDataTargetFormat("csv");
+      else if (/\.xlsx?$/i.test(name) && dataTargetFormat === "xlsx") setDataTargetFormat("csv");
+    }
+  };
+
+  const applySelectedFiles = (incoming: File[]) => {
+    const next = tool?.id === "pdf-merge" && files.length > 0 ? [...files, ...incoming] : incoming;
+    setFiles(next);
+    syncDefaultsForFiles(next);
     setResult(null);
     setErrorMsg(null);
-    if (!waitsForOptions) executeTool(selected);
+    if (!waitsForOptions) executeTool(next);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) pickFiles(Array.from(e.target.files));
+    if (e.target.files && e.target.files.length > 0) {
+      applySelectedFiles(Array.from(e.target.files));
+      e.target.value = "";
+    }
   };
+  const pickFiles = applySelectedFiles;
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const dropped = Array.from(e.dataTransfer.files);
-      setFiles(dropped);
-      setResult(null);
-      setErrorMsg(null);
-      if (!waitsForOptions) executeTool(dropped);
+      applySelectedFiles(Array.from(e.dataTransfer.files));
     }
   };
 
@@ -807,28 +855,31 @@ export default function ToolModal({
   if (!tool) return null;
 
   const Frame = (inline ? InlineFrame : Dialog) as typeof Dialog;
+  const localizedTool = toolText(tool);
 
   return (
     <Frame
       open={open}
       onClose={onClose}
-      title={toolSeo(tool).h1}
-      description={tool.description}
+      title={locale === "en" ? toolSeo(tool).h1 : localizedTool.name}
+      description={localizedTool.description}
       maxWidth={WIDE_TOOLS.has(tool.id) ? "sm:max-w-[920px]" : undefined}
       footer={
         <div className="flex w-full items-center justify-between gap-3">
           <div className="text-[12px] text-muted-foreground">
             <span className="text-[11px] opacity-75">
               {tool.id === "universal-video-downloader"
-                ? "Server-assisted download"
-                : "Processed locally on your device"}
+                ? t("modal.serverAssisted")
+                : tool.id === "ai-ocr"
+                  ? t("modal.geminiPowered")
+                  : t("modal.localProcessed")}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             {!inline && (
               <Button variant="ghost" onClick={onClose} disabled={isProcessing}>
-                Close
+                {t("common.close")}
               </Button>
             )}
 
@@ -836,32 +887,37 @@ export default function ToolModal({
             {Panel || tool.id === "universal-video-downloader" ? null : tool.id === "screen-recorder" ? (
               isRecording ? (
                 <Button variant="danger" onClick={stopScreenRecording}>
-                  Stop & Save Recording
+                  {t("modal.recStopSave")}
                 </Button>
               ) : result && !("files" in result) ? (
                 <div className="flex items-center gap-2">
                   <Button variant="secondary" onClick={startScreenRecording}>
-                    Record again
+                    {t("modal.recAgain")}
                   </Button>
                   <Button variant="primary" onClick={() => downloadFile(result)}>
                     <DownloadIcon className="size-4" />
-                    Download
+                    {t("common.download")}
                   </Button>
                 </div>
               ) : (
                 <Button variant="primary" onClick={startScreenRecording}>
-                  Start Screen Recording
+                  {t("modal.recStart")}
                 </Button>
               )
             ) : result ? (
-              <Button
-                variant="primary"
-                disabled={zipping}
-                onClick={() => ("files" in result ? downloadAll(result) : downloadFile(result))}
-              >
-                <DownloadIcon className="size-4" />
-                {"files" in result ? (zipping ? "Zipping…" : `Download all (${result.files.length})`) : "Download"}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button variant="secondary" onClick={() => executeTool()} disabled={isProcessing}>
+                  {t("common.runAgain")}
+                </Button>
+                <Button
+                  variant="primary"
+                  disabled={zipping}
+                  onClick={() => ("files" in result ? downloadAll(result) : downloadFile(result))}
+                >
+                  <DownloadIcon className="size-4" />
+                  {"files" in result ? (zipping ? t("common.zipping") : t("common.downloadAll", { count: result.files.length })) : t("common.download")}
+                </Button>
+              </div>
             ) : (
               <Button
                 variant="primary"
@@ -871,12 +927,12 @@ export default function ToolModal({
                 {isProcessing ? (
                   <>
                     <RefreshCwIcon className="size-3.5 animate-spin" />
-                    Processing...
+                    {t("common.processing")}
                   </>
                 ) : (
                   <>
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                    1-Tap Process
+                    <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+                    {t("common.process1Tap")}
                   </>
                 )}
               </Button>
@@ -920,14 +976,14 @@ export default function ToolModal({
             </div>
             <div>
               <p className="text-[14px] font-semibold">
-                Click or drag & drop files here
+                {t("modal.dropFilesHere")}
               </p>
               <p className="text-muted-foreground mt-0.5 text-[12px]">
-                Supported: {tool.formats.join(", ")} • Local processing
+                {t("modal.supported", { formats: tool.formats.join(", ") })}
               </p>
             </div>
             {files.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5 justify-center">
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 justify-center">
                 {files.map((f, i) => (
                   <span
                     key={i}
@@ -936,7 +992,81 @@ export default function ToolModal({
                     {f.name} ({formatBytes(f.size)})
                   </span>
                 ))}
+                {tool.id === "pdf-merge" && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFiles([]);
+                      clearResult();
+                    }}
+                    className="text-[11px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                  >
+                    {t("common.clear")}
+                  </button>
+                )}
               </div>
+            )}
+          </div>
+        )}
+
+        {tool.id === "pdf-to-img" && (
+          <div className="border-border bg-card flex flex-col gap-2 rounded-xl border p-4 shadow-sm">
+            <label className="text-[13px] font-medium">{t("modal.outputFormat")}</label>
+            <div className="flex gap-2">
+              {(["jpg", "png"] as const).map((fmt) => (
+                <Button
+                  key={fmt}
+                  variant={pdfImgFormat === fmt ? "primary" : "secondary"}
+                  size="sm"
+                  onClick={() => {
+                    setPdfImgFormat(fmt);
+                    clearResult();
+                  }}
+                >
+                  {fmt.toUpperCase()}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tool.id === "pdf-split" && (
+          <div className="border-border bg-card flex flex-col gap-3 rounded-xl border p-4 shadow-sm">
+            <label className="text-[13px] font-medium">{t("modal.splitMode")}</label>
+            <div className="flex flex-wrap gap-2">
+              {([
+                ["individual", t("modal.everyPage")],
+                ["half", t("modal.splitHalf")],
+                ["ranges", t("modal.pageRanges")],
+              ] as const).map(([mode, label]) => (
+                <Button
+                  key={mode}
+                  variant={pdfSplitMode === mode ? "primary" : "secondary"}
+                  size="sm"
+                  onClick={() => {
+                    setPdfSplitMode(mode);
+                    clearResult();
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            {pdfSplitMode === "ranges" && (
+              <label className="flex flex-col gap-1 text-[12px] text-muted-foreground">
+                Ranges (comma-separated, e.g. 1-3, 4-6)
+                <input
+                  type="text"
+                  value={pdfSplitRanges}
+                  onChange={(e) => {
+                    setPdfSplitRanges(e.target.value);
+                    clearResult();
+                  }}
+                  placeholder="1-3, 4-6"
+                  className="border-input bg-background rounded-lg border px-3 py-2 text-[13px] text-foreground outline-none focus:ring-2 focus:ring-primary/50"
+                />
+              </label>
             )}
           </div>
         )}
@@ -1227,14 +1357,17 @@ export default function ToolModal({
 
         {tool.id === "audio-extract-convert" && (
           <div className="border-border bg-card flex flex-col gap-2 rounded-xl border p-4 shadow-sm">
-            <label className="text-[13px] font-medium">Output audio format</label>
+            <label className="text-[13px] font-medium">{t("modal.audioOutputFormat")}</label>
             <div className="flex flex-wrap gap-2">
               {(["mp3", "wav", "m4a", "ogg"] as const).map((fmt) => (
                 <Button
                   key={fmt}
                   variant={audioFormat === fmt ? "primary" : "secondary"}
                   size="sm"
-                  onClick={() => setAudioFormat(fmt)}
+                  onClick={() => {
+                    setAudioFormat(fmt);
+                    clearResult();
+                  }}
                 >
                   {fmt.toUpperCase()}
                 </Button>
@@ -1245,14 +1378,17 @@ export default function ToolModal({
 
         {tool.id === "data-convert" && (
           <div className="border-border bg-card flex flex-col gap-2 rounded-xl border p-4 shadow-sm">
-            <label className="text-[13px] font-medium">Convert Tabular Data To:</label>
+            <label className="text-[13px] font-medium">{t("modal.dataTargetFormat")}</label>
             <div className="flex gap-2">
               {(["csv", "json", "xlsx"] as const).map((fmt) => (
                 <Button
                   key={fmt}
                   variant={dataTargetFormat === fmt ? "primary" : "secondary"}
                   size="sm"
-                  onClick={() => setDataTargetFormat(fmt)}
+                  onClick={() => {
+                    setDataTargetFormat(fmt);
+                    clearResult();
+                  }}
                 >
                   {fmt.toUpperCase()}
                 </Button>
@@ -1263,14 +1399,17 @@ export default function ToolModal({
 
         {tool.id === "image-convert" && (
           <div className="border-border bg-card flex flex-col gap-2 rounded-xl border p-4 shadow-sm">
-            <label className="text-[13px] font-medium">Target Image Format:</label>
+            <label className="text-[13px] font-medium">{t("modal.imageTargetFormat")}</label>
             <div className="flex gap-2">
               {(["webp", "png", "jpg"] as const).map((fmt) => (
                 <Button
                   key={fmt}
                   variant={imageFormat === fmt ? "primary" : "secondary"}
                   size="sm"
-                  onClick={() => setImageFormat(fmt)}
+                  onClick={() => {
+                    setImageFormat(fmt);
+                    clearResult();
+                  }}
                 >
                   {fmt.toUpperCase()}
                 </Button>
@@ -1282,11 +1421,11 @@ export default function ToolModal({
         {tool.id === "screen-recorder" && isRecording && recStartedAt && (
           <div role="status" className="flex items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13px]">
             <span className="size-2.5 shrink-0 animate-pulse rounded-full bg-destructive" aria-hidden="true" />
-            <span className="font-medium text-foreground">Recording</span>
+            <span className="font-medium text-foreground">{t("modal.recRecording")}</span>
             <span className="tabular-nums text-muted-foreground">
               {(() => { const sec = Math.max(0, Math.floor((recNow - recStartedAt) / 1000)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; })()}
             </span>
-            <span className="ml-auto text-[12px] text-muted-foreground">Stop here or use your browser&apos;s &ldquo;Stop sharing&rdquo;</span>
+            <span className="ml-auto text-[12px] text-muted-foreground">{t("modal.recStopHint")}</span>
           </div>
         )}
 
@@ -1294,9 +1433,9 @@ export default function ToolModal({
           <div className="border-border bg-card flex flex-col gap-3 rounded-xl border p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[13px] font-medium">Include Microphone Audio</p>
+                <p className="text-[13px] font-medium">{t("modal.recIncludeMic")}</p>
                 <p className="text-[12px] text-muted-foreground">
-                  Mix microphone commentary with tab or system audio
+                  {t("modal.recIncludeMicDesc")}
                 </p>
               </div>
               <input
@@ -1314,9 +1453,9 @@ export default function ToolModal({
           <div className="flex flex-col gap-4">
             {/* Supported platforms banner */}
             <div className="flex items-center justify-between flex-wrap gap-2 rounded-xl bg-secondary/50 p-3 border border-border text-[12px] text-muted-foreground">
-              <span className="font-medium text-foreground">Supported Platforms:</span>
+              <span className="font-medium text-foreground">{t("modal.videoSupportedPlatforms")}</span>
               <div className="flex flex-wrap items-center gap-1.5">
-                {["YouTube", "X / Twitter", "TikTok", "Instagram", "Reddit", "Direct URL"].map((p) => (
+                {["YouTube", "X / Twitter", "TikTok", "Instagram", "Reddit", t("modal.videoDirectUrl")].map((p) => (
                   <span
                     key={p}
                     className="rounded-md bg-card px-2 py-0.5 text-[11px] font-medium text-foreground border border-border"
@@ -1330,7 +1469,7 @@ export default function ToolModal({
             {/* URL input bar with paste button */}
             <div className="flex flex-col gap-2">
               <label className="text-[13px] font-medium text-foreground">
-                Paste Video Link
+                {t("modal.videoPasteLink")}
               </label>
               <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                 <div className="relative min-w-0 basis-full sm:basis-auto sm:flex-1">
@@ -1347,7 +1486,7 @@ export default function ToolModal({
                         handleResolveAndDownload();
                       }
                     }}
-                    placeholder="Paste link from YouTube, X/Twitter, TikTok, Instagram, Reddit, or MP4 URL..."
+                    placeholder={t("modal.videoPlaceholder")}
                     className="w-full rounded-xl border border-input bg-card px-3.5 py-2.5 text-[13px] outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   {videoUrl && (
@@ -1370,13 +1509,13 @@ export default function ToolModal({
                   title="Paste link from clipboard and download in 1-tap"
                 >
                   <CopyIcon className="size-3.5" />
-                  Paste
+                  {t("modal.videoPaste")}
                 </Button>
 
                 {isResolvingVideo ? (
                   <Button variant="secondary" size="md" type="button" onClick={cancelResolve}>
                     <RefreshCwIcon className="size-3.5 animate-spin" aria-hidden="true" />
-                    Cancel
+                    {t("common.cancel")}
                   </Button>
                 ) : (
                   <Button
@@ -1387,7 +1526,7 @@ export default function ToolModal({
                     disabled={!videoUrl.trim()}
                   >
                     <DownloadIcon className="size-3.5" aria-hidden="true" />
-                    Download
+                    {t("modal.videoTapDownload")}
                   </Button>
                 )}
               </div>
@@ -1402,28 +1541,28 @@ export default function ToolModal({
             {/* Format & Quality selectors */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">
               <div className="flex items-center gap-2">
-                <span className="text-[12px] text-muted-foreground font-medium">Download Type:</span>
+                <span className="text-[12px] text-muted-foreground font-medium">{t("modal.videoDownloadType")}</span>
                 <div className="flex gap-1">
                   <Button
                     variant={videoFormat === "mp4" ? "primary" : "secondary"}
                     size="xs"
                     onClick={() => setVideoFormat("mp4")}
                   >
-                    MP4 Video
+                    {t("modal.videoMp4")}
                   </Button>
                   <Button
                     variant={videoFormat === "mp3" ? "primary" : "secondary"}
                     size="xs"
                     onClick={() => setVideoFormat("mp3")}
                   >
-                    MP3 Audio
+                    {t("modal.videoMp3")}
                   </Button>
                 </div>
               </div>
 
               {videoFormat === "mp4" && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[12px] text-muted-foreground font-medium">Quality:</span>
+                  <span className="text-[12px] text-muted-foreground font-medium">{t("modal.videoQuality")}</span>
                   <div className="flex gap-1">
                     {(["1080", "720", "480"] as const).map((q) => (
                       <Button
@@ -1492,7 +1631,7 @@ export default function ToolModal({
                       className="gap-2 shadow-sm font-semibold"
                     >
                       <DownloadIcon className="size-4" />
-                      Download {videoFormat === "mp3" ? "Audio (MP3)" : "Video (MP4)"}
+                      {videoFormat === "mp3" ? t("modal.videoDownloadAudio") : t("modal.videoDownloadVideo")}
                     </Button>
 
                     <Button
@@ -1505,7 +1644,7 @@ export default function ToolModal({
                       title="Copy Direct Video Link"
                     >
                       <CopyIcon className="size-3.5" />
-                      Copy Link
+                      {t("modal.videoCopyLink")}
                     </Button>
                   </div>
                 </div>
@@ -1516,7 +1655,7 @@ export default function ToolModal({
             {videoData?.variants && videoData.variants.length > 1 && (
               <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-secondary/30 p-3">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Available Streams & Resolutions
+                  {t("modal.videoStreams")}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {videoData.variants.map((v, i) => (
@@ -1537,10 +1676,10 @@ export default function ToolModal({
             <div className="flex flex-col items-center justify-center gap-1 pt-1 text-[12px] text-muted-foreground text-center">
               <div className="flex items-center gap-2">
                 <ShieldCheckIcon className="size-4 text-amber-500 shrink-0" />
-                <span>Ad-free resolver • URL is resolved via this app’s API + third-party extractors</span>
+                <span>{t("modal.videoResolverNote")}</span>
               </div>
               <span className="text-[11px] opacity-80">
-                Unlike local file tools, this download is not fully on-device.
+                {t("modal.videoNotLocalNote")}
               </span>
             </div>
           </div>
@@ -1581,7 +1720,7 @@ export default function ToolModal({
         {/* Checksum Hashes Result Display */}
         {hashesResult && (
           <div className="border-border bg-card flex flex-col gap-2 rounded-xl border p-4 text-[12px]">
-            <p className="font-semibold text-foreground">File hashes</p>
+            <p className="font-semibold text-foreground">{t("modal.fileHashes")}</p>
             {Object.entries(hashesResult).map(([algo, hash]) => (
               <div key={algo} className="flex flex-col gap-0.5 border-b border-border/50 pb-2">
                 <span className="text-[11px] uppercase text-muted-foreground font-semibold">

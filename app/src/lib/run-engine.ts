@@ -59,6 +59,15 @@ export async function runEngineAction(
 
     return await ctrl.execute(action, payload, onProgress, buffers);
   } catch (err) {
+    // Application/file errors inside the worker shouldn't permanently disable the worker.
+    const isTaskError =
+      err &&
+      typeof err === "object" &&
+      "code" in err &&
+      ((err as { code?: string }).code === "WORKER_ERROR" || (err as { code?: string }).code === "CANCELLED");
+    if (isTaskError) {
+      throw new Error((err as { message?: string }).message || "Processing failed");
+    }
     workerFailed = true;
     controller?.terminate();
     controller = null;

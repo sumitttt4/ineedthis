@@ -2,12 +2,12 @@ import type { ComponentType } from "react";
 import type { IconProps } from "@/components/_ui/icons";
 import {
   FileText, FileOutput, Combine, Split, Shrink, Images, Sheet, FileCode, Presentation, Stamp, EyeOff, Signature,
-  LockOpen, ImagePlus, LayoutGrid, SquareStack, FileType, Camera, Minimize2, MapPinOff, RefreshCw, IdCard, AppWindow,
+  LockOpen, ImagePlus, LayoutGrid, SquareStack, FileType, ScanText, Camera, Minimize2, MapPinOff, RefreshCw, IdCard, AppWindow,
   Scaling, Eraser, Quote, Crop, Type, Palette, Frame, Download, FileVideo, Gauge, Scissors, Film, Music, Volume2,
   ScreenShare, AudioLines, Captions, VolumeX, AudioWaveform, FastForward, RotateCw, Mic, FileArchive, ArrowLeftRight,
   Fingerprint, QrCode, WholeWord, CaseSensitive, Braces, Binary, Link, KeyRound, Clock, Diff, Send,
   KeySquare, Regex, Hash, Pilcrow, Link2, ListFilter, Contrast, FileCode2, RotateCcwSquare, ScanFace, Clapperboard,
-  FilePen, SquarePen, SlidersHorizontal, ListOrdered, FileMinus, FileStack, SunMoon, FileSearch, GitCompare, Wrench, ScanLine, ScanText, ClipboardPen, Table2,
+  FilePen, SquarePen, SlidersHorizontal, ListOrdered, FileMinus, FileStack, SunMoon, FileSearch, GitCompare, Wrench, ScanLine, ClipboardPen, Table2,
 } from "lucide-react";
 
 /**
@@ -58,6 +58,7 @@ export const TOOL_ICONS: Record<string, ComponentType<IconProps>> = {
   "pdf-organize": LayoutGrid,
   "pdf-flatten": SquareStack,
   "pdf-to-text": FileType,
+  "ai-ocr": ScanText,
   "image-heic": Camera,
   "image-compress-kb": Minimize2,
   "image-exif": MapPinOff,

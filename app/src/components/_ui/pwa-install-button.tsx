@@ -5,6 +5,7 @@ import Button from "@/components/_ui/button";
 import Dialog from "@/components/_ui/dialog";
 import { Share } from "lucide-react";
 import { DownloadIcon, CheckCircleIcon } from "@/components/_ui/icons";
+import { useLanguage } from "@/components/i18n-provider";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -54,6 +55,7 @@ const Step = ({ n, children }: { n: number; children: React.ReactNode }) => (
 );
 
 export default function PwaInstallButton({ className = "" }: { className?: string }) {
+  const { t } = useLanguage();
   const prompt = useSyncExternalStore(subscribe, getPrompt, () => null);
   const installed = useSyncExternalStore(subscribe, getInstalled, () => false);
   const [platform, setPlatform] = useState<Platform>("chromium");
@@ -102,12 +104,12 @@ export default function PwaInstallButton({ className = "" }: { className?: strin
         {installed ? (
           <>
             <CheckCircleIcon className="size-3.5" aria-hidden="true" />
-            <span>Installed</span>
+            <span>{t("pwa.installed")}</span>
           </>
         ) : (
           <>
             <DownloadIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-            <span>{busy ? "Installing…" : "Install app"}</span>
+            <span>{busy ? "Installing…" : t("pwa.installApp")}</span>
           </>
         )}
       </button>

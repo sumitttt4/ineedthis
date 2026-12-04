@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { MessageSquarePlus } from "lucide-react";
 import FeatureRequest from "@/components/feedback/feature-request";
+import { useLanguage } from "@/components/i18n-provider";
 import {
   Sidebar,
   SidebarContent,
@@ -20,8 +21,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { CATEGORIES, TOOLS, type ToolCategory } from "@/components/tools/tools-registry";
-import { toolSeo } from "@/lib/tool-pages";
+import { CATEGORIES, type ToolCategory } from "@/components/tools/tools-registry";
 import {
   CameraIcon,
   QrCodeIcon,
@@ -37,15 +37,11 @@ const MakerMesh = dynamic(() => import("@/components/shaders/maker-mesh"), {
 const PORTFOLIO_URL = "https://sumitsharma.pro";
 const X_URL = "https://x.com/sumitthq";
 
-// Labels come from the same source as each tool page's H1 and breadcrumb.
 const QUICK_LAUNCH = [
-  { id: "universal-video-downloader", icon: VideoIcon },
-  { id: "screen-recorder", icon: CameraIcon },
-  { id: "qr-studio", icon: QrCodeIcon },
-].map((q) => {
-  const tool = TOOLS.find((t) => t.id === q.id);
-  return { ...q, label: tool ? toolSeo(tool).h1 : q.id };
-});
+  { id: "universal-video-downloader", labelKey: "sidebar.videoDownloader", fallback: "Video downloader", icon: VideoIcon },
+  { id: "screen-recorder", labelKey: "sidebar.screenRecorder", fallback: "Screen recorder", icon: CameraIcon },
+  { id: "qr-studio", labelKey: "sidebar.qrStudio", fallback: "QR code studio", icon: QrCodeIcon },
+] as const;
 
 export interface AppSidebarProps {
   activeCategory: ToolCategory | "all";
@@ -59,6 +55,7 @@ export default function AppSidebar({
   onOpenToolModal,
 }: AppSidebarProps) {
   const { isMobile, setOpenMobile } = useSidebar();
+  const { t, categoryName } = useLanguage();
   const closeOnMobile = () => {
     if (isMobile) setOpenMobile(false);
   };
@@ -70,7 +67,7 @@ export default function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              tooltip="All tools"
+              tooltip={t("common.allTools")}
               onClick={() => {
                 onSelectCategory("all");
                 closeOnMobile();
@@ -90,7 +87,7 @@ export default function AppSidebar({
                   INeedThis
                 </span>
                 <span className="truncate text-[12px] text-muted-foreground">
-                  Private file tools
+                  {t("sidebar.brandTagline")}
                 </span>
               </span>
             </SidebarMenuButton>
@@ -100,24 +97,25 @@ export default function AppSidebar({
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Categories</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("sidebar.categories")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
+                const catLabel = categoryName(cat.id, cat.name);
                 return (
                   <SidebarMenuItem key={cat.id}>
                     <SidebarMenuButton
                       isActive={activeCategory === cat.id}
                       aria-current={activeCategory === cat.id ? "page" : undefined}
-                      tooltip={cat.name}
+                      tooltip={catLabel}
                       onClick={() => {
                         onSelectCategory(cat.id);
                         closeOnMobile();
                       }}
                     >
                       <Icon aria-hidden="true" />
-                      <span>{cat.name}</span>
+                      <span>{catLabel}</span>
                     </SidebarMenuButton>
                     <SidebarMenuBadge>{cat.count}</SidebarMenuBadge>
                   </SidebarMenuItem>
@@ -128,23 +126,26 @@ export default function AppSidebar({
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Quick launch</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("sidebar.quickLaunch")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {QUICK_LAUNCH.map(({ id, label, icon: Icon }) => (
-                <SidebarMenuItem key={id}>
-                  <SidebarMenuButton
-                    tooltip={label}
-                    onClick={() => {
-                      onOpenToolModal(id);
-                      closeOnMobile();
-                    }}
-                  >
-                    <Icon aria-hidden="true" />
-                    <span>{label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {QUICK_LAUNCH.map(({ id, labelKey, icon: Icon }) => {
+                const label = t(labelKey);
+                return (
+                  <SidebarMenuItem key={id}>
+                    <SidebarMenuButton
+                      tooltip={label}
+                      onClick={() => {
+                        onOpenToolModal(id);
+                        closeOnMobile();
+                      }}
+                    >
+                      <Icon aria-hidden="true" />
+                      <span>{label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -155,9 +156,9 @@ export default function AppSidebar({
           trigger={(openRequest) => (
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Request a feature" onClick={() => { closeOnMobile(); openRequest(); }}>
+                <SidebarMenuButton tooltip={t("sidebar.requestFeature")} onClick={() => { closeOnMobile(); openRequest(); }}>
                   <MessageSquarePlus aria-hidden="true" />
-                  <span>Request a feature</span>
+                  <span>{t("sidebar.requestFeature")}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -174,6 +175,7 @@ export default function AppSidebar({
 /** Desktop-only credit: Paper Shaders card when expanded, monogram when collapsed. */
 function MakerCard() {
   const [active, setActive] = useState(false);
+  const { t } = useLanguage();
   const on = () => setActive(true);
   const off = () => setActive(false);
 
@@ -193,7 +195,7 @@ function MakerCard() {
 
         <div className="relative flex items-center gap-2 py-1.5 pl-3 pr-1.5">
           <p className="min-w-0 flex-1 truncate text-[13px] text-white/75">
-            Built by{" "}
+            {t("sidebar.builtBy")}{" "}
             <a
               href={PORTFOLIO_URL}
               target="_blank"
@@ -220,7 +222,7 @@ function MakerCard() {
       <SidebarMenu className="hidden group-data-[collapsible=icon]:flex">
         <SidebarMenuItem>
           <SidebarMenuButton
-            tooltip="Built by Sumit Sharma"
+            tooltip={`${t("sidebar.builtBy")} Sumit Sharma`}
             render={<a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" />}
           >
             <span
@@ -229,7 +231,7 @@ function MakerCard() {
             >
               S
             </span>
-            <span className="group-data-[collapsible=icon]:sr-only">Built by Sumit Sharma</span>
+            <span className="group-data-[collapsible=icon]:sr-only">{t("sidebar.builtBy")} Sumit Sharma</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

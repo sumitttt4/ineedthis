@@ -78,7 +78,12 @@ class FFmpegManager {
       });
 
       this.loaded = true;
-    })();
+    })().catch((err) => {
+      this.ffmpeg = null;
+      this.loaded = false;
+      this.loading = null;
+      throw err;
+    });
 
     await this.loading;
     return this.ffmpeg!;
@@ -233,12 +238,18 @@ export async function compressVideo(
   const duration = await getMediaDuration(inputName);
   if (duration <= 0) throw new Error("Could not determine video duration");
 
-  // Calculate bitrate
+  // Calculate bitrate (lower audio bitrate on tight targets so video stays clear)
   const targetBits = options.targetSizeBytes * 8;
-  const audioBitrate = (options.audioBitrate ?? 128) * 1000;
+  const totalBitrate = targetBits / duration;
+  const audioBitrate =
+    options.audioBitrate != null
+      ? options.audioBitrate * 1000
+      : totalBitrate < 200000
+        ? 64000
+        : 128000;
   const videoBitrate = Math.max(
     50000, // minimum 50kbps
-    Math.floor(targetBits / duration - audioBitrate)
+    Math.floor(totalBitrate - audioBitrate)
   );
 
   onProgress?.({
@@ -481,8 +492,15 @@ export async function muteVideo(
   await ffmpegManager.deleteFile(inputName);
   await ffmpegManager.deleteFile(outputName);
 
+  const mimeMap: Record<string, string> = {
+    mp4: "video/mp4",
+    mov: "video/quicktime",
+    webm: "video/webm",
+    mkv: "video/x-matroska",
+    avi: "video/avi",
+  };
   const baseName = file.name.replace(/\.[^.]+$/, "");
-  return makeResult(data, `${baseName}_muted.${ext}`, `video/${ext}`, t);
+  return makeResult(data, `${baseName}_muted.${ext}`, mimeMap[ext] ?? "video/mp4", t);
 }
 
 // ============================================================================
@@ -571,19 +589,22 @@ export async function trimAudio(
 
   await ffmpegManager.writeFile(inputName, file);
 
+  const clipDur = Math.max(0.1, options.endTime - options.startTime);
+  const fadeIn = Math.min(options.fadeIn ?? 0, clipDur);
+  const fadeOut = Math.min(options.fadeOut ?? 0, clipDur);
   const filters: string[] = [];
-  if (options.fadeIn && options.fadeIn > 0) {
-    filters.push(`afade=t=in:st=${options.startTime}:d=${options.fadeIn}`);
+  if (fadeIn > 0) {
+    filters.push(`afade=t=in:st=0:d=${fadeIn}`);
   }
-  if (options.fadeOut && options.fadeOut > 0) {
-    const fadeStart = options.endTime - options.fadeOut;
-    filters.push(`afade=t=out:st=${fadeStart}:d=${options.fadeOut}`);
+  if (fadeOut > 0) {
+    const fadeStart = Math.max(0, clipDur - fadeOut);
+    filters.push(`afade=t=out:st=${fadeStart}:d=${fadeOut}`);
   }
 
   const args = [
-    "-i", inputName,
     "-ss", String(options.startTime),
-    "-to", String(options.endTime),
+    "-t", String(clipDur),
+    "-i", inputName,
   ];
 
   if (filters.length > 0) {
@@ -781,10 +802,18 @@ export async function rotateVideo(
     "flip-v": "vflip",
   }[rotation];
   onProgress?.({ state: "processing", percent: 30, message: "Rotating video…" });
-  await ffmpegManager.exec([
-    "-i", inputName, "-vf", filter, ...VIDEO_ENCODE,
-    "-c:a", "copy", "-movflags", "+faststart", "-y", "output.mp4",
-  ]);
+  try {
+    await ffmpegManager.exec([
+      "-i", inputName, "-vf", filter, ...VIDEO_ENCODE,
+      "-c:a", "aac", "-movflags", "+faststart", "-y", "output.mp4",
+    ]);
+  } catch {
+    // Video without an audio track: retry video-only.
+    await ffmpegManager.exec([
+      "-i", inputName, "-vf", filter, ...VIDEO_ENCODE,
+      "-an", "-movflags", "+faststart", "-y", "output.mp4",
+    ]);
+  }
   const data = await ffmpegManager.readFile("output.mp4");
   await ffmpegManager.deleteFile(inputName);
   await ffmpegManager.deleteFile("output.mp4");

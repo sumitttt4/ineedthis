@@ -19,6 +19,7 @@ import {
   newRoomCode,
   normalizeRoomCode,
 } from "@/lib/p2p-signal";
+import { useLanguage } from "@/components/i18n-provider";
 
 /**
  * Checks a pasted connection code before WebRTC sees it, so the user gets a plain answer
@@ -63,6 +64,7 @@ function Step({ n, done, active, children }: { n: number; done: boolean; active:
 }
 
 export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
+  const { t } = useLanguage();
   const [role, setRole] = useState<"send" | "receive">("send");
   const [connected, setConnected] = useState(false);
   const [transferredPercent, setTransferredPercent] = useState(0);
@@ -396,10 +398,10 @@ export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-[16px] font-semibold text-foreground">
-                  Direct WebRTC P2P File Transfer
+                  {t("p2p.title")}
                 </h2>
                 <span className="bg-secondary text-foreground border border-border rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase">
-                  Serverless
+                  {t("p2p.serverless")}
                 </span>
               </div>
               <p className="text-muted-foreground mt-0.5 text-[13px]">
@@ -425,7 +427,7 @@ export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            Send Files (Host)
+            {t("p2p.sendTab")}
           </button>
           <button
             type="button"
@@ -442,7 +444,7 @@ export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            Receive Files (Client)
+            {t("p2p.receiveTab")}
           </button>
         </div>
 
@@ -477,7 +479,7 @@ export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
         </ol>
 
         <div className="mt-5 rounded-xl bg-secondary/50 p-4 border border-border">
-          <p className="text-[12px] text-muted-foreground font-medium">Status</p>
+          <p className="text-[12px] text-muted-foreground font-medium">{t("p2p.status")}</p>
           <p className="text-[14px] font-semibold text-foreground mt-1">{status}</p>
           {(connected || transferredPercent > 0) && (
             <div className="mt-3">
@@ -522,7 +524,7 @@ export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
             <p className="text-[15px] font-semibold text-foreground">
               {selectedFile
                 ? `${selectedFile.name} (${formatBytes(selectedFile.size)})`
-                : "Select a file to stream via WebRTC"}
+                : t("p2p.selectFile")}
             </p>
           </button>
           {method === "quick" ? (
@@ -587,7 +589,7 @@ export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
                   Apply Answer
                 </Button>
                 <Button variant="ghost" size="sm" onClick={resetTransfer}>
-                  Reset
+                  {t("p2p.reset")}
                 </Button>
               </div>
               {!selectedFile && (
@@ -679,7 +681,7 @@ export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
         <div className="border-border bg-card rounded-2xl border p-4 flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <label className="text-[13px] font-medium">
-              {role === "send" ? "Your offer (send this)" : "Your answer (send this)"}
+              {role === "send" ? t("p2p.yourOffer") : t("p2p.yourAnswer")}
             </label>
             <Button
               variant="secondary"
@@ -688,7 +690,7 @@ export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
               onClick={() => copyText(localSignal, role === "send" ? "Offer" : "Answer")}
             >
               <CopyIcon className="size-3.5" />
-              Copy
+              {t("common.copy")}
             </Button>
           </div>
           <textarea
@@ -696,7 +698,7 @@ export default function P2PPanel({ initialFile }: { initialFile?: File } = {}) {
             readOnly
             rows={8}
             className="border-input bg-background rounded-lg border px-3 py-2 text-[11px] font-mono outline-none resize-y min-h-32"
-            placeholder="SDP will appear here after you create an offer or answer"
+            placeholder={t("p2p.sdpPlaceholder")}
           />
         </div>
 

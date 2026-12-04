@@ -21,6 +21,7 @@ const ScanToPdf = dynamic(() => import("./editors/scan-to-pdf"), { ssr: false, l
 const ScreenshotEditor = dynamic(() => import("./editors/screenshot-editor"), { ssr: false, loading: editorLoading });
 const PhotoEditor = dynamic(() => import("./editors/photo-editor"), { ssr: false, loading: editorLoading });
 import { DEV_PANEL_TOOLS } from "./dev-tools";
+import { useLanguage } from "@/components/i18n-provider";
 
 /* ------------------------------------------------------------------ */
 /* Shared bits                                                          */
@@ -30,7 +31,8 @@ const field =
   "w-full rounded-lg border border-input bg-background px-3 py-2 text-[13px] text-foreground outline-none focus:ring-2 focus:ring-primary/40";
 const mono = `${field} font-mono text-[12.5px] leading-relaxed`;
 
-function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+function CopyButton({ text, label }: { text: string; label?: string }) {
+  const { t } = useLanguage();
   const [done, setDone] = useState(false);
   return (
     <Button
@@ -47,7 +49,7 @@ function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) 
         }
       }}
     >
-      {done ? "Copied" : label}
+      {done ? t("common.copied") : (label ?? t("common.copy"))}
     </Button>
   );
 }
@@ -96,6 +98,7 @@ function fmtMinutes(min: number) {
 }
 
 function WordCounter() {
+  const { t } = useLanguage();
   const [text, setText] = useState("");
   const s = useMemo(() => {
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -111,16 +114,16 @@ function WordCounter() {
   }, [text]);
   return (
     <div className="flex flex-col gap-3">
-      <Label htmlFor="wc-text">Your text</Label>
-      <textarea id="wc-text" value={text} onChange={(e) => setText(e.target.value)} rows={9} placeholder="Paste or type…" className={field} />
+      <Label htmlFor="wc-text">{t("panel.yourText")}</Label>
+      <textarea id="wc-text" value={text} onChange={(e) => setText(e.target.value)} rows={9} placeholder={t("panel.pasteOrType")} className={field} />
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label="Words" value={s.words} />
-        <Stat label="Characters" value={s.chars} />
-        <Stat label="No spaces" value={s.noSpaces} />
-        <Stat label="Sentences" value={s.sentences} />
-        <Stat label="Paragraphs" value={s.paragraphs} />
-        <Stat label="Reading time" value={s.reading} />
-        <Stat label="Speaking time" value={s.speaking} />
+        <Stat label={t("panel.words")} value={s.words} />
+        <Stat label={t("panel.chars")} value={s.chars} />
+        <Stat label={t("panel.noSpaces")} value={s.noSpaces} />
+        <Stat label={t("panel.sentences")} value={s.sentences} />
+        <Stat label={t("panel.paragraphs")} value={s.paragraphs} />
+        <Stat label={t("panel.readingTime")} value={s.reading} />
+        <Stat label={t("panel.speakingTime")} value={s.speaking} />
       </div>
     </div>
   );
@@ -169,13 +172,14 @@ const CASES: Array<{ id: string; label: string; fn: (t: string) => string }> = [
 ];
 
 function CaseConverter() {
+  const { t } = useLanguage();
   const [text, setText] = useState("");
   const [mode, setMode] = useState("title");
   const out = (CASES.find((c) => c.id === mode) ?? CASES[0]).fn(text);
   return (
     <div className="flex flex-col gap-3">
-      <Label htmlFor="cc-in">Text</Label>
-      <textarea id="cc-in" value={text} onChange={(e) => setText(e.target.value)} rows={5} placeholder="Type something to convert" className={field} />
+      <Label htmlFor="cc-in">{t("panel.text")}</Label>
+      <textarea id="cc-in" value={text} onChange={(e) => setText(e.target.value)} rows={5} placeholder={t("panel.typeToConvert")} className={field} />
       <div role="radiogroup" aria-label="Case" className="flex flex-wrap gap-1.5">
         {CASES.map((c) => (
           <Button key={c.id} role="radio" aria-checked={mode === c.id} size="xs" variant={mode === c.id ? "primary" : "secondary"} onClick={() => setMode(c.id)}>
@@ -184,7 +188,7 @@ function CaseConverter() {
         ))}
       </div>
       <div className="flex items-center justify-between">
-        <Label htmlFor="cc-out">Result</Label>
+        <Label htmlFor="cc-out">{t("panel.result")}</Label>
         <CopyButton text={out} />
       </div>
       <textarea id="cc-out" readOnly value={out} rows={5} className={field} />
@@ -255,6 +259,7 @@ function jsonError(text: string, e: unknown) {
 }
 
 function JsonFormatter() {
+  const { t } = useLanguage();
   const [text, setText] = useState("");
   const [indent, setIndent] = useState<"2" | "4" | "tab" | "min">("2");
   const [sortKeys, setSortKeys] = useState(false);
@@ -284,24 +289,24 @@ function JsonFormatter() {
       <div className="flex flex-wrap items-center gap-1.5">
         {(["2", "4", "tab", "min"] as const).map((v) => (
           <Button key={v} size="xs" variant={indent === v ? "primary" : "secondary"} aria-pressed={indent === v} onClick={() => setIndent(v)}>
-            {v === "min" ? "Minify" : v === "tab" ? "Tabs" : `${v} spaces`}
+            {v === "min" ? t("panel.minify") : v === "tab" ? t("panel.tabs") : t("panel.spaces", { n: v })}
           </Button>
         ))}
         <Button size="xs" variant={sortKeys ? "primary" : "secondary"} aria-pressed={sortKeys} onClick={() => setSortKeys(!sortKeys)}>
-          Sort keys
+          {t("panel.sortKeys")}
         </Button>
       </div>
       {error ? (
-        <ErrorText>Invalid JSON: {error}</ErrorText>
+        <ErrorText>{t("panel.invalidJson")} {error}</ErrorText>
       ) : out ? (
-        <p className="text-[12px] text-success">Valid JSON</p>
+        <p className="text-[12px] text-success">{t("panel.validJson")}</p>
       ) : null}
       <div className="flex items-center justify-between">
-        <Label htmlFor="json-out">Result</Label>
+        <Label htmlFor="json-out">{t("panel.result")}</Label>
         <div className="flex gap-1.5">
           <CopyButton text={out} />
           <Button size="xs" variant="secondary" disabled={!out} onClick={() => download(out, "formatted.json", "application/json")}>
-            Download
+            {t("common.download")}
           </Button>
         </div>
       </div>
@@ -327,6 +332,7 @@ const fromB64 = (s: string) => {
 };
 
 function Base64Tool() {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<"encode" | "decode">("encode");
   const [text, setText] = useState("");
   const [urlSafe, setUrlSafe] = useState(false);
@@ -348,25 +354,25 @@ function Base64Tool() {
       <div className="flex flex-wrap gap-1.5">
         {(["encode", "decode"] as const).map((m) => (
           <Button key={m} size="xs" variant={mode === m ? "primary" : "secondary"} aria-pressed={mode === m} onClick={() => setMode(m)}>
-            {m === "encode" ? "Encode" : "Decode"}
+            {m === "encode" ? t("panel.encode") : t("panel.decode")}
           </Button>
         ))}
         {mode === "encode" && (
           <Button size="xs" variant={urlSafe ? "primary" : "secondary"} aria-pressed={urlSafe} onClick={() => setUrlSafe(!urlSafe)}>
-            URL-safe
+            {t("panel.urlSafe")}
           </Button>
         )}
       </div>
-      <Label htmlFor="b64-in">{mode === "encode" ? "Text" : "Base64"}</Label>
+      <Label htmlFor="b64-in">{mode === "encode" ? t("panel.text") : "Base64"}</Label>
       <textarea id="b64-in" value={text} onChange={(e) => setText(e.target.value)} rows={5} spellCheck={false} className={mono} />
       {error && <ErrorText>{error}</ErrorText>}
       <div className="flex items-center justify-between">
-        <Label htmlFor="b64-out">Result</Label>
+        <Label htmlFor="b64-out">{t("panel.result")}</Label>
         <CopyButton text={out} />
       </div>
       <textarea id="b64-out" readOnly value={out} rows={5} spellCheck={false} className={mono} />
       <div className="flex flex-col gap-1.5 border-t border-border pt-3">
-        <Label htmlFor="b64-file">Or turn a file into a data URL</Label>
+        <Label htmlFor="b64-file">{t("panel.fileToDataUrl")}</Label>
         <input
           id="b64-file"
           type="file"
@@ -395,6 +401,7 @@ function Base64Tool() {
 /* ------------------------------------------------------------------ */
 
 function UrlTool() {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<"encode" | "decode">("encode");
   const [text, setText] = useState("");
   const { out, error } = useMemo(() => {
@@ -419,15 +426,15 @@ function UrlTool() {
       <div className="flex gap-1.5">
         {(["encode", "decode"] as const).map((m) => (
           <Button key={m} size="xs" variant={mode === m ? "primary" : "secondary"} aria-pressed={mode === m} onClick={() => setMode(m)}>
-            {m === "encode" ? "Encode" : "Decode"}
+            {m === "encode" ? t("panel.encode") : t("panel.decode")}
           </Button>
         ))}
       </div>
-      <Label htmlFor="url-in">Input</Label>
+      <Label htmlFor="url-in">{t("panel.input")}</Label>
       <textarea id="url-in" value={text} onChange={(e) => setText(e.target.value)} rows={4} spellCheck={false} className={mono} />
       {error && <ErrorText>{error}</ErrorText>}
       <div className="flex items-center justify-between">
-        <Label htmlFor="url-out">Result</Label>
+        <Label htmlFor="url-out">{t("panel.result")}</Label>
         <CopyButton text={out} />
       </div>
       <textarea id="url-out" readOnly value={out} rows={4} spellCheck={false} className={mono} />
@@ -436,10 +443,10 @@ function UrlTool() {
           <table className="w-full text-left text-[12px]">
             <tbody>
               {[
-                ["Protocol", parsed.u.protocol],
-                ["Host", parsed.u.host],
-                ["Path", parsed.u.pathname],
-                ["Hash", parsed.u.hash || "None"],
+                [t("panel.protocol"), parsed.u.protocol],
+                [t("panel.host"), parsed.u.host],
+                [t("panel.path"), parsed.u.pathname],
+                [t("panel.hash"), parsed.u.hash || t("panel.none")],
                 ...parsed.params.map(([k, v]) => [`?${k}`, v]),
               ].map(([k, v], i) => (
                 <tr key={i} className="border-b border-border last:border-0">
@@ -489,6 +496,7 @@ function makePassword(len: number, opts: Record<keyof typeof SETS, boolean>) {
 }
 
 function Generators() {
+  const { t } = useLanguage();
   // Panels only render client-side inside the dialog, so lazy init is safe.
   const [uuids, setUuids] = useState<string[]>(() => Array.from({ length: 5 }, () => crypto.randomUUID()));
   const [count, setCount] = useState(5);
@@ -499,12 +507,19 @@ function Generators() {
   const activeSets = (Object.keys(SETS) as Array<keyof typeof SETS>).filter((k) => opts[k]).length;
   const pool = (Object.keys(SETS) as Array<keyof typeof SETS>).filter((k) => opts[k]).reduce((n, k) => n + SETS[k].length, 0);
   const bits = pool ? Math.round(len * Math.log2(pool)) : 0;
-  const strength = bits >= 100 ? "Very strong" : bits >= 70 ? "Strong" : bits >= 50 ? "Fair" : "Weak";
+  const strength =
+    bits >= 100
+      ? t("panel.strengthVeryStrong")
+      : bits >= 70
+        ? t("panel.strengthStrong")
+        : bits >= 50
+          ? t("panel.strengthFair")
+          : t("panel.strengthWeak");
   return (
     <div className="flex flex-col gap-5">
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-[13px] font-semibold">Password</h3>
+          <h3 className="text-[13px] font-semibold">{t("panel.password")}</h3>
           <span className="text-[12px] tabular-nums text-muted-foreground">
             {strength} · {bits} bits
           </span>
@@ -520,7 +535,7 @@ function Generators() {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
-            Length
+            {t("panel.length")}
             <input type="range" min={8} max={64} value={len} onChange={(e) => setLen(Number(e.target.value))} className="accent-[var(--primary)]" />
             <span className="w-6 tabular-nums text-foreground">{len}</span>
           </label>
@@ -548,7 +563,7 @@ function Generators() {
             );
           })}
           <Button size="xs" onClick={() => setPw(makePassword(len, opts))}>
-            Generate
+            {t("panel.generate")}
           </Button>
         </div>
         <p id={`${uid}-sets`} className={`text-[11px] text-muted-foreground ${activeSets === 1 ? "" : "invisible"}`}>
@@ -569,9 +584,9 @@ function Generators() {
               className="h-7 w-16 rounded-md border border-input bg-background px-2 text-[12px] tabular-nums"
             />
             <Button size="xs" onClick={() => setUuids(Array.from({ length: count }, () => crypto.randomUUID()))}>
-              Generate
+              {t("panel.generate")}
             </Button>
-            <CopyButton text={uuids.join("\n")} label="Copy all" />
+            <CopyButton text={uuids.join("\n")} label={t("panel.copyAll")} />
           </div>
         </div>
         <textarea readOnly value={uuids.join("\n")} rows={Math.min(8, Math.max(3, uuids.length))} className={mono} aria-label="Generated UUIDs" />
@@ -612,6 +627,7 @@ function relative(d: Date) {
 }
 
 function TimestampTool() {
+  const { t, locale } = useLanguage();
   const [now, setNow] = useState(() => Date.now());
   const [input, setInput] = useState("");
   useEffect(() => {
@@ -621,24 +637,24 @@ function TimestampTool() {
   const d = parseWhen(input);
   const rows: Array<[string, string]> = d
     ? [
-        ["Unix (seconds)", String(Math.floor(d.getTime() / 1000))],
-        ["Unix (milliseconds)", String(d.getTime())],
-        ["ISO 8601 (UTC)", d.toISOString()],
-        ["Local time", d.toLocaleString(undefined, { dateStyle: "full", timeStyle: "long" })],
-        ["Relative", relative(d)],
+        ["Unix (s)", String(Math.floor(d.getTime() / 1000))],
+        ["Unix (ms)", String(d.getTime())],
+        [t("panel.isoUtc"), d.toISOString()],
+        [t("panel.localTime"), d.toLocaleString(locale, { dateStyle: "full", timeStyle: "long" })],
+        [t("panel.relative"), relative(d)],
       ]
     : [];
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2">
-        <span className="text-[12px] text-muted-foreground">Now (Unix seconds)</span>
+        <span className="text-[12px] text-muted-foreground">{t("panel.nowUnix")}</span>
         <span className="flex items-center gap-2">
           <code className="font-mono text-[15px] tabular-nums">{now ? Math.floor(now / 1000) : "…"}</code>
           <CopyButton text={now ? String(Math.floor(now / 1000)) : ""} />
         </span>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="ts-in">Timestamp or date</Label>
+        <Label htmlFor="ts-in">{t("panel.tsOrDate")}</Label>
         <input
           id="ts-in"
           value={input}
@@ -646,7 +662,7 @@ function TimestampTool() {
           placeholder="1732262400, 1732262400000 or 2026-11-22 10:30"
           className={`${field} font-mono`}
         />
-        {input && !d && <ErrorText>Couldn&apos;t read that as a date or Unix timestamp.</ErrorText>}
+        {input && !d && <ErrorText>{t("panel.tsInvalid")}</ErrorText>}
       </div>
       {d && (
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
@@ -670,6 +686,7 @@ function TimestampTool() {
 /* ------------------------------------------------------------------ */
 
 function TextDiff() {
+  const { t } = useLanguage();
   const [a, setA] = useState("");
   const [b, setB] = useState("");
   const [mode, setMode] = useState<"lines" | "words">("lines");
@@ -692,11 +709,11 @@ function TextDiff() {
     <div className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="diff-a">Original</Label>
+          <Label htmlFor="diff-a">{t("panel.original")}</Label>
           <textarea id="diff-a" value={a} onChange={(e) => setA(e.target.value)} rows={7} spellCheck={false} className={mono} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="diff-b">Changed</Label>
+          <Label htmlFor="diff-b">{t("panel.changed")}</Label>
           <textarea id="diff-b" value={b} onChange={(e) => setB(e.target.value)} rows={7} spellCheck={false} className={mono} />
         </div>
       </div>
@@ -704,7 +721,7 @@ function TextDiff() {
         <div className="flex gap-1.5">
           {(["lines", "words"] as const).map((m) => (
             <Button key={m} size="xs" variant={mode === m ? "primary" : "secondary"} aria-pressed={mode === m} onClick={() => setMode(m)}>
-              Compare {m}
+              {m === "lines" ? t("panel.compareLines") : t("panel.compareWords")}
             </Button>
           ))}
         </div>
@@ -746,7 +763,7 @@ function TextDiff() {
             </span>
           ))
         ) : (
-          <span className="text-muted-foreground">Differences appear here.</span>
+          <span className="text-muted-foreground">{t("panel.diffsAppear")}</span>
         )}
       </pre>
     </div>
@@ -758,6 +775,7 @@ function TextDiff() {
 /* ------------------------------------------------------------------ */
 
 function VoiceRecorder() {
+  const { t } = useLanguage();
   const [state, setState] = useState<"idle" | "recording" | "done" | "error">("idle");
   const [secs, setSecs] = useState(0);
   const [level, setLevel] = useState(0);
@@ -871,11 +889,11 @@ function VoiceRecorder() {
       </div>
       {state === "recording" ? (
         <Button variant="danger" onClick={stop}>
-          Stop recording
+          {t("panel.stopRecording")}
         </Button>
       ) : (
         <Button variant="primary" onClick={start}>
-          {state === "done" ? "Record again" : "Start recording"}
+          {state === "done" ? t("modal.recAgain") : t("panel.startRecording")}
         </Button>
       )}
       {url && (
@@ -883,16 +901,16 @@ function VoiceRecorder() {
           <audio controls src={url} className="w-full max-w-sm" />
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => save(false)}>
-              Save .{ext}
+              {t("common.download")} .{ext}
             </Button>
             <Button variant="secondary" size="sm" onClick={() => save(true)} disabled={converting}>
-              {converting ? "Converting…" : "Save as MP3"}
+              {converting ? t("panel.converting") : t("panel.saveAsMp3")}
             </Button>
           </div>
         </div>
       )}
       {err && <ErrorText>{err}</ErrorText>}
-      <p className="text-[12px] text-muted-foreground">Recorded and saved on your device. Nothing is uploaded.</p>
+      <p className="text-[12px] text-muted-foreground">{t("panel.voiceNote")}</p>
     </div>
   );
 }
@@ -913,8 +931,14 @@ const Transcriber = dynamic(() => import("./ai/transcriber"), {
 const TranscribeText = ({ initialFiles }: { initialFiles?: File[] }) => <Transcriber mode="text" initialFile={initialFiles?.[0]} />;
 const SubtitleGenerator = ({ initialFiles }: { initialFiles?: File[] }) => <Transcriber mode="subtitles" initialFile={initialFiles?.[0]} />;
 
+// Gemini OCR loads @google/genai only when opened.
+const GeminiOcr = dynamic(() => import("./ai/gemini-ocr"), {
+  ssr: false,
+  loading: () => <div className="h-[320px] animate-pulse rounded-xl bg-muted" />,
+});
+
 /** Panels that need a wider dialog. */
-export const WIDE_TOOLS = new Set(["pdf-editor", "pdf-sign", "pdf-compare", "pdf-fill-form", "screenshot-editor", "photo-editor", "jwt-decoder", "text-cleaner", "markdown-to-html", "qr-studio", "text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles"]);
+export const WIDE_TOOLS = new Set(["pdf-editor", "pdf-sign", "pdf-compare", "pdf-fill-form", "screenshot-editor", "photo-editor", "jwt-decoder", "text-cleaner", "markdown-to-html", "qr-studio", "text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles", "ai-ocr"]);
 
 /** Panels may be handed files from the tray ("Continue with"); most ignore them. */
 export const PANEL_TOOLS: Record<string, React.ComponentType<{ initialFiles?: File[] }>> = {
@@ -930,6 +954,7 @@ export const PANEL_TOOLS: Record<string, React.ComponentType<{ initialFiles?: Fi
   "text-to-image": QuoteCard,
   "transcribe-audio": TranscribeText,
   "auto-subtitles": SubtitleGenerator,
+  "ai-ocr": GeminiOcr,
   "word-counter": WordCounter,
   "case-converter": CaseConverter,
   "json-formatter": JsonFormatter,

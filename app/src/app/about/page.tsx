@@ -24,6 +24,7 @@ const CREDITS: Array<[string, string, string]> = [
   ["Transformers.js, ONNX Runtime Web", "Apache-2.0 / MIT", "https://github.com/huggingface/transformers.js"],
   ["MODNet model (background removal)", "Apache-2.0", "https://huggingface.co/Xenova/modnet"],
   ["Whisper models (speech to text)", "MIT", "https://github.com/openai/whisper"],
+  ["Google Gen AI SDK (@google/genai)", "Apache-2.0", "https://github.com/googleapis/js-genai"],
   ["JSZip, fflate, qrcode, marked, diff, piexifjs", "MIT / BSD", "https://www.npmjs.com/package/jszip"],
   ["Manrope, Geist Mono, card fonts", "SIL Open Font License", "https://fonts.google.com"],
 ];

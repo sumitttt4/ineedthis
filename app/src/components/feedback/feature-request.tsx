@@ -5,6 +5,7 @@ import Dialog from "@/components/_ui/dialog";
 import Button from "@/components/_ui/button";
 import { TOOLS } from "@/components/tools/tools-registry";
 import { OWNER_X_HANDLE, REQUEST_EMAIL } from "@/lib/site";
+import { useLanguage } from "@/components/i18n-provider";
 
 /** Button + dialog that lets people send a feature request straight to the maker. */
 export default function FeatureRequest({
@@ -14,6 +15,7 @@ export default function FeatureRequest({
   trigger: (open: () => void) => ReactNode;
   defaultTool?: string;
 }) {
+  const { t, toolText } = useLanguage();
   const [open, setOpen] = useState(false);
   const [idea, setIdea] = useState("");
   const [tool, setTool] = useState(defaultTool);
@@ -60,53 +62,53 @@ export default function FeatureRequest({
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        title="Request a feature"
-        description="Missing a tool, or something not working the way you'd like? Tell me, I read every request."
+        title={t("feedback.title")}
+        description={t("feedback.description")}
         maxWidth="sm:max-w-[520px]"
         footer={
           <>
             {REQUEST_EMAIL && (
               <Button variant="primary" onClick={viaEmail} disabled={!ready}>
-                Send by email
+                {t("feedback.sendEmail")}
               </Button>
             )}
             <Button variant={REQUEST_EMAIL ? "secondary" : "primary"} onClick={viaX} disabled={!ready}>
-              Send on X
+              {t("feedback.sendX")}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-            What should I add or improve?
+            {t("feedback.ideaLabel")}
             <textarea
               data-autofocus
               value={idea}
               onChange={(e) => setIdea(e.target.value)}
               rows={5}
               maxLength={1500}
-              placeholder="e.g. Convert PDF to Excel, or let me pick the page size in Images to PDF"
+              placeholder={t("feedback.ideaPlaceholder")}
               className={field}
             />
           </label>
           <label className="flex flex-col gap-1.5 text-[13px] font-medium">
             <span>
-              Related tool <span className="font-normal text-muted-foreground">(optional)</span>
+              {t("feedback.relatedLabel")} <span className="font-normal text-muted-foreground">{t("feedback.optional")}</span>
             </span>
             <select value={tool} onChange={(e) => setTool(e.target.value)} className={`${field} h-10 py-0`}>
-              <option value="">A new tool / general</option>
-              {TOOLS.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
+              <option value="">{t("feedback.generalOption")}</option>
+              {TOOLS.map((tItem) => (
+                <option key={tItem.id} value={tItem.id}>
+                  {toolText(tItem).name}
                 </option>
               ))}
             </select>
           </label>
           <label className="flex flex-col gap-1.5 text-[13px] font-medium">
             <span>
-              Where can I reply? <span className="font-normal text-muted-foreground">(optional)</span>
+              {t("feedback.replyLabel")} <span className="font-normal text-muted-foreground">{t("feedback.optional")}</span>
             </span>
-            <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Email or @handle" className={`${field} h-10`} />
+            <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder={t("feedback.replyPlaceholder")} className={`${field} h-10`} />
           </label>
           {note && (
             <p role="status" className="rounded-lg bg-secondary px-3 py-2 text-[13px] text-foreground">

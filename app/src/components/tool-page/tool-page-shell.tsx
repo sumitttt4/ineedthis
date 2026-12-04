@@ -10,6 +10,8 @@ import AppSidebar from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/_ui/theme-toggle";
+import { LanguageSwitcher } from "@/components/_ui/language-switcher";
+import { useLanguage } from "@/components/i18n-provider";
 import ToolModal from "@/components/tools/tool-modal";
 import P2PPanel from "@/components/p2p/p2p-panel";
 import Toaster from "@/components/_ui/toaster";
@@ -38,6 +40,7 @@ export default function ToolPageShell({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const { t, locale, categoryName, toolText } = useLanguage();
   // "Continue with": files handed over from another tool arrive as ?tray=<ids>.
   const [trayFiles, setTrayFiles] = useState<File[]>([]);
   useEffect(() => {
@@ -55,7 +58,7 @@ export default function ToolPageShell({
       live = false;
     };
   }, [toolId]);
-  const tool = toolId ? TOOLS.find((t) => t.id === toolId) : undefined;
+  const tool = toolId ? TOOLS.find((tItem) => tItem.id === toolId) : undefined;
   // Make the tool on screen work offline: cache its engine code once the service worker is in control.
   useEffect(() => {
     if (tool) void warmForOffline(tool.id, tool.category);
@@ -65,11 +68,14 @@ export default function ToolPageShell({
   const catHref = categoryHref(catId);
   /** A one-tool category (P2P) links to the tool page itself: skip the redundant crumb. */
   const showCategoryCrumb = !!tool && catHref !== `/${toolSlug(tool.id)}`;
+  const localizedCatName = category ? categoryName(category.id, category.name) : undefined;
+  // English keeps the search-intent page heading; other languages use the translated tool name.
+  const localizedToolName = tool ? (locale === "en" ? toolSeo(tool).h1 : toolText(tool).name) : undefined;
 
   return (
     <SidebarProvider className="h-dvh max-w-full overflow-hidden bg-background text-foreground">
       <a href="#main" className="skip-link rounded-lg bg-primary px-3 py-2 text-[13px] font-semibold text-primary-foreground">
-        Skip to content
+        {t("common.skipToContent")}
       </a>
       <AppSidebar
         activeCategory={catId}
@@ -85,7 +91,7 @@ export default function ToolPageShell({
               <ol className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
                 <li className="shrink-0 whitespace-nowrap">
                   <Link href="/" className="hover:text-foreground">
-                    All tools
+                    {t("common.allTools")}
                   </Link>
                 </li>
                 <li aria-hidden="true" className="shrink-0">/</li>
@@ -95,7 +101,7 @@ export default function ToolPageShell({
                       <>
                         <li className="hidden sm:block">
                           <Link href={catHref} className="hover:text-foreground">
-                            {category?.name}
+                            {localizedCatName}
                           </Link>
                         </li>
                         <li aria-hidden="true" className="hidden sm:block">
@@ -104,18 +110,21 @@ export default function ToolPageShell({
                       </>
                     )}
                     <li aria-current="page" className="truncate font-medium text-foreground">
-                      {title ?? toolSeo(tool).h1}
+                      {title ?? localizedToolName}
                     </li>
                   </>
                 ) : (
                   <li aria-current="page" className="truncate font-medium text-foreground">
-                    {category?.name}
+                    {localizedCatName}
                   </li>
                 )}
               </ol>
             </nav>
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
         </header>
 
         <div id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none sm:px-6 sm:py-8">
@@ -129,28 +138,31 @@ export default function ToolPageShell({
               ))}
             {children}
             <nav aria-label="Tool categories" className="flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-6 text-[13px]">
-              {(Object.keys(CATEGORY_PAGES) as CategorySlug[]).map((slug) => (
-                <Link key={slug} href={`/${slug}`} className="text-muted-foreground hover:text-foreground">
-                  {CATEGORY_PAGES[slug].h1.replace(/^Free /, "")}
-                </Link>
-              ))}
+              {(Object.keys(CATEGORY_PAGES) as CategorySlug[]).map((slug) => {
+                const cPage = CATEGORY_PAGES[slug];
+                return (
+                  <Link key={slug} href={`/${slug}`} className="text-muted-foreground hover:text-foreground">
+                    {categoryName(cPage.category, cPage.h1.replace(/^Free /, ""))}
+                  </Link>
+                );
+              })}
             </nav>
             <footer className="-mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
-              <span>Free to use · files stay on your device</span>
+              <span>{t("footer.freeDevice")}</span>
               <FeatureRequest
                 defaultTool={tool?.id}
                 trigger={(open) => (
                   <button type="button" onClick={open} className="font-medium text-foreground underline-offset-4 hover:underline">
-                    Request a feature
+                    {t("sidebar.requestFeature")}
                   </button>
                 )}
               />
               <PwaInstallButton className="sm:ml-auto" />
               <nav aria-label="Legal" className="flex gap-3">
                 <Link href="/guides" className="hover:text-foreground">Guides</Link>
-                <Link href="/about" className="hover:text-foreground">About</Link>
-                <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
-                <Link href="/terms" className="hover:text-foreground">Terms</Link>
+                <Link href="/about" className="hover:text-foreground">{t("footer.about")}</Link>
+                <Link href="/privacy" className="hover:text-foreground">{t("footer.privacy")}</Link>
+                <Link href="/terms" className="hover:text-foreground">{t("footer.terms")}</Link>
               </nav>
             </footer>
           </div>

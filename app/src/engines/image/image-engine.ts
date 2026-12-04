@@ -28,9 +28,14 @@ async function decodeImage(
   const lowerMime = mimeType.toLowerCase();
 
   if (lowerMime.includes("heic") || lowerMime.includes("heif")) {
-    // Dynamic import libheif-js for HEIC decoding
-    const libheif = await import("libheif-js");
-    const decoder = new libheif.HeifDecoder();
+    // Dynamic import libheif-js for HEIC decoding (handle CJS/ESM interop)
+    const libheifMod = await import("libheif-js");
+    const libheif = (libheifMod as unknown as { HeifDecoder?: any; default?: { HeifDecoder?: any } });
+    const HeifDecoder = libheif.HeifDecoder ?? libheif.default?.HeifDecoder;
+    if (!HeifDecoder) {
+      throw new Error("HEIC decoder failed to initialize.");
+    }
+    const decoder = new HeifDecoder();
     const data = decoder.decode(new Uint8Array(buffer));
 
     if (!data || data.length === 0) {
@@ -46,9 +51,15 @@ async function decodeImage(
     const ctx = canvas.getContext("2d")!;
     const imageData = ctx.createImageData(width, height);
 
-    // libheif-js provides display() that draws to canvas context
-    image.display(imageData, (displayData: ImageData) => {
-      ctx.putImageData(displayData, 0, 0);
+    await new Promise<void>((resolve, reject) => {
+      image.display(imageData, (displayData: ImageData | null | undefined) => {
+        if (!displayData) {
+          reject(new Error("HEIC pixel decoding failed."));
+          return;
+        }
+        ctx.putImageData(displayData, 0, 0);
+        resolve();
+      });
     });
 
     return createImageBitmap(canvas);
@@ -65,10 +76,15 @@ async function decodeImage(
 function renderToCanvas(
   bitmap: ImageBitmap,
   width: number,
-  height: number
+  height: number,
+  fillBackground?: string
 ): OffscreenCanvas {
   const canvas = new OffscreenCanvas(width, height);
   const ctx = canvas.getContext("2d")!;
+  if (fillBackground) {
+    ctx.fillStyle = fillBackground;
+    ctx.fillRect(0, 0, width, height);
+  }
   ctx.drawImage(bitmap, 0, 0, width, height);
   return canvas;
 }
@@ -166,6 +182,8 @@ export async function compressImageToSize(
   }
 
   const bitmap = await decodeImage(buffer, mime);
+  const origW = bitmap.width;
+  const origH = bitmap.height;
   const minQuality = options.minQuality ?? 0.1;
   const outputFormat: "jpg" | "webp" = "jpg"; // Lossy for compression
 
@@ -179,9 +197,9 @@ export async function compressImageToSize(
 
     for (let i = 0; i < 10; i++) {
       const mid = (lo + hi) / 2;
-      const w = Math.round(bitmap.width * scale);
-      const h = Math.round(bitmap.height * scale);
-      const canvas = renderToCanvas(bitmap, w, h);
+      const w = Math.max(1, Math.round(origW * scale));
+      const h = Math.max(1, Math.round(origH * scale));
+      const canvas = renderToCanvas(bitmap, w, h, "#ffffff");
       const blob = await canvasToBlob(canvas, outputFormat, mid);
 
       if (blob.size <= maxBytes) {
@@ -200,17 +218,18 @@ export async function compressImageToSize(
     if (scale < 0.1) break;
   }
 
-  bitmap.close();
-
   if (!bestBlob || bestBlob.size > maxBytes) {
-    // Last resort: tiny canvas
+    // Last resort: tiny canvas while bitmap is still open
     const canvas = renderToCanvas(
-      await decodeImage(buffer, mime),
-      Math.max(32, Math.round(bitmap.width * 0.1)),
-      Math.max(32, Math.round(bitmap.height * 0.1))
+      bitmap,
+      Math.max(32, Math.round(origW * 0.1)),
+      Math.max(32, Math.round(origH * 0.1)),
+      "#ffffff"
     );
     bestBlob = await canvasToBlob(canvas, outputFormat, minQuality);
   }
+
+  bitmap.close();
 
   const baseName = file.name.replace(/\.[^.]+$/, "");
   return {

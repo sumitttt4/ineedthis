@@ -28,13 +28,153 @@ interface VideoResult {
   error?: string;
 }
 
-const COBALT_INSTANCES = [
-  "https://api.cobalt.tools",
-  "https://cobalt-api.kwiatekm.pl",
-  "https://apicobalt.girlskissing.top",
-  "https://cobalt.clxxped.lol",
-  "https://api.wuk.sh",
-];
+const EXTRA_COBALT = process.env.COBALT_API_URL ? [process.env.COBALT_API_URL.replace(/\/+$/, "")] : [];
+
+function extractYouTubeId(raw: string): string | null {
+  try {
+    const u = new URL(raw);
+    const host = u.hostname.replace(/^(www\.|m\.|music\.)/, "");
+    if (host === "youtu.be") {
+      const id = u.pathname.split("/").filter(Boolean)[0];
+      return id && /^[\w-]{11}$/.test(id) ? id : null;
+    }
+    if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      const v = u.searchParams.get("v");
+      if (v && /^[\w-]{11}$/.test(v)) return v;
+      const segs = u.pathname.split("/").filter(Boolean);
+      if (segs.length >= 2 && ["shorts", "embed", "live", "v"].includes(segs[0]) && /^[\w-]{11}$/.test(segs[1])) {
+        return segs[1];
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+// Helper: Resolve YouTube videos & audio via Innertube player API
+async function resolveYouTube(
+  url: string,
+  quality: string = "1080",
+  audioOnly: boolean = false
+): Promise<VideoResult | null> {
+  const videoId = extractYouTubeId(url);
+  if (!videoId) return null;
+
+  try {
+    const res = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; Quest 3 Build/SQ3A.220605.009.A1) gzip",
+      },
+      body: JSON.stringify({
+        videoId,
+        context: {
+          client: {
+            clientName: "ANDROID_VR",
+            clientVersion: "1.60.19",
+            deviceMake: "Oculus",
+            deviceModel: "Quest 3",
+            androidSdkVersion: 32,
+            osName: "Android",
+            osVersion: "12L",
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.playabilityStatus?.status !== "OK" || !data?.streamingData) return null;
+
+    type YtFmt = { itag?: number; url?: string; mimeType?: string; qualityLabel?: string; height?: number; bitrate?: number };
+    const formats: YtFmt[] = (data.streamingData.formats || []).filter((f: YtFmt) => f.url && f.mimeType?.includes("video/mp4"));
+    const audioFormats: YtFmt[] = (data.streamingData.adaptiveFormats || [])
+      .filter((f: YtFmt) => f.url && f.mimeType?.startsWith("audio/"))
+      .sort((a: YtFmt, b: YtFmt) => {
+        const aMp4 = a.mimeType?.includes("audio/mp4") ? 1 : 0;
+        const bMp4 = b.mimeType?.includes("audio/mp4") ? 1 : 0;
+        if (aMp4 !== bMp4) return bMp4 - aMp4;
+        return (b.bitrate || 0) - (a.bitrate || 0);
+      });
+
+    const targetH = quality === "max" ? 9999 : parseInt(quality, 10) || 1080;
+    const sortedVideo = [...formats].sort((a, b) => (b.height || 0) - (a.height || 0));
+    const bestVideo = sortedVideo.find((f) => (f.height || 0) <= targetH) ?? sortedVideo[0];
+    const bestAudio = audioFormats[0];
+
+    const primary = audioOnly ? (bestAudio ?? bestVideo) : (bestVideo ?? bestAudio);
+    if (!primary?.url) return null;
+
+    const details = data.videoDetails || {};
+    const thumbs = details.thumbnail?.thumbnails || [];
+    const variants: Array<{ quality: string; url: string }> = [
+      ...sortedVideo.map((f) => ({ quality: f.qualityLabel || "MP4", url: f.url! })),
+      ...(bestAudio?.url ? [{ quality: bestAudio.mimeType?.includes("audio/mp4") ? "Audio (M4A)" : "Audio (WebM)", url: bestAudio.url }] : []),
+    ];
+
+    return {
+      success: true,
+      title: details.title || "YouTube Video",
+      url: primary.url,
+      thumbnail: thumbs[thumbs.length - 1]?.url,
+      author: details.author,
+      platform: "YouTube",
+      format: audioOnly ? (bestAudio?.mimeType?.includes("audio/mp4") ? "m4a" : "webm") : "mp4",
+      duration: details.lengthSeconds ? Number(details.lengthSeconds) : undefined,
+      variants,
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Helper: Resolve Reddit hosted videos via JSON endpoint
+async function resolveReddit(url: string): Promise<VideoResult | null> {
+  if (!/(?:reddit\.com|redd\.it)/i.test(url)) return null;
+  try {
+    let target = new URL(url);
+    if (/redd\.it$/i.test(target.hostname) || /\/s\//.test(target.pathname)) {
+      const hop = await safeFetch(url, {
+        method: "GET",
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" },
+        timeoutMs: 7000,
+      });
+      target = new URL(hop.url);
+    }
+    if (!/reddit\.com$/i.test(target.hostname)) return null;
+    const jsonUrl = `https://old.reddit.com${target.pathname.replace(/\/+$/, "")}/.json?raw_json=1`;
+    const res = await fetch(jsonUrl, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const listings = await res.json();
+    const post = listings?.[0]?.data?.children?.[0]?.data;
+    if (!post) return null;
+
+    const media = post.secure_media?.reddit_video || post.crosspost_parent_list?.[0]?.secure_media?.reddit_video;
+    const videoUrl = media?.fallback_url;
+    if (!videoUrl) return null;
+
+    return {
+      success: true,
+      title: post.title ? String(post.title).slice(0, 100) : "Reddit Video",
+      url: videoUrl,
+      thumbnail: post.thumbnail && post.thumbnail.startsWith("http") ? post.thumbnail : undefined,
+      author: post.author ? `u/${post.author}` : "Reddit",
+      platform: "Reddit",
+      format: "mp4",
+      duration: media?.duration,
+    };
+  } catch {
+    return null;
+  }
+}
 
 // Helper: Resolve Twitter / X videos directly
 async function resolveTwitter(url: string): Promise<VideoResult | null> {
@@ -126,38 +266,37 @@ async function resolveTikTok(url: string): Promise<VideoResult | null> {
   }
 }
 
-// Helper: Resolve via Cobalt multi-instance fallback (YouTube, Reddit, Instagram, etc.)
+// Helper: Resolve via Cobalt instance (v10+ schema; configured via COBALT_API_URL / COBALT_API_KEY)
 async function resolveCobalt(
   url: string,
   quality: string = "1080",
   audioOnly: boolean = false
 ): Promise<VideoResult | null> {
+  if (EXTRA_COBALT.length === 0) return null;
   const payload = {
     url,
-    vQuality: quality,
-    isAudioOnly: audioOnly,
-    aFormat: "mp3",
+    videoQuality: quality,
+    audioFormat: "mp3",
     filenameStyle: "pretty",
     downloadMode: audioOnly ? "audio" : "auto",
   };
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+    "User-Agent": "INeedThis/1.0",
+  };
+  if (process.env.COBALT_API_KEY) {
+    headers.Authorization = `Api-Key ${process.env.COBALT_API_KEY}`;
+  }
 
-  for (const instance of COBALT_INSTANCES) {
+  for (const instance of EXTRA_COBALT) {
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 7000);
-
       const res = await fetch(`${instance}`, {
         method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          "User-Agent": "FileStudio/1.0",
-        },
+        headers,
         body: JSON.stringify(payload),
-        signal: controller.signal,
+        signal: AbortSignal.timeout(8000),
       });
-
-      clearTimeout(timeoutId);
 
       if (!res.ok) continue;
       const data = await res.json();
@@ -225,18 +364,27 @@ export async function POST(req: NextRequest) {
     const trimmedUrl = (await assertPublicUrl(url.trim())).toString();
 
     // 1. Direct Video / Media URL
-    if (/\.(mp4|webm|mov|mkv|m4v|mp3|wav|ogg)(\?.*)?$/i.test(trimmedUrl)) {
+    const directExt = trimmedUrl.match(/\.(mp4|webm|mov|mkv|m4v|mp3|wav|ogg|m4a)(\?.*)?$/i);
+    if (directExt) {
       const filename = trimmedUrl.split("/").pop()?.split("?")[0] || "video.mp4";
       return NextResponse.json({
         success: true,
         title: decodeURIComponent(filename),
         url: trimmedUrl,
         platform: "Direct Video",
-        format: trimmedUrl.endsWith(".mp3") ? "mp3" : "mp4",
+        format: directExt[1].toLowerCase(),
       });
     }
 
-    // 2. Twitter / X
+    // 2. YouTube
+    if (extractYouTubeId(trimmedUrl)) {
+      const ytResult = await resolveYouTube(trimmedUrl, quality, isAudioOnly);
+      if (ytResult) {
+        return NextResponse.json(ytResult);
+      }
+    }
+
+    // 3. Twitter / X
     if (/(?:twitter\.com|x\.com)/i.test(trimmedUrl)) {
       const twitterResult = await resolveTwitter(trimmedUrl);
       if (twitterResult) {
@@ -244,7 +392,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. TikTok
+    // 4. TikTok
     if (/tiktok\.com/i.test(trimmedUrl)) {
       const tiktokResult = await resolveTikTok(trimmedUrl);
       if (tiktokResult) {
@@ -252,7 +400,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 4. Cobalt Multi-Provider (YouTube, Instagram, Reddit, Vimeo, SoundCloud, etc.)
+    // 5. Reddit
+    if (/(?:reddit\.com|redd\.it)/i.test(trimmedUrl)) {
+      const redditResult = await resolveReddit(trimmedUrl);
+      if (redditResult) {
+        return NextResponse.json(redditResult);
+      }
+    }
+
+    // 6. Optional self-hosted Cobalt instance (COBALT_API_URL)
     const cobaltResult = await resolveCobalt(trimmedUrl, quality, isAudioOnly);
     if (cobaltResult) {
       return NextResponse.json(cobaltResult);

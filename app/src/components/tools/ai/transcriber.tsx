@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Button from "@/components/_ui/button";
 import { formatBytes } from "@/lib/utils";
 import type { Cue } from "@/engines/ai/transcribe";
+import { useLanguage } from "@/components/i18n-provider";
 
 const LANGUAGES: Array<[string, string]> = [
   ["", "Detect automatically"],
@@ -40,6 +41,7 @@ function save(text: string, name: string, type: string) {
 }
 
 export default function Transcriber({ mode, initialFile }: { mode: "text" | "subtitles"; initialFile?: File }) {
+  const { t } = useLanguage();
   const [file, setFile] = useState<File | null>(initialFile ?? null);
   // A file handed over from another tool ("Continue with") arrives after mount.
   const [seenInitial, setSeenInitial] = useState(initialFile);
@@ -142,50 +144,50 @@ export default function Transcriber({ mode, initialFile }: { mode: "text" | "sub
         className="flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 border-dashed border-border bg-secondary/40 p-6 text-center outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/50"
       >
         <input ref={inputRef} type="file" accept="audio/*,video/*,.mkv,.mov,.m4a,.opus" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
-        <p className="text-[14px] font-semibold">{file ? file.name : "Drop an audio or video file, or click to choose"}</p>
+        <p className="text-[14px] font-semibold">{file ? file.name : t("transcribe.dropPrompt")}</p>
         <p className="text-[12px] text-muted-foreground">
-          {file ? formatBytes(file.size) : "MP3, WAV, M4A, MP4, MOV, WebM… processed on your device"}
+          {file ? formatBytes(file.size) : t("transcribe.formats")}
         </p>
       </div>
 
       {/* Options */}
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-[12px] font-medium text-muted-foreground">
-          Spoken language
+          {t("transcribe.spokenLang")}
           <select value={language} onChange={(e) => setLanguage(e.target.value)} className={field} disabled={state === "working"}>
             {LANGUAGES.map(([v, l]) => (
               <option key={v} value={v}>
-                {l}
+                {v === "" ? t("transcribe.autoDetect") : l}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-[12px] font-medium text-muted-foreground">
-          Output
+          {t("transcribe.output")}
           <select value={task} onChange={(e) => setTask(e.target.value as "transcribe" | "translate")} className={field} disabled={state === "working"}>
-            <option value="transcribe">Same language</option>
-            <option value="translate">Translate to English</option>
+            <option value="transcribe">{t("transcribe.sameLang")}</option>
+            <option value="translate">{t("transcribe.translateEn")}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-[12px] font-medium text-muted-foreground">
-          Accuracy
+          {t("transcribe.accuracy")}
           <select value={model} onChange={(e) => setModel(e.target.value as "tiny" | "base")} className={field} disabled={state === "working"}>
-            <option value="base">Accurate · 77 MB model</option>
-            <option value="tiny">Fast · 41 MB model</option>
+            <option value="base">{t("transcribe.accurateModel")}</option>
+            <option value="tiny">{t("transcribe.fastModel")}</option>
           </select>
         </label>
       </div>
       <p className="-mt-1 text-[12px] text-muted-foreground">
-        The speech model downloads once and is cached. Your recording never leaves this device.
+        {t("transcribe.modelNote")}
       </p>
 
       {/* Action / progress */}
       {state === "working" ? (
         <div role="status" aria-live="polite" className="flex flex-col gap-2 rounded-xl border border-border bg-secondary/50 p-4">
           <div className="flex items-center justify-between gap-3 text-[12px]">
-            <span className="font-medium text-foreground">{progress.message || "Starting…"}</span>
+            <span className="font-medium text-foreground">{progress.message || t("transcribe.starting")}</span>
             <Button size="xs" variant="ghost" onClick={() => abort.current?.abort()}>
-              Cancel
+              {t("common.cancel")}
             </Button>
           </div>
           <div role="progressbar" aria-label="Transcription progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent >= 0 ? progress.percent : undefined} className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
@@ -197,7 +199,7 @@ export default function Transcriber({ mode, initialFile }: { mode: "text" | "sub
         </div>
       ) : (
         <Button variant="primary" onClick={start} disabled={!file}>
-          {state === "done" ? "Run again" : mode === "subtitles" ? "Generate subtitles" : "Transcribe"}
+          {state === "done" ? t("common.runAgain") : mode === "subtitles" ? t("transcribe.startSubtitles") : t("transcribe.startText")}
         </Button>
       )}
       {error && (
@@ -217,11 +219,11 @@ export default function Transcriber({ mode, initialFile }: { mode: "text" | "sub
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[12px] text-muted-foreground tabular-nums">
-              {cues.length} subtitle lines · {segments.reduce((n, s) => n + s.text.split(/\s+/).length, 0)} words
+              {cues.length} subtitle lines · {segments.reduce((n, s) => n + s.text.trim().split(/\s+/).filter(Boolean).length, 0)} words
             </span>
             <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
               <input type="checkbox" checked={withTimes} onChange={(e) => setWithTimes(e.target.checked)} className="accent-[var(--primary)]" />
-              Show timestamps
+              {t("transcribe.showTimes")}
             </label>
           </div>
           <textarea readOnly value={plain} rows={10} aria-label="Transcript" className="rounded-lg border border-input bg-background px-3 py-2 text-[13px] leading-relaxed text-foreground" />
@@ -235,16 +237,16 @@ export default function Transcriber({ mode, initialFile }: { mode: "text" | "sub
                 setTimeout(() => setCopied(false), 1200);
               }}
             >
-              {copied ? "Copied" : "Copy text"}
+              {copied ? t("common.copied") : t("transcribe.copyText")}
             </Button>
             <Button size="sm" variant={mode === "text" ? "primary" : "secondary"} onClick={() => save(plain, `${base}.txt`, "text/plain;charset=utf-8")}>
-              Download .txt
+              {t("transcribe.dlTxt")}
             </Button>
             <Button size="sm" variant={mode === "subtitles" ? "primary" : "secondary"} disabled={!fmt} onClick={() => fmt && save(fmt.toSrt(cues), `${base}.srt`, "application/x-subrip;charset=utf-8")}>
-              Download .srt
+              {t("transcribe.dlSrt")}
             </Button>
             <Button size="sm" variant="secondary" disabled={!fmt} onClick={() => fmt && save(fmt.toVtt(cues), `${base}.vtt`, "text/vtt;charset=utf-8")}>
-              Download .vtt
+              {t("transcribe.dlVtt")}
             </Button>
           </div>
         </div>

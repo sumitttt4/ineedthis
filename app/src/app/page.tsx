@@ -14,6 +14,7 @@ import ToolCard from "@/components/tools/tool-card";
 import ToolModal from "@/components/tools/tool-modal";
 import Toaster from "@/components/_ui/toaster";
 import Button from "@/components/_ui/button";
+import { useLanguage } from "@/components/i18n-provider";
 import {
   TOOLS,
   type ToolCategory,
@@ -42,6 +43,7 @@ function isTypingTarget(el: EventTarget | null): boolean {
 }
 
 function Home() {
+  const { t, toolText } = useLanguage();
   const router = useRouter();
   // The home page is always "All tools"; categories live on their own URLs (/pdf-tools, …)
   // so the address bar, the heading and the back button always agree.
@@ -81,13 +83,17 @@ function Home() {
   const filteredTools = useMemo(() => {
     const q = query.toLowerCase();
     if (!q) return TOOLS;
-    return TOOLS.filter(
-      (tool) =>
+    return TOOLS.filter((tool) => {
+      const localized = toolText(tool);
+      return (
         tool.name.toLowerCase().includes(q) ||
         tool.description.toLowerCase().includes(q) ||
+        localized.name.toLowerCase().includes(q) ||
+        localized.description.toLowerCase().includes(q) ||
         tool.formats.some((f) => f.toLowerCase().includes(q))
-    );
-  }, [query]);
+      );
+    });
+  }, [query, toolText]);
 
   const handleOpenTool = (tool: ToolDefinition, files?: File[]) => {
     setSelectedTool(tool);
@@ -114,7 +120,7 @@ function Home() {
         href="#main"
         className="skip-link rounded-lg bg-primary px-3 py-2 text-[13px] font-semibold text-primary-foreground"
       >
-        Skip to content
+        {t("common.skipToContent")}
       </a>
       <AppSidebar
         activeCategory="all"
@@ -153,7 +159,7 @@ function Home() {
                 {/* Mobile search (header search is md+) */}
                 <div className="relative md:hidden">
                   <label htmlFor="mobile-search" className="sr-only">
-                    Search tools
+                    {t("common.searchTools")}
                   </label>
                   <SearchIcon
                     className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -165,7 +171,7 @@ function Home() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={`Search ${TOOLS.length} tools`}
+                    placeholder={t("common.searchCountPlaceholder", { count: TOOLS.length })}
                     className="h-11 w-full rounded-xl border border-input bg-secondary/80 pl-9 pr-3 text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus:bg-background focus:ring-2 focus:ring-primary/40"
                   />
                 </div>
@@ -184,19 +190,19 @@ function Home() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
                   <div className="flex items-center gap-2">
                     <h2 className="text-[14px] font-semibold text-foreground">
-                      Search results
+                      {t("home.searchResults")}
                     </h2>
                     <span className="bg-secondary text-muted-foreground border border-border rounded-full px-2 py-0.5 text-[11px] tabular-nums font-semibold">
-                      {filteredTools.length} {filteredTools.length === 1 ? "tool" : "tools"}
+                      {filteredTools.length} {filteredTools.length === 1 ? t("home.toolSingular") : t("home.toolPlural")}
                     </span>
                     <span className="max-w-[16rem] truncate bg-secondary text-muted-foreground border border-border rounded-full px-2.5 py-0.5 text-[11px] font-medium">
-                      Filtered by &quot;{query}&quot;
+                      {t("home.filteredBy", { query })}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
                     <ShieldCheckIcon className="size-3.5 text-success" aria-hidden="true" />
-                    <span>Only the video downloader touches a server</span>
+                    <span>{t("home.serverNote")}</span>
                   </div>
                 </div>
 
@@ -210,17 +216,17 @@ function Home() {
                 ) : (
                   <div role="status" className="border-border bg-card/40 rounded-2xl border p-12 text-center flex flex-col items-center justify-center gap-3">
                     <p className="text-[15px] font-medium text-foreground">
-                      No tools match &quot;{query}&quot;
+                      {t("home.noToolsMatch", { query })}
                     </p>
                     <p className="text-[13px] text-muted-foreground">
-                      Try searching for PDF, HEIC, GIF, Video, EXIF, or Checksum.
+                      {t("home.noToolsHint")}
                     </p>
                     <Button
                       variant="secondary"
                       size="sm"
                       onClick={() => setSearchQuery("")}
                     >
-                      Clear search
+                      {t("home.clearSearch")}
                     </Button>
                   </div>
                 )}
@@ -232,11 +238,11 @@ function Home() {
                   <div className="flex items-center gap-2">
                     <ShieldCheckIcon className="size-4 text-emerald-500 shrink-0" />
                     <span>
-                      © {new Date().getFullYear()} Sumit Sharma · Free to use ·{" "}
+                      {t("footer.copyright", { year: new Date().getFullYear() })}{" "}
                       <FeatureRequest
                         trigger={(open) => (
                           <button type="button" onClick={open} className="font-medium text-foreground underline-offset-4 hover:underline">
-                            Request a feature
+                            {t("sidebar.requestFeature")}
                           </button>
                         )}
                       />
@@ -246,9 +252,9 @@ function Home() {
                   <div className="flex flex-wrap items-center gap-3">
                     <nav aria-label="Legal" className="flex items-center gap-3">
                       <Link href="/guides" className="hover:text-foreground">Guides</Link>
-                      <Link href="/about" className="hover:text-foreground">About</Link>
-                      <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
-                      <Link href="/terms" className="hover:text-foreground">Terms</Link>
+                      <Link href="/about" className="hover:text-foreground">{t("footer.about")}</Link>
+                      <Link href="/privacy" className="hover:text-foreground">{t("footer.privacy")}</Link>
+                      <Link href="/terms" className="hover:text-foreground">{t("footer.terms")}</Link>
                     </nav>
                     <span className="text-border" aria-hidden="true">•</span>
                     <PwaInstallButton />
@@ -256,7 +262,7 @@ function Home() {
                     <span className="text-border" aria-hidden="true">•</span>
 
                     <span className="flex items-center gap-1.5">
-                      Made by{" "}
+                      {t("footer.madeBy")}{" "}
                       <a
                         href="https://sumitsharma.pro"
                         target="_blank"
