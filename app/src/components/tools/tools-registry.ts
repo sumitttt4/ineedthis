@@ -301,6 +301,42 @@ const BASE_TOOLS: ToolDefinition[] = [
     formats: ["PDF"],
     action: "pdf-repair",
   },
+  {
+    id: "scan-to-pdf",
+    name: "Scan to PDF",
+    description: "Photograph pages with your phone, straighten them by dragging the corners, and save a clean scanned PDF.",
+    category: "pdf",
+    icon: FilePdfIcon,
+    formats: ["JPG", "PNG", "HEIC"],
+    action: "scan-to-pdf",
+  },
+  {
+    id: "pdf-ocr",
+    name: "OCR PDF",
+    description: "Turn a scanned PDF or a photo of a page into a searchable PDF and copyable text, in English, Hindi and more.",
+    category: "pdf",
+    icon: FilePdfIcon,
+    formats: ["PDF", "JPG", "PNG"],
+    action: "pdf-ocr",
+  },
+  {
+    id: "pdf-fill-form",
+    name: "Fill PDF Form",
+    description: "Fill in a PDF form's text boxes, ticks and drop-downs, then download it filled or locked.",
+    category: "pdf",
+    icon: FilePdfIcon,
+    formats: ["PDF"],
+    action: "pdf-fill-form",
+  },
+  {
+    id: "pdf-to-excel",
+    name: "PDF to Excel",
+    description: "Pull tables out of a PDF into an Excel sheet or CSV, with numbers you can add up.",
+    category: "pdf",
+    icon: FilePdfIcon,
+    formats: ["PDF"],
+    action: "pdf-to-excel",
+  },
 
   // Image Lab
   {

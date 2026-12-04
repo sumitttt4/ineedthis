@@ -112,15 +112,19 @@ function DrawPad({ ink, onChange }: { ink: string; onChange: (c: HTMLCanvasEleme
   const last = useRef<[number, number, number] | null>(null);
   const empty = useRef(true);
 
-  useEffect(() => {
+  /** Match the pad's pixel shape to its shape on screen (taller on phones) so strokes aren't stretched. */
+  const fit = () => {
     const c = ref.current!;
+    const r = c.getBoundingClientRect();
     c.width = 1200;
-    c.height = 400;
-  }, []);
+    c.height = Math.round(1200 * (r.height && r.width ? r.height / r.width : 1 / 3));
+  };
+  useEffect(fit, []);
 
   const point = (e: React.PointerEvent): [number, number, number] => {
-    const r = ref.current!.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * 1200, ((e.clientY - r.top) / r.height) * 400, e.pressure || 0.5];
+    const c = ref.current!;
+    const r = c.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height, e.pressure || 0.5];
   };
 
   const line = (a: [number, number, number], b: [number, number, number]) => {
@@ -156,9 +160,11 @@ function DrawPad({ ink, onChange }: { ink: string; onChange: (c: HTMLCanvasEleme
           ref={ref}
           aria-label="Signature drawing pad. Draw with your mouse, finger or stylus."
           role="img"
-          className="block aspect-[3/1] w-full touch-none cursor-crosshair rounded-xl"
+          className="block aspect-[2/1] w-full touch-none cursor-crosshair rounded-xl sm:aspect-[3/1]"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
+            // It may have been hidden (zero size) when it mounted.
+            if (empty.current) fit();
             last.current = point(e);
             const p = last.current;
             line(p, [p[0] + 0.1, p[1] + 0.1, p[2]]);

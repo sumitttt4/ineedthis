@@ -31,6 +31,10 @@ const SLUGS: Record<string, string> = {
   "pdf-metadata": "pdf-metadata-remover",
   "pdf-compare": "compare-pdf",
   "pdf-repair": "repair-pdf",
+  "scan-to-pdf": "scan-to-pdf",
+  "pdf-ocr": "ocr-pdf",
+  "pdf-fill-form": "fill-pdf-form",
+  "pdf-to-excel": "pdf-to-excel",
   "image-heic": "heic-to-jpg",
   "image-compress-kb": "compress-image",
   "image-exif": "remove-exif-data",
@@ -199,7 +203,7 @@ const ADJUST_THEN_RUN = new Set([
   "image-crop", "image-text", "image-colors", "screenshot-beautify", "pdf-organize", "video-speed",
   "video-rotate", "audio-trim", "image-bg-remove", "image-passport", "image-compress-kb", "video-compress-mb",
   "pdf-rotate", "image-redact", "video-frames", "pdf-page-numbers", "pdf-delete-pages", "pdf-extract-pages",
-  "pdf-crop", "pdf-colours", "pdf-metadata",
+  "pdf-crop", "pdf-colours", "pdf-metadata", "pdf-ocr", "pdf-to-excel",
 ]);
 /** File tools with options that apply the moment a file is chosen, so set them first. */
 const OPTIONS_FIRST = new Set([
@@ -240,6 +244,20 @@ export function howItWorks(t: ToolDefinition, presetNote?: string): string[] {
       "Open the PDF you need to sign. It stays on your device.",
       "Make your signature: type it in a normal or handwriting style, draw it, or upload a photo. Add initials, your name, the date or a check mark the same way.",
       "Click to place each one, drag to move, pull the corner to resize, then download the signed PDF.",
+    ];
+  }
+  if (t.id === "scan-to-pdf") {
+    return [
+      "Tap Take a photo to use your phone camera, or choose photos you already took. Add as many pages as you need.",
+      "The page edges are found for you. Drag the four corner dots to fine-tune, then pick a look: Document, Colour, Grey or Original.",
+      "Reorder or rotate pages, then download one PDF. Photos never leave your phone.",
+    ];
+  }
+  if (t.id === "pdf-fill-form") {
+    return [
+      "Open a PDF form. Its fields are found and listed for you.",
+      "Type in each box, tick the boxes and pick from the lists. Tap a highlighted field on the page to jump to it.",
+      "Download the filled PDF. Turn on Lock fields if the answers shouldn't be changed.",
     ];
   }
   if (t.id === "pdf-compare") {

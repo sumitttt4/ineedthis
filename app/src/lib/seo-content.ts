@@ -127,6 +127,26 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     intro: "Fix a PDF that won't open or shows errors: a broken download, a truncated email attachment, or a file with a damaged index. The structure is rebuilt in your browser and the readable pages are saved to a new file.",
     uses: ["Open a PDF that says it's damaged", "Recover a download that was cut short", "Clean up a file that other tools refuse to process"],
   },
+  "scan-to-pdf": {
+    h1: "Scan to PDF with Your Phone Camera",
+    intro: "Turn your phone into a document scanner. Take photos of pages, straighten each one by dragging its corners, make it look like a clean scan, and save every page as one PDF. Nothing is uploaded.",
+    uses: ["Scan a signed form to send back", "Save receipts and bills as one PDF", "Digitise handwritten notes or a printed letter"],
+  },
+  "pdf-ocr": {
+    h1: "OCR PDF: Make Scanned PDFs Searchable",
+    intro: "Recognise the text in a scanned PDF or a photo of a page. You get a searchable PDF that looks exactly the same but lets you select, search and copy the words, and a plain text file. English, Hindi, Spanish, French, German and Portuguese.",
+    uses: ["Search inside a scanned contract or book", "Copy text out of a photo of a document", "Make old scans readable by screen readers"],
+  },
+  "pdf-fill-form": {
+    h1: "Fill PDF Form Online",
+    intro: "Fill in the boxes of a PDF form on your phone or computer: text, check boxes, choices and drop-downs. Save it filled in, or lock the answers so they can't be changed. The form never leaves your device.",
+    uses: ["Complete an application form without printing it", "Fill a government or bank form on your phone", "Lock answers before sending a form back"],
+  },
+  "pdf-to-excel": {
+    h1: "PDF to Excel Converter",
+    intro: "Get tables out of a PDF and into a spreadsheet. Rows and columns are rebuilt from where the text sits on each page, and numbers become real numbers you can sum. Save as Excel or CSV.",
+    uses: ["Turn a bank statement into a spreadsheet", "Pull a price list or report table into Excel", "Get invoice line items as CSV"],
+  },
   "pdf-flatten": {
     h1: "Flatten PDF",
     intro: "Lock filled-in form fields into the page so the answers can't be changed and show up in every viewer.",

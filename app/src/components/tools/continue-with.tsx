@@ -19,8 +19,8 @@ type Kind = ReturnType<typeof kindOf>;
 
 /** What each kind of file is most often turned into next, most useful first. */
 const NEXT_STEPS: Record<Kind, string[]> = {
-  pdf: ["pdf-sign", "pdf-editor", "pdf-compress", "pdf-merge", "pdf-page-numbers", "pdf-rotate", "pdf-redact", "pdf-watermark", "pdf-organize", "pdf-delete-pages", "pdf-extract-pages", "pdf-split", "pdf-crop", "pdf-metadata", "pdf-colours", "pdf-to-docx", "pdf-to-img", "pdf-flatten", "pdf-to-text", "pdf-unlock", "pdf-to-pptx", "pdf-compare", "p2p-transfer"],
-  image: ["screenshot-editor", "photo-editor", "image-bg-remove", "image-redact", "image-passport", "image-compress-kb", "image-resize", "image-crop", "image-convert", "images-to-pdf", "image-exif", "image-text", "screenshot-beautify", "image-colors", "image-favicon", "p2p-transfer"],
+  pdf: ["pdf-sign", "pdf-editor", "pdf-fill-form", "pdf-compress", "pdf-merge", "pdf-page-numbers", "pdf-rotate", "pdf-redact", "pdf-watermark", "pdf-organize", "pdf-delete-pages", "pdf-extract-pages", "pdf-split", "pdf-crop", "pdf-metadata", "pdf-colours", "pdf-to-docx", "pdf-to-img", "pdf-flatten", "pdf-to-text", "pdf-ocr", "pdf-to-excel", "pdf-unlock", "pdf-to-pptx", "pdf-compare", "p2p-transfer"],
+  image: ["screenshot-editor", "photo-editor", "image-bg-remove", "image-redact", "image-passport", "image-compress-kb", "image-resize", "image-crop", "image-convert", "images-to-pdf", "scan-to-pdf", "pdf-ocr", "image-exif", "image-text", "screenshot-beautify", "image-colors", "image-favicon", "p2p-transfer"],
   video: ["video-compress-mb", "video-trim", "video-to-gif", "audio-extract-convert", "video-mute", "auto-subtitles", "video-speed", "video-rotate", "video-frames", "video-to-mp4", "transcribe-audio", "p2p-transfer"],
   audio: ["audio-trim", "audio-booster", "transcribe-audio", "audio-extract-convert", "auto-subtitles", "p2p-transfer"],
   doc: ["docx-to-pdf", "archive-zip", "p2p-transfer"],

@@ -12,6 +12,7 @@ import Button from "@/components/_ui/button";
 import type { TaskProgress, TaskResult, BatchTaskResult } from "@/lib/types";
 import { MORE_FILE_TOOLS } from "./file-tools-more";
 import { PDF_ESSENTIALS } from "./pdf-essentials";
+import { PDF_MORE } from "./pdf-more";
 
 export type ExtraOpts = Record<string, unknown>;
 export interface ExtraOptionsProps {
@@ -903,6 +904,7 @@ const imageBgRemove: ExtraTool = {
 export const EXTRA_TOOLS: Record<string, ExtraTool> = {
   ...MORE_FILE_TOOLS,
   ...PDF_ESSENTIALS,
+  ...PDF_MORE,
   "images-to-pdf": imagesToPdfTool,
   "pdf-organize": pdfOrganize,
   "pdf-flatten": pdfFlatten,

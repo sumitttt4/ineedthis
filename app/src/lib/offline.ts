@@ -53,6 +53,8 @@ const EXTRA: Record<string, Loader[]> = {
   "docx-to-pdf": [() => import("mammoth"), () => import("@/engines/pdf/document-engine")],
   "pdf-to-docx": [() => import("jszip"), () => import("@/engines/pdf/document-engine")],
   "xlsx-to-pdf": [() => import("xlsx"), () => import("@/engines/pdf/document-engine")],
+  "pdf-to-excel": [() => import("xlsx")],
+  "pdf-ocr": [() => import("tesseract.js")],
   "md-to-pdf": [() => import("marked"), () => import("@/engines/pdf/document-engine")],
   "pdf-to-pptx": [() => import("pptxgenjs"), () => import("@/engines/pdf/document-engine")],
   "image-heic": [() => import("libheif-js")],

@@ -6,7 +6,14 @@ const CACHE = `ineedthis-${VERSION}`;
 const SHELL = ["/", "/offline", "/manifest.webmanifest", "/icon.svg"];
 
 // Version-pinned runtimes on jsDelivr: immutable, so cache them forever.
-const CDN_PREFIXES = ["/npm/@ffmpeg/core@", "/npm/onnxruntime-web@", "/npm/@huggingface/transformers@"];
+const CDN_PREFIXES = [
+  "/npm/@ffmpeg/core@",
+  "/npm/onnxruntime-web@",
+  "/npm/@huggingface/transformers@",
+  "/npm/tesseract.js@",
+  "/npm/tesseract.js-core@",
+  "/npm/@tesseract.js-data/",
+];
 const isPinnedCdn = (url) =>
   url.hostname === "cdn.jsdelivr.net" && CDN_PREFIXES.some((p) => url.pathname.startsWith(p));
 

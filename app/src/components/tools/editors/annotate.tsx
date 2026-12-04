@@ -202,9 +202,10 @@ function hit(s: Shape, px: number, py: number, pad: number) {
   return px >= b.x - pad && px <= b.x + b.w + pad && py >= b.y - pad && py <= b.y + b.h + pad;
 }
 
-/** Corner-handle radius as a fraction of the canvas width: about 11 CSS pixels whatever the zoom. */
+/** Corner-handle radius as a fraction of the canvas width: about 11 CSS pixels (16 for fingers) whatever the zoom. */
 function handleRadius(c: HTMLCanvasElement) {
-  return 11 / (c.getBoundingClientRect().width || c.width || 1);
+  const px = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 16 : 11;
+  return px / (c.getBoundingClientRect().width || c.width || 1);
 }
 
 /** Shapes that get a corner handle to resize them when selected. */
@@ -605,7 +606,8 @@ export function Stage({
       ref={canvasRef}
       role="img"
       aria-label={label}
-      className={`block h-auto max-w-full touch-none ${settings.tool === "select" ? "cursor-default" : "cursor-crosshair"}`}
+      // A finger only scrolls the page when it can't be drawing or dragging a mark.
+      className={`block h-auto max-w-full ${(settings.tool === "select" || settings.tool === "edittext") && !selected ? "touch-pan-y" : "touch-none"} ${settings.tool === "select" ? "cursor-default" : "cursor-crosshair"}`}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}

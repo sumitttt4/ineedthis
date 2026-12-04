@@ -83,12 +83,12 @@ export default function ToolPageShell({
             <Separator orientation="vertical" className="h-4 self-center" />
             <nav aria-label="Breadcrumb" className="min-w-0">
               <ol className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
-                <li>
+                <li className="shrink-0 whitespace-nowrap">
                   <Link href="/" className="hover:text-foreground">
                     All tools
                   </Link>
                 </li>
-                <li aria-hidden="true">/</li>
+                <li aria-hidden="true" className="shrink-0">/</li>
                 {tool ? (
                   <>
                     {showCategoryCrumb && (

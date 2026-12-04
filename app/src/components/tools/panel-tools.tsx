@@ -16,6 +16,8 @@ const editorLoading = () => <div className="h-72 animate-pulse rounded-xl bg-mut
 const PdfEditor = dynamic(() => import("./editors/pdf-editor"), { ssr: false, loading: editorLoading });
 const SignPdf = dynamic(() => import("./editors/sign-pdf"), { ssr: false, loading: editorLoading });
 const PdfCompare = dynamic(() => import("./editors/pdf-compare"), { ssr: false, loading: editorLoading });
+const PdfFillForm = dynamic(() => import("./editors/pdf-fill-form"), { ssr: false, loading: editorLoading });
+const ScanToPdf = dynamic(() => import("./editors/scan-to-pdf"), { ssr: false, loading: editorLoading });
 const ScreenshotEditor = dynamic(() => import("./editors/screenshot-editor"), { ssr: false, loading: editorLoading });
 const PhotoEditor = dynamic(() => import("./editors/photo-editor"), { ssr: false, loading: editorLoading });
 import { DEV_PANEL_TOOLS } from "./dev-tools";
@@ -912,7 +914,7 @@ const TranscribeText = ({ initialFiles }: { initialFiles?: File[] }) => <Transcr
 const SubtitleGenerator = ({ initialFiles }: { initialFiles?: File[] }) => <Transcriber mode="subtitles" initialFile={initialFiles?.[0]} />;
 
 /** Panels that need a wider dialog. */
-export const WIDE_TOOLS = new Set(["pdf-editor", "pdf-sign", "pdf-compare", "screenshot-editor", "photo-editor", "jwt-decoder", "text-cleaner", "markdown-to-html", "qr-studio", "text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles"]);
+export const WIDE_TOOLS = new Set(["pdf-editor", "pdf-sign", "pdf-compare", "pdf-fill-form", "screenshot-editor", "photo-editor", "jwt-decoder", "text-cleaner", "markdown-to-html", "qr-studio", "text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles"]);
 
 /** Panels may be handed files from the tray ("Continue with"); most ignore them. */
 export const PANEL_TOOLS: Record<string, React.ComponentType<{ initialFiles?: File[] }>> = {
@@ -920,6 +922,8 @@ export const PANEL_TOOLS: Record<string, React.ComponentType<{ initialFiles?: Fi
   "pdf-editor": PdfEditor,
   "pdf-sign": SignPdf,
   "pdf-compare": PdfCompare,
+  "pdf-fill-form": PdfFillForm,
+  "scan-to-pdf": ScanToPdf,
   "screenshot-editor": ScreenshotEditor,
   "photo-editor": PhotoEditor,
   ...DEV_PANEL_TOOLS,

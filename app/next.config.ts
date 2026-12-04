@@ -68,6 +68,13 @@ const ISOLATED_ROUTES = [
   "compress-video", "convert-to-mp4", "trim-video", "video-to-gif", "transcribe-audio-to-text",
   "subtitle-generator", "remove-background",
 ];
+/** OCR: tesseract.js worker, WebAssembly core and language data from jsDelivr at pinned versions. */
+const OCR_ROUTES = ["ocr-pdf"];
+const OCR_CDN = [
+  "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/",
+  "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/",
+  "https://cdn.jsdelivr.net/npm/@tesseract.js-data/",
+];
 const VIDEO_DOWNLOADER_ROUTE = "video-downloader";
 const P2P_ROUTE = "send-files-p2p";
 
@@ -117,7 +124,8 @@ const CSP_AI = csp({ connect: [...FFMPEG_CONNECT, ONNX_CDN, ...HF_HOSTS], script
 const CSP_VIDEO_DOWNLOADER = csp({ img: ["https:"] });
 const CSP_P2P = csp({ connect: p2pSignalOrigins() });
 /** The home page can open any tool in a dialog (drop a file → pick a tool), so it gets the union. */
-const CSP_HOME = csp({ connect: [...FFMPEG_CONNECT, ONNX_CDN, ...HF_HOSTS], script: [ONNX_CDN], img: ["https:"] });
+const CSP_OCR = csp({ connect: OCR_CDN, script: OCR_CDN });
+const CSP_HOME = csp({ connect: [...FFMPEG_CONNECT, ONNX_CDN, ...HF_HOSTS, ...OCR_CDN], script: [ONNX_CDN, ...OCR_CDN], img: ["https:"] });
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -159,6 +167,7 @@ const nextConfig: NextConfig = {
       { source: "/", headers: cspHeader(CSP_HOME) },
       { source: routeGroup(FFMPEG_ROUTES), headers: cspHeader(CSP_FFMPEG) },
       { source: routeGroup(AI_ROUTES), headers: cspHeader(CSP_AI) },
+      { source: routeGroup(OCR_ROUTES), headers: cspHeader(CSP_OCR) },
       { source: `/${VIDEO_DOWNLOADER_ROUTE}`, headers: cspHeader(CSP_VIDEO_DOWNLOADER) },
       { source: `/${P2P_ROUTE}`, headers: cspHeader(CSP_P2P) },
       {

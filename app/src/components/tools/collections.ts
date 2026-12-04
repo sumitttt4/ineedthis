@@ -11,6 +11,7 @@ export const EVERYDAY: Array<{ id: string; label: string }> = [
   { id: "pdf-editor", label: "Edit PDF" },
   { id: "pdf-sign", label: "Sign PDF" },
   { id: "images-to-pdf", label: "JPG to PDF" },
+  { id: "scan-to-pdf", label: "Scan to PDF" },
   { id: "image-heic", label: "HEIC to JPG" },
   { id: "image-compress-kb", label: "Compress image" },
   { id: "screenshot-editor", label: "Mark up screenshot" },

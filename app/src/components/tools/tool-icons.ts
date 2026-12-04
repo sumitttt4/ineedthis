@@ -7,7 +7,7 @@ import {
   ScreenShare, AudioLines, Captions, VolumeX, AudioWaveform, FastForward, RotateCw, Mic, FileArchive, ArrowLeftRight,
   Fingerprint, QrCode, WholeWord, CaseSensitive, Braces, Binary, Link, KeyRound, Clock, Diff, Send,
   KeySquare, Regex, Hash, Pilcrow, Link2, ListFilter, Contrast, FileCode2, RotateCcwSquare, ScanFace, Clapperboard,
-  FilePen, SquarePen, SlidersHorizontal, ListOrdered, FileMinus, FileStack, SunMoon, FileSearch, GitCompare, Wrench,
+  FilePen, SquarePen, SlidersHorizontal, ListOrdered, FileMinus, FileStack, SunMoon, FileSearch, GitCompare, Wrench, ScanLine, ScanText, ClipboardPen, Table2,
 } from "lucide-react";
 
 /**
@@ -27,6 +27,10 @@ export const TOOL_ICONS: Record<string, ComponentType<IconProps>> = {
   "pdf-metadata": FileSearch,
   "pdf-compare": GitCompare,
   "pdf-repair": Wrench,
+  "scan-to-pdf": ScanLine,
+  "pdf-ocr": ScanText,
+  "pdf-fill-form": ClipboardPen,
+  "pdf-to-excel": Table2,
   "image-redact": ScanFace,
   "video-frames": Clapperboard,
   "jwt-decoder": KeySquare,
