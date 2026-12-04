@@ -243,7 +243,7 @@ export function howItWorks(t: ToolDefinition, presetNote?: string): string[] {
     return [
       "Open the PDF you need to sign. It stays on your device.",
       "Make your signature: type it in a normal or handwriting style, draw it, or upload a photo. Add initials, your name, the date or a check mark the same way.",
-      "Click to place each one, drag to move, pull the corner to resize, then download the signed PDF.",
+      "Tap a highlighted “Sign here” box, or Fill all, or click anywhere to place. Add a stamp or company seal if you need one, then download, with a password if you like.",
     ];
   }
   if (t.id === "scan-to-pdf") {

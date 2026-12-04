@@ -122,7 +122,7 @@ export function rotate(src: HTMLCanvasElement, quarterTurns: number): HTMLCanvas
 }
 
 /** The paper's brightness at every pixel: a heavy blur that keeps lighting but loses the ink. */
-function background(src: HTMLCanvasElement): Uint8ClampedArray {
+export function background(src: HTMLCanvasElement): Uint8ClampedArray {
   const small = document.createElement("canvas");
   const k = 48 / Math.max(src.width, src.height);
   small.width = Math.max(2, Math.round(src.width * k));

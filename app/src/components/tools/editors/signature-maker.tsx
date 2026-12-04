@@ -21,7 +21,7 @@ import "@fontsource/yellowtail/latin-400.css";
 import "@fontsource/cedarville-cursive/latin-400.css";
 import "@fontsource/kalam/latin-400.css";
 import "@fontsource/kalam/devanagari-400.css";
-import { Eraser, ImageUp, PenLine, Type } from "lucide-react";
+import { Camera, Eraser, ImageUp, PenLine, Type } from "lucide-react";
 import Button from "@/components/_ui/button";
 import Dialog from "@/components/_ui/dialog";
 import { toast } from "@/components/_ui/toaster";
@@ -89,7 +89,7 @@ function trim(c: HTMLCanvasElement, pad = 8): HTMLCanvasElement | null {
 }
 
 /** Render typed text as a high-resolution signature. */
-export async function typedSignature(text: string, styleId: SignStyleId, ink: string): Promise<HTMLCanvasElement | null> {
+export async function typedSignature(text: string, styleId: SignStyleId, ink: string, slant = 0): Promise<HTMLCanvasElement | null> {
   const style = SIGN_STYLES.find((s) => s.id === styleId) ?? SIGN_STYLES[0];
   const px = 160;
   const spec = `${style.italic ? "italic " : ""}${style.weight} ${px}px ${style.font}`;
@@ -109,34 +109,92 @@ export async function typedSignature(text: string, styleId: SignStyleId, ink: st
   const up = Math.max(m.actualBoundingBoxAscent || 0, px);
   const down = Math.max(m.actualBoundingBoxDescent || 0, px * 0.4);
   const pad = px * 0.3;
-  c.width = Math.ceil(left + right + pad * 2);
+  // A forward lean: shear the text right by tan(slant) per unit of height above the baseline.
+  const k = Math.tan((slant * Math.PI) / 180);
+  const lean = Math.abs(k) * (up + down);
+  c.width = Math.ceil(left + right + pad * 2 + lean);
   c.height = Math.ceil(up + down + pad * 2);
   ctx.font = spec;
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = ink;
-  ctx.fillText(text, pad + left, pad + up);
+  // Room on the left for whatever the shear pushes left: descenders leaning forward, ascenders leaning back.
+  const bx = pad + left + (k > 0 ? k * down : -k * up), by = pad + up;
+  ctx.setTransform(1, 0, -k, 1, k * by, 0);
+  ctx.fillText(text, bx, by);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   return trim(c, 12);
 }
 
-/** A photo or scan of a signature: paper turns transparent, ink keeps its colour (or takes `ink`). */
+/**
+ * A photo or scan of a signature: the paper (even with shadows across it) turns transparent, ink
+ * keeps its colour (or takes `ink`), and dark blobs at the photo's edge, like a table, are removed.
+ */
 async function uploadedSignature(file: File, recolor: string | null): Promise<HTMLCanvasElement | null> {
-  const bmp = await createImageBitmap(file);
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
   const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * k);
   c.height = Math.round(bmp.height * k);
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close();
+  const { background } = await import("@/lib/scan");
+  const paper = background(c);
   const img = ctx.getImageData(0, 0, c.width, c.height);
   const d = img.data;
+  const W = c.width, H = c.height;
   const rgb = recolor ? [parseInt(recolor.slice(1, 3), 16), parseInt(recolor.slice(3, 5), 16), parseInt(recolor.slice(5, 7), 16)] : null;
-  for (let i = 0; i < d.length; i += 4) {
-    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    // Light paper → transparent; a soft ramp keeps the stroke edges smooth.
-    const alpha = Math.max(0, Math.min(1, (215 - lum) / 90));
-    d[i + 3] = Math.round(d[i + 3] * alpha);
+  for (let p = 0, i = 0; i < d.length; p++, i += 4) {
+    const bg = Math.max(60, paper[p]);
+    const r = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / bg;
+    // Lighting evened out: paper ≈ 1, ink well below. A soft ramp keeps stroke edges smooth.
+    const alpha = Math.max(0, Math.min(1, (0.8 - r) / 0.28));
+    // Faint tints (a blurred table edge, paper texture) aren't ink.
+    d[i + 3] = alpha < 0.22 ? 0 : Math.round(d[i + 3] * alpha);
     if (rgb) [d[i], d[i + 1], d[i + 2]] = rgb;
+    else
+      for (let j = 0; j < 3; j++) {
+        // Deepen the ink a little so a pale biro photo still reads as ink.
+        const v = d[i + j] / bg;
+        d[i + j] = Math.max(0, Math.min(255, (v - 0.12) * 255 * 0.8));
+      }
+  }
+  // Remove solid shapes touching the photo's edge (a table, a shadow, a finger): signatures are thin
+  // strokes, so anything that fills much of its own box isn't one.
+  const seen = new Uint8Array(W * H);
+  const stack: number[] = [];
+  const visit = (start: number) => {
+    if (seen[start] || d[start * 4 + 3] < 40) return;
+    const pix: number[] = [];
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    stack.push(start);
+    seen[start] = 1;
+    while (stack.length) {
+      const q = stack.pop()!;
+      pix.push(q);
+      const x = q % W, y = (q / W) | 0;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+      const nb = [x > 0 ? q - 1 : -1, x < W - 1 ? q + 1 : -1, y > 0 ? q - W : -1, y < H - 1 ? q + W : -1];
+      for (const n of nb) {
+        if (n >= 0 && !seen[n] && d[n * 4 + 3] >= 40) {
+          seen[n] = 1;
+          stack.push(n);
+        }
+      }
+    }
+    const density = pix.length / ((x1 - x0 + 1) * (y1 - y0 + 1));
+    if (density > 0.3 && pix.length > W * H * 0.002) for (const q of pix) d[q * 4 + 3] = 0;
+  };
+  for (let x = 0; x < W; x++) {
+    visit(x);
+    visit((H - 1) * W + x);
+  }
+  for (let y = 0; y < H; y++) {
+    visit(y * W);
+    visit(y * W + W - 1);
   }
   ctx.putImageData(img, 0, 0);
   return trim(c, 10);
@@ -244,6 +302,8 @@ export default function SignatureMaker({
   const [mode, setMode] = useState<Mode>("type");
   const [name, setName] = useState("");
   const [style, setStyle] = useState<SignStyleId>("normal");
+  const [slant, setSlant] = useState(0);
+  const cameraInput = useRef<HTMLInputElement>(null);
   const [ink, setInk] = useState<string>(INKS[0][0]);
   const [drawn, setDrawn] = useState<HTMLCanvasElement | null>(null);
   const [uploaded, setUploaded] = useState<HTMLCanvasElement | null>(null);
@@ -281,7 +341,7 @@ export default function SignatureMaker({
 
   const done = async () => {
     let canvas: HTMLCanvasElement | null = null;
-    if (mode === "type") canvas = name.trim() ? await typedSignature(name.trim(), style, ink) : null;
+    if (mode === "type") canvas = name.trim() ? await typedSignature(name.trim(), style, ink, slant) : null;
     else if (mode === "draw") canvas = drawn;
     else canvas = uploaded;
     if (!canvas) {
@@ -361,7 +421,7 @@ export default function SignatureMaker({
                 >
                   <span
                     className="max-w-full truncate py-1 pr-2 text-[calc(22px*var(--k,1))] leading-normal sm:text-[calc(26px*var(--k,1))]"
-                    style={{ fontFamily: s.font, fontWeight: s.weight, fontStyle: s.italic ? "italic" : "normal", color: ink, ["--k" as string]: "preview" in s ? s.preview : 1 }}
+                    style={{ fontFamily: s.font, fontWeight: s.weight, fontStyle: s.italic ? "italic" : "normal", color: ink, ["--k" as string]: "preview" in s ? s.preview : 1, transform: slant ? `skewX(${-slant}deg)` : undefined, transformOrigin: "left bottom" }}
                   >
                     {name.trim() || (isInitials ? "AK" : "Your name")}
                   </span>
@@ -369,6 +429,22 @@ export default function SignatureMaker({
                 </button>
               ))}
             </div>
+            <label className="flex items-center gap-3 text-[12px] font-medium text-muted-foreground">
+              <span className="shrink-0">Lean</span>
+              <input
+                type="range"
+                min={-10}
+                max={25}
+                step={1}
+                value={slant}
+                onChange={(e) => setSlant(Number(e.target.value))}
+                aria-valuetext={slant ? `${slant} degrees ${slant > 0 ? "forward" : "back"}` : "Upright"}
+                className="h-6 flex-1 accent-[var(--primary)]"
+              />
+              <button type="button" onClick={() => setSlant(0)} className="w-14 shrink-0 text-right tabular-nums text-muted-foreground hover:text-foreground">
+                {slant ? `${slant}°` : "Upright"}
+              </button>
+            </label>
           </div>
         )}
 
@@ -379,6 +455,18 @@ export default function SignatureMaker({
 
         {mode === "upload" && (
           <div className="flex flex-col gap-3">
+            <input
+              ref={cameraInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) setUploadFile(f);
+                e.target.value = "";
+              }}
+            />
             <input
               ref={fileInput}
               type="file"
@@ -402,10 +490,20 @@ export default function SignatureMaker({
                 <>
                   <ImageUp className="size-5 text-neutral-500" aria-hidden="true" />
                   <span className="text-[13px] font-medium text-neutral-700">Choose a photo or scan of your signature</span>
-                  <span className="text-[12px] text-neutral-500">Sign on white paper and take a photo. The paper is removed for you.</span>
+                  <span className="text-[12px] text-neutral-500">Sign on plain paper and photograph it. Shadows and the paper are removed for you.</span>
                 </>
               )}
             </button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button size="lg" variant="secondary" onClick={() => cameraInput.current?.click()}>
+                <Camera className="size-4" aria-hidden="true" />
+                Take a photo
+              </Button>
+              <Button size="lg" variant="secondary" onClick={() => fileInput.current?.click()}>
+                <ImageUp className="size-4" aria-hidden="true" />
+                Choose image
+              </Button>
+            </div>
             <label className="flex items-center gap-2 text-[13px] text-foreground">
               <input type="checkbox" checked={keepColour} onChange={(e) => setKeepColour(e.target.checked)} className="size-4 accent-[var(--primary)]" />
               Keep the original ink colour
