@@ -9,6 +9,7 @@ export const EVERYDAY: Array<{ id: string; label: string }> = [
   { id: "pdf-merge", label: "Merge PDF" },
   { id: "pdf-to-docx", label: "PDF to Word" },
   { id: "pdf-editor", label: "Edit PDF" },
+  { id: "pdf-sign", label: "Sign PDF" },
   { id: "images-to-pdf", label: "JPG to PDF" },
   { id: "image-heic", label: "HEIC to JPG" },
   { id: "image-compress-kb", label: "Compress image" },

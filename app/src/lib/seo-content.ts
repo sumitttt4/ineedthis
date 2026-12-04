@@ -69,8 +69,8 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
   },
   "pdf-sign": {
     h1: "Sign PDF",
-    intro: "Place your signature on any page of a PDF without printing, scanning or creating an account.",
-    uses: ["Sign a rental agreement or offer letter", "Approve an invoice or form", "Add your initials to every page"],
+    intro: "Sign a PDF without printing or scanning. Type your signature in a normal or handwriting style, draw it, or upload a photo of it, then place it with your initials, name, the date and check marks on any page. No account, no watermark, nothing uploaded.",
+    uses: ["Sign a rental agreement or offer letter", "Initial every page of a contract in one click", "Fill in your name and date on a form and sign it"],
   },
   "pdf-unlock": {
     h1: "Unlock PDF and Remove Password",
@@ -86,6 +86,46 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     h1: "Rearrange PDF Pages",
     intro: "Rotate, reorder and delete PDF pages with live thumbnails, then save the result as a new PDF.",
     uses: ["Fix pages that were scanned sideways or upside down", "Move an appendix to the end", "Drop blank or duplicate pages"],
+  },
+  "pdf-page-numbers": {
+    h1: "Add Page Numbers to PDF",
+    intro: "Number the pages of a PDF in the style you want (1, Page 1, Page 1 of 9) and add a header or footer to every page. Pick the position and starting number, and skip the cover page if you like.",
+    uses: ["Number a report or thesis before printing", "Add \"Confidential\" and the date to every page", "Put a company name in the footer of a proposal"],
+  },
+  "pdf-delete-pages": {
+    h1: "Delete PDF Pages",
+    intro: "Remove blank, duplicate or unwanted pages from a PDF. Type the page numbers or ranges, and get a new PDF without them.",
+    uses: ["Drop a blank page from a scan", "Remove the cover before sending a document", "Cut pages with someone else's details out of a statement"],
+  },
+  "pdf-extract-pages": {
+    h1: "Extract Pages from PDF",
+    intro: "Pull the pages you need out of a long PDF into a new file. List pages and ranges in any order, and they're saved in that order.",
+    uses: ["Send only the signed page of a contract", "Save one chapter of an e-book or manual", "Pull a single bill out of a yearly statement"],
+  },
+  "pdf-crop": {
+    h1: "Crop PDF & Resize Pages",
+    intro: "Trim white margins from every page automatically, crop by exact margins in millimetres, or fit every page to A4, Letter, Legal, A5 or A3. Text stays sharp.",
+    uses: ["Remove wide margins so a PDF reads better on a phone", "Make mixed page sizes all A4 before printing", "Crop scanner borders off a scanned document"],
+  },
+  "pdf-colours": {
+    h1: "PDF Dark Mode, Grayscale & Sepia",
+    intro: "Invert a PDF into dark mode for reading at night, or turn it grayscale or sepia. A blend layer does it, so the text stays selectable and the file stays small.",
+    uses: ["Read a long paper at night without the glare", "Print a colour PDF in black and white", "Give a document a warm, easy-on-the-eyes tint"],
+  },
+  "pdf-metadata": {
+    h1: "PDF Metadata Remover & Privacy Check",
+    intro: "See what a PDF reveals before you share it: author name, the software and computer it came from, dates, comments, attached files and scripts. Remove it all in one click, or edit the title, author and keywords.",
+    uses: ["Remove your name from a PDF before sending it", "Check a PDF from someone else for scripts and attachments", "Set a proper title and author for a published document"],
+  },
+  "pdf-compare": {
+    h1: "Compare Two PDFs",
+    intro: "Spot the differences between two versions of a PDF. Pages appear side by side, and words added or removed on each page are marked, so you can check what changed in a contract or draft.",
+    uses: ["Check what changed in a contract before signing", "Compare two drafts of a report", "Make sure a revised invoice only changed what it should"],
+  },
+  "pdf-repair": {
+    h1: "Repair PDF",
+    intro: "Fix a PDF that won't open or shows errors: a broken download, a truncated email attachment, or a file with a damaged index. The structure is rebuilt in your browser and the readable pages are saved to a new file.",
+    uses: ["Open a PDF that says it's damaged", "Recover a download that was cut short", "Clean up a file that other tools refuse to process"],
   },
   "pdf-flatten": {
     h1: "Flatten PDF",
@@ -308,7 +348,7 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
 
   "pdf-editor": {
     h1: "PDF Editor",
-    intro: "Write on a PDF in your browser: add text, white out mistakes, highlight, draw boxes and arrows, sign with an image of your signature, and save. Free, with no upload and no watermark.",
+    intro: "Edit a PDF in your browser: click any text to change it, add new text, white out mistakes, highlight, draw boxes and arrows, and sign it. Free, with no upload and no watermark.",
     uses: ["Fill in a form that has no fillable fields", "Add a signature and date to a contract", "Mark up a document with comments and highlights"],
   },
   "screenshot-editor": {

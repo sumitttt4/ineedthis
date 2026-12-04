@@ -23,6 +23,14 @@ const SLUGS: Record<string, string> = {
   "pdf-organize": "organize-pdf-pages",
   "pdf-flatten": "flatten-pdf",
   "pdf-to-text": "pdf-to-text",
+  "pdf-page-numbers": "add-page-numbers-to-pdf",
+  "pdf-delete-pages": "delete-pdf-pages",
+  "pdf-extract-pages": "extract-pdf-pages",
+  "pdf-crop": "crop-pdf",
+  "pdf-colours": "pdf-dark-mode",
+  "pdf-metadata": "pdf-metadata-remover",
+  "pdf-compare": "compare-pdf",
+  "pdf-repair": "repair-pdf",
   "image-heic": "heic-to-jpg",
   "image-compress-kb": "compress-image",
   "image-exif": "remove-exif-data",
@@ -190,11 +198,12 @@ export function categoryHref(category: ToolCategory | "all"): string {
 const ADJUST_THEN_RUN = new Set([
   "image-crop", "image-text", "image-colors", "screenshot-beautify", "pdf-organize", "video-speed",
   "video-rotate", "audio-trim", "image-bg-remove", "image-passport", "image-compress-kb", "video-compress-mb",
-  "pdf-rotate", "image-redact", "video-frames",
+  "pdf-rotate", "image-redact", "video-frames", "pdf-page-numbers", "pdf-delete-pages", "pdf-extract-pages",
+  "pdf-crop", "pdf-colours", "pdf-metadata",
 ]);
 /** File tools with options that apply the moment a file is chosen, so set them first. */
 const OPTIONS_FIRST = new Set([
-  "images-to-pdf", "pdf-watermark", "pdf-unlock", "pdf-sign", "image-heic", "image-resize", "video-trim",
+  "images-to-pdf", "pdf-watermark", "pdf-unlock", "image-heic", "image-resize", "video-trim",
   "audio-extract-convert", "data-convert", "image-convert",
 ]);
 
@@ -222,8 +231,22 @@ export function howItWorks(t: ToolDefinition, presetNote?: string): string[] {
   if (t.id === "pdf-editor") {
     return [
       "Open a PDF. Pages are shown right here, nothing is uploaded.",
-      "Pick a tool: text, white-out, highlight, box, arrow, pen or image (for a signature or stamp), then click or drag on the page. Undo with Ctrl+Z.",
+      "Click any text on the page to change it, or pick a tool: text, white-out, highlight, box, arrow, pen, image or signature. Undo with Ctrl+Z.",
       "Save the PDF. The original pages stay as they were, with your edits on top.",
+    ];
+  }
+  if (t.id === "pdf-sign") {
+    return [
+      "Open the PDF you need to sign. It stays on your device.",
+      "Make your signature: type it in a normal or handwriting style, draw it, or upload a photo. Add initials, your name, the date or a check mark the same way.",
+      "Click to place each one, drag to move, pull the corner to resize, then download the signed PDF.",
+    ];
+  }
+  if (t.id === "pdf-compare") {
+    return [
+      "Choose the original PDF and the changed version.",
+      "Pages appear side by side, with added and removed words marked on each page.",
+      "Step through the pages marked as changed. Nothing is uploaded.",
     ];
   }
   if (t.id === "screenshot-editor") {

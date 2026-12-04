@@ -33,7 +33,6 @@ import {
   pdfToImages,
   addWatermark,
   addPageNumbers,
-  signPdf,
   redactPdf,
   handlePdfSecurity,
 } from "@/engines/pdf/pdf-engine";
@@ -165,12 +164,6 @@ export default function ToolModal({
   const Panel = tool ? PANEL_TOOLS[tool.id] : undefined;
   /** Tools that wait for options instead of running as soon as a file is chosen. */
   const waitsForOptions = !!extra?.manual || (!!tool && OPTION_FIRST.has(tool.id));
-  const [signatureFile, setSignatureFile] = useState<File | null>(null);
-  const [signPage, setSignPage] = useState(0);
-  const [signX, setSignX] = useState(72);
-  const [signY, setSignY] = useState(72);
-  const [signW, setSignW] = useState(160);
-  const [signH, setSignH] = useState(60);
   const [heicFormat, setHeicFormat] = useState<"jpg" | "png">("jpg");
 
   // Video Downloader state
@@ -354,7 +347,6 @@ export default function ToolModal({
       case "pdf-to-pptx":
       case "pdf-watermark":
       case "pdf-redact":
-      case "pdf-sign":
       case "pdf-unlock":
         return "application/pdf,.pdf";
       case "docx-to-pdf":
@@ -522,19 +514,6 @@ export default function ToolModal({
           res = await redactPdf(buf, activeFiles[0].name, {
             patterns: [],
             useBuiltInPatterns: true,
-          });
-          break;
-        }
-        case "pdf-sign": {
-          if (!signatureFile) {
-            throw new Error("Please upload a signature image (PNG or JPG).");
-          }
-          const buf = await activeFiles[0].arrayBuffer();
-          const sigBuf = await signatureFile.arrayBuffer();
-          res = await signPdf(buf, activeFiles[0].name, {
-            signatureImage: sigBuf,
-            page: Math.max(0, signPage),
-            rect: [signX, signY, signW, signH],
           });
           break;
         }
@@ -1148,37 +1127,6 @@ export default function ToolModal({
                 ? "Decrypts the PDF on your device and saves a copy without a password."
                 : "Encrypts the PDF with AES-256 on your device. Keep the password safe. It can't be recovered."}
             </p>
-          </div>
-        )}
-
-        {tool.id === "pdf-sign" && (
-          <div className="border-border bg-card flex flex-col gap-3 rounded-xl border p-4 shadow-sm">
-            <label className="text-[13px] font-medium">Signature image (PNG/JPG)</label>
-            <input
-              type="file"
-              accept="image/png,image/jpeg,.png,.jpg,.jpeg"
-              onChange={(e) => setSignatureFile(e.target.files?.[0] ?? null)}
-              className="text-[12px]"
-            />
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {[
-                ["Page (0-index)", signPage, setSignPage],
-                ["X", signX, setSignX],
-                ["Y", signY, setSignY],
-                ["Width", signW, setSignW],
-                ["Height", signH, setSignH],
-              ].map(([label, value, setter]) => (
-                <label key={String(label)} className="flex flex-col gap-1 text-[11px] text-muted-foreground">
-                  {label as string}
-                  <input
-                    type="number"
-                    value={value as number}
-                    onChange={(e) => (setter as (n: number) => void)(Number(e.target.value))}
-                    className="border-input bg-background rounded-lg border px-2 py-1.5 text-[13px] text-foreground outline-none focus:ring-2 focus:ring-primary/50"
-                  />
-                </label>
-              ))}
-            </div>
           </div>
         )}
 

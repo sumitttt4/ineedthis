@@ -17,14 +17,16 @@ import {
   PenLine,
   Redo2,
   Square,
+  TextCursorInput,
   Trash2,
   Type,
   Undo2,
 } from "lucide-react";
 import Button from "@/components/_ui/button";
 
-export type Tool = "select" | "arrow" | "rect" | "highlight" | "pen" | "text" | "pixelate" | "whiteout" | "image";
-export type ShapeKind = Exclude<Tool, "select">;
+export type Tool = "select" | "arrow" | "rect" | "highlight" | "pen" | "text" | "pixelate" | "whiteout" | "image" | "edittext";
+/** "replace" is an edit to text already on a PDF page: a cover in the page colour with the new words on it. */
+export type ShapeKind = Exclude<Tool, "select" | "edittext"> | "replace";
 
 export interface Shape {
   id: string;
@@ -44,6 +46,15 @@ export interface Shape {
   size?: number;
   /** Image placed with the image tool. */
   img?: HTMLImageElement | ImageBitmap;
+  /** Text without the contrasting outline (documents, where a halo would look wrong). */
+  plain?: boolean;
+  /** CSS font family and weight for text and replaced text; defaults to Manrope 600. */
+  font?: string;
+  weight?: number;
+  /** Cover colour behind replaced text. */
+  bg?: string;
+  /** Which text run on the page a "replace" edit belongs to. */
+  ref?: string;
 }
 
 export const COLORS = ["#e11d48", "#f59e0b", "#16a34a", "#2563eb", "#111827", "#ffffff"];
@@ -57,9 +68,9 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 const FONT = '"Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif';
 
 /** Width of a text shape, normalized, measured with the same font the renderer uses. */
-function measureText(text: string, size: number, W: number, H: number): number {
+export function measureText(text: string, size: number, W: number, H: number, font = FONT, weight = 600): number {
   const c = document.createElement("canvas").getContext("2d")!;
-  c.font = `600 ${size * H}px ${FONT}`;
+  c.font = `${weight} ${size * H}px ${font}`;
   const widest = Math.max(...text.split("\n").map((l) => c.measureText(l).width));
   return widest / W;
 }
@@ -138,10 +149,27 @@ export function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], W: nu
         ctx.stroke();
         break;
       }
+      case "replace": {
+        const size = (s.size ?? 0.02) * H;
+        ctx.font = `${s.weight ?? 400} ${size}px ${s.font ?? FONT}`;
+        ctx.fillStyle = s.bg ?? "#ffffff";
+        // Whole pixels, so no half-covered edge of the old words shows through.
+        const x0 = Math.floor(x) - 1, y0 = Math.floor(y) - 1;
+        ctx.fillRect(x0, y0, Math.ceil(x + w) + 1 - x0, Math.ceil(y + h) + 1 - y0);
+        ctx.fillStyle = s.color;
+        ctx.textBaseline = "alphabetic";
+        // Baseline sits where the original's did: 77% down the cover box (see renderPage).
+        ctx.fillText(s.text ?? "", x + size * 0.02, y + h * (1 / 1.3));
+        break;
+      }
       case "text": {
         const size = (s.size ?? 0.04) * H;
-        ctx.font = `600 ${size}px ${FONT}`;
+        ctx.font = `${s.weight ?? 600} ${size}px ${s.font ?? FONT}`;
         ctx.textBaseline = "top";
+        if (s.plain) {
+          (s.text ?? "").split("\n").forEach((line, i) => ctx.fillText(line, x, y + i * size * 1.2));
+          break;
+        }
         // A thin contrasting outline keeps text readable on busy screenshots.
         const light = s.color === "#ffffff";
         ctx.lineWidth = Math.max(1, size * 0.12);
@@ -172,6 +200,26 @@ export function boundsOf(s: Shape): { x: number; y: number; w: number; h: number
 function hit(s: Shape, px: number, py: number, pad: number) {
   const b = boundsOf(s);
   return px >= b.x - pad && px <= b.x + b.w + pad && py >= b.y - pad && py <= b.y + b.h + pad;
+}
+
+/** Corner-handle radius as a fraction of the canvas width: about 11 CSS pixels whatever the zoom. */
+function handleRadius(c: HTMLCanvasElement) {
+  return 11 / (c.getBoundingClientRect().width || c.width || 1);
+}
+
+/** Shapes that get a corner handle to resize them when selected. */
+const resizable = (s: Shape) => s.kind !== "pen" && s.kind !== "arrow" && s.kind !== "replace";
+
+/** `base` resized so its bottom-right corner follows (px, py). Images and text keep their proportions. */
+function resized(base: Shape, px: number, py: number): Shape {
+  const min = 0.01;
+  const w = Math.max(min, px - base.x);
+  const h = Math.max(min, py - base.y);
+  if (base.kind === "image" || base.kind === "text") {
+    const k = Math.max(w / Math.abs(base.w || min), 0.1);
+    return { ...base, w: base.w * k, h: base.h * k, size: base.size ? base.size * k : base.size };
+  }
+  return { ...base, w, h };
 }
 
 function moved(s: Shape, dx: number, dy: number): Shape {
@@ -216,6 +264,7 @@ const TOOL_META: Record<Tool, { label: string; icon: ReactNode; hint: string }> 
   pixelate: { label: "Pixelate", icon: <Grid3x3 className="size-4" />, hint: "Drag over anything private to pixelate it." },
   whiteout: { label: "White-out", icon: <Eraser className="size-4" />, hint: "Drag to cover something with a solid box in the chosen colour." },
   image: { label: "Image", icon: <ImagePlus className="size-4" />, hint: "Choose an image (a signature, logo or stamp), then click where it goes." },
+  edittext: { label: "Edit text", icon: <TextCursorInput className="size-4" />, hint: "Click any text on the page to change it. Press Enter to keep the change." },
 };
 
 export function Toolbar({
@@ -280,7 +329,7 @@ export function Toolbar({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 pb-1">
-        {t !== "pixelate" && t !== "image" && t !== "select" && (
+        {t !== "pixelate" && t !== "image" && t !== "select" && t !== "edittext" && (
           <div role="radiogroup" aria-label="Colour" className="flex items-center gap-1">
             {COLORS.map((c) => (
               <button
@@ -371,6 +420,8 @@ export function Stage({
   onSelect,
   label,
   onNeedText,
+  onPlaced,
+  textStyle,
 }: {
   /** Image or rendered page shown under the marks. */
   background: HTMLCanvasElement | ImageBitmap;
@@ -382,10 +433,14 @@ export function Stage({
   label: string;
   /** Called when the text tool is used with no text typed. */
   onNeedText?: () => void;
+  /** Called after a text or image is placed with a click. */
+  onPlaced?: (s: Shape) => void;
+  /** Extra style for new text marks (e.g. plain text on documents). */
+  textStyle?: Pick<Shape, "plain" | "font" | "weight">;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [draft, setDraft] = useState<Shape | null>(null);
-  const drag = useRef<{ mode: "draw" | "move"; start: [number, number]; base?: Shape } | null>(null);
+  const drag = useRef<{ mode: "draw" | "move" | "resize"; start: [number, number]; base?: Shape } | null>(null);
   const [preview, setPreview] = useState<Shape[] | null>(null);
 
   const bw = background.width, bh = background.height;
@@ -410,9 +465,22 @@ export function Stage({
       ctx.strokeStyle = "#4f6bff";
       const pad = 4;
       ctx.strokeRect(b.x * bw - pad, b.y * bh - pad, b.w * bw + pad * 2, b.h * bh + pad * 2);
+      if (resizable(sel)) {
+        // Corner handle: drag it to resize.
+        const r = handleRadius(c) * bw;
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#4f6bff";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(1.5, r * 0.25);
+        ctx.beginPath();
+        ctx.arc((b.x + b.w) * bw, (b.y + b.h) * bh, r * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }, [background, bw, bh, shapes, preview, draft, selected]);
+
 
   const pos = (e: React.PointerEvent): [number, number] => {
     const r = canvasRef.current!.getBoundingClientRect();
@@ -422,6 +490,24 @@ export function Stage({
   const onDown = (e: React.PointerEvent) => {
     const p = pos(e);
     const { tool } = settings;
+    // The selected mark can be resized by its corner or dragged, whichever tool is active.
+    const current = shapes.find((s) => s.id === selected);
+    if (current) {
+      const b = boundsOf(current);
+      const r = handleRadius(canvasRef.current!);
+      const aspect = bw / bh;
+      if (resizable(current) && Math.hypot(p[0] - (b.x + b.w), (p[1] - (b.y + b.h)) / aspect) <= r * 1.4) {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { mode: "resize", start: p, base: { ...current, ...b } };
+        return;
+      }
+      if (tool !== "select" && tool !== "pen" && hit(current, p[0], p[1], 0.005)) {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { mode: "move", start: p, base: current };
+        return;
+      }
+    }
+    if (tool === "edittext") return;
     if (tool === "select") {
       const target = [...shapes].reverse().find((s) => hit(s, p[0], p[1], 0.01));
       onSelect(target?.id ?? null);
@@ -437,11 +523,13 @@ export function Stage({
         onNeedText?.();
         return;
       }
-      const w = measureText(text, settings.textSize, bw, bh);
       const lines = text.split("\n").length;
-      const s: Shape = { id: newId(), kind: "text", x: p[0], y: p[1], w, h: settings.textSize * 1.2 * lines, color: settings.color, stroke: 0, text, size: settings.textSize };
+      const font = textStyle?.font, weight = textStyle?.weight;
+      const w = measureText(text, settings.textSize, bw, bh, font, weight);
+      const s: Shape = { id: newId(), kind: "text", x: p[0], y: p[1], w, h: settings.textSize * 1.2 * lines, color: settings.color, stroke: 0, text, size: settings.textSize, ...textStyle };
       onChange([...shapes, s]);
       onSelect(s.id);
+      onPlaced?.(s);
       return;
     }
     if (tool === "image") {
@@ -452,6 +540,7 @@ export function Stage({
       const s: Shape = { id: newId(), kind: "image", x: p[0] - w / 2, y: p[1] - h / 2, w, h, color: "#000", stroke: 0, img };
       onChange([...shapes, s]);
       onSelect(s.id);
+      onPlaced?.(s);
       return;
     }
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -473,6 +562,10 @@ export function Stage({
     const d = drag.current;
     if (!d) return;
     const p = pos(e);
+    if (d.mode === "resize" && d.base) {
+      setPreview(shapes.map((s) => (s.id === d.base!.id ? resized(d.base!, p[0], p[1]) : s)));
+      return;
+    }
     if (d.mode === "move" && d.base) {
       const dx = p[0] - d.start[0], dy = p[1] - d.start[1];
       setPreview(shapes.map((s) => (s.id === d.base!.id ? moved(d.base!, dx, dy) : s)));
@@ -489,7 +582,7 @@ export function Stage({
     const d = drag.current;
     drag.current = null;
     if (!d) return;
-    if (d.mode === "move") {
+    if (d.mode === "move" || d.mode === "resize") {
       if (preview) onChange(preview);
       setPreview(null);
       return;
