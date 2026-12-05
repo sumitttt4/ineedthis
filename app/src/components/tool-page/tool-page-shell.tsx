@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { takeFromTray } from "@/lib/file-tray";
 import { warmForOffline } from "@/lib/offline";
+import { openCommandPalette, useToolPrefs } from "@/lib/tool-prefs";
+import { Search, Star } from "lucide-react";
 import { toast } from "@/components/_ui/toaster";
 import AppSidebar from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -59,6 +61,11 @@ export default function ToolPageShell({
     };
   }, [toolId]);
   const tool = toolId ? TOOLS.find((tItem) => tItem.id === toolId) : undefined;
+  const { isFavorite, toggleFavorite, recordRecent } = useToolPrefs();
+  const fav = tool ? isFavorite(tool.id) : false;
+  useEffect(() => {
+    if (tool) recordRecent(tool.id);
+  }, [tool, recordRecent]);
   // Make the tool on screen work offline: cache its engine code once the service worker is in control.
   useEffect(() => {
     if (tool) void warmForOffline(tool.id, tool.category);
@@ -122,6 +129,33 @@ export default function ToolPageShell({
             </nav>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label="Search all tools"
+              className="hidden h-8 items-center gap-2 rounded-lg border border-input bg-secondary/70 px-2.5 text-[12px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:inline-flex"
+            >
+              <Search className="size-3.5" aria-hidden="true" />
+              <span>Search</span>
+              <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px]">Ctrl K</kbd>
+            </button>
+            {tool && (
+              <button
+                type="button"
+                onClick={() => toggleFavorite(tool.id)}
+                aria-pressed={fav}
+                aria-label={fav ? "Remove from favorites" : "Pin to favorites"}
+                title={fav ? "Pinned to favorites" : "Pin to favorites"}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium transition-colors ${
+                  fav
+                    ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    : "border-input bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                }`}
+              >
+                <Star className={`size-3.5 ${fav ? "fill-current" : ""}`} aria-hidden="true" />
+                <span className="hidden md:inline">{fav ? "Pinned" : "Pin"}</span>
+              </button>
+            )}
             <LanguageSwitcher />
             <ThemeToggle />
           </div>

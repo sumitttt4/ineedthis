@@ -3,9 +3,10 @@
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { MessageSquarePlus } from "lucide-react";
+import { MessageSquarePlus, Search, Star } from "lucide-react";
 import FeatureRequest from "@/components/feedback/feature-request";
 import { useLanguage } from "@/components/i18n-provider";
+import { openCommandPalette, useToolPrefs } from "@/lib/tool-prefs";
 import {
   Sidebar,
   SidebarContent,
@@ -21,7 +22,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { CATEGORIES, type ToolCategory } from "@/components/tools/tools-registry";
+import { CATEGORIES, TOOLS, type ToolCategory } from "@/components/tools/tools-registry";
 import {
   CameraIcon,
   QrCodeIcon,
@@ -55,7 +56,12 @@ export default function AppSidebar({
   onOpenToolModal,
 }: AppSidebarProps) {
   const { isMobile, setOpenMobile } = useSidebar();
-  const { t, categoryName } = useLanguage();
+  const { t, categoryName, toolText } = useLanguage();
+  const { favorites } = useToolPrefs();
+  const pinnedTools = favorites
+    .map((id) => TOOLS.find((x) => x.id === id))
+    .filter((x): x is NonNullable<typeof x> => !!x)
+    .slice(0, 6);
   const closeOnMobile = () => {
     if (isMobile) setOpenMobile(false);
   };
@@ -96,6 +102,50 @@ export default function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip="Search tools (Ctrl K)"
+                  onClick={() => {
+                    closeOnMobile();
+                    openCommandPalette();
+                  }}
+                >
+                  <Search aria-hidden="true" />
+                  <span>Search tools</span>
+                </SidebarMenuButton>
+                <SidebarMenuBadge className="font-mono text-[10px]">⌘K</SidebarMenuBadge>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {pinnedTools.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Pinned</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {pinnedTools.map((tool) => (
+                  <SidebarMenuItem key={tool.id}>
+                    <SidebarMenuButton
+                      tooltip={toolText(tool).name}
+                      onClick={() => {
+                        onOpenToolModal(tool.id);
+                        closeOnMobile();
+                      }}
+                    >
+                      <Star className="fill-amber-500 text-amber-500" aria-hidden="true" />
+                      <span className="truncate">{toolText(tool).name}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
         <SidebarGroup>
           <SidebarGroupLabel>{t("sidebar.categories")}</SidebarGroupLabel>
           <SidebarGroupContent>

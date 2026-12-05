@@ -9,7 +9,7 @@ import Header from "@/components/header/header";
 import GlobalDropzone from "@/components/dropzone/global-dropzone";
 import Hero from "@/components/hero/hero";
 import FeatureRequest from "@/components/feedback/feature-request";
-import { EverydaySection, GemsSection, AllByCategory, GuidesSection, HomeFaq } from "@/components/home/home-sections";
+import { RecentAndFavoritesSection, EverydaySection, GemsSection, AllByCategory, GuidesSection, HomeFaq } from "@/components/home/home-sections";
 import ToolCard from "@/components/tools/tool-card";
 import ToolModal from "@/components/tools/tool-modal";
 import Toaster from "@/components/_ui/toaster";
@@ -34,7 +34,7 @@ export default function Page() {
   return <Home />;
 }
 
-const CATEGORY_IDS = new Set(["pdf", "image", "media", "data", "text", "p2p"]);
+const CATEGORY_IDS = new Set(["pdf", "image", "media", "design", "business", "utilities", "data", "text", "p2p"]);
 
 /** True when a keypress should go to the element that has focus, not to a page shortcut. */
 function isTypingTarget(el: EventTarget | null): boolean {
@@ -178,6 +178,7 @@ function Home() {
 
                 {!query ? (
                   <>
+                    <RecentAndFavoritesSection />
                     <EverydaySection />
                     <GemsSection />
                     <AllByCategory />

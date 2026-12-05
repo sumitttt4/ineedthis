@@ -91,6 +91,64 @@ const SLUGS: Record<string, string> = {
   "text-cleaner": "remove-duplicate-lines",
   "contrast-checker": "color-contrast-checker",
   "markdown-to-html": "markdown-to-html",
+  // Design & CSS
+  "css-gradient-generator": "css-gradient-generator",
+  "css-shadow-generator": "css-box-shadow-generator",
+  "color-converter": "color-converter",
+  "color-palette-generator": "color-palette-generator",
+  "border-radius-generator": "border-radius-generator",
+  "type-scale-generator": "typography-scale-generator",
+  "svg-viewer-optimizer": "svg-viewer-optimizer",
+  "social-image-resizer": "social-media-image-resizer",
+  "code-to-image": "code-to-image",
+  // Business & Finance
+  "invoice-generator": "invoice-generator",
+  "receipt-generator": "receipt-generator",
+  "margin-markup-calculator": "profit-margin-calculator",
+  "gst-vat-calculator": "gst-vat-calculator",
+  "emi-loan-calculator": "emi-loan-calculator",
+  "compound-interest-calculator": "compound-interest-calculator",
+  "percentage-calculator": "percentage-calculator",
+  "amount-in-words": "number-to-words",
+  // Utilities & Calculators
+  "unit-converter": "unit-converter",
+  "scientific-calculator": "scientific-calculator",
+  "date-diff-calculator": "date-difference-calculator",
+  "timezone-converter": "timezone-converter",
+  "pomodoro-timer": "pomodoro-timer",
+  "bmi-calorie-calculator": "bmi-calorie-calculator",
+  "aspect-ratio-calculator": "aspect-ratio-calculator",
+  "number-base-converter": "number-base-converter",
+  // Expanded Text & Dev
+  "cron-explainer": "cron-expression-parser",
+  "sql-formatter": "sql-formatter",
+  "yaml-json-converter": "yaml-to-json",
+  "xml-formatter": "xml-formatter",
+  "html-playground": "html-css-js-playground",
+  "curl-converter": "curl-converter",
+  "html-entities": "html-entity-encoder",
+  "json-to-typescript": "json-to-typescript",
+  "json-diff": "json-diff-checker",
+  "markdown-table-generator": "markdown-table-generator",
+  "html-to-markdown": "html-to-markdown",
+  "gitignore-generator": "gitignore-generator",
+  "http-status-reference": "http-status-codes",
+  "utm-builder": "utm-builder",
+  "chmod-calculator": "chmod-calculator",
+  "passphrase-pin-generator": "passphrase-generator",
+  // Expanded Data & Archives
+  "csv-studio": "csv-editor",
+  "mock-data-generator": "mock-data-generator",
+  "file-inspector": "file-inspector",
+  "duplicate-file-finder": "duplicate-file-finder",
+  "batch-file-rename": "batch-file-renamer",
+  // Expanded Image & Media
+  "image-compare": "image-compare",
+  "image-exif-viewer": "exif-viewer",
+  "image-filters-effects": "image-effects",
+  "svg-to-png": "svg-to-png",
+  "audio-effects": "audio-effects",
+  "metronome-tone-generator": "tone-generator-metronome",
 };
 
 const slugify = (s: string) =>
@@ -120,6 +178,16 @@ const NO_FILE_TOOLS = new Set([
   "json-formatter", "base64-tool", "url-encoder", "uuid-password", "timestamp-converter", "text-diff",
   "universal-video-downloader", "p2p-transfer", "jwt-decoder", "regex-tester", "hash-generator", "lorem-ipsum",
   "slug-generator", "text-cleaner", "contrast-checker", "markdown-to-html",
+  "css-gradient-generator", "css-shadow-generator", "color-converter", "color-palette-generator",
+  "border-radius-generator", "type-scale-generator", "code-to-image",
+  "invoice-generator", "receipt-generator", "margin-markup-calculator", "gst-vat-calculator",
+  "emi-loan-calculator", "compound-interest-calculator", "percentage-calculator", "amount-in-words",
+  "unit-converter", "scientific-calculator", "date-diff-calculator", "timezone-converter",
+  "pomodoro-timer", "bmi-calorie-calculator", "aspect-ratio-calculator", "number-base-converter",
+  "cron-explainer", "sql-formatter", "yaml-json-converter", "xml-formatter", "html-playground",
+  "curl-converter", "html-entities", "json-to-typescript", "json-diff", "markdown-table-generator",
+  "html-to-markdown", "gitignore-generator", "http-status-reference", "utm-builder", "chmod-calculator",
+  "passphrase-pin-generator", "mock-data-generator", "metronome-tone-generator",
 ]);
 
 const LIMIT_TEXT: Partial<Record<ToolCategory, string>> = {
@@ -233,7 +301,10 @@ export function howItWorks(t: ToolDefinition, presetNote?: string): string[] {
     ];
   }
   if (t.category === "text") {
-    return ["Type or paste your text.", "Results update instantly as you type.", "Copy the result with one click."];
+    return ["Type or paste your input.", "Results update immediately in your browser.", "Copy or download the output with one click."];
+  }
+  if (t.category === "design" || t.category === "business" || t.category === "utilities") {
+    return ["Enter your values, pick presets, or choose a file where applicable.", "Live previews and calculations update immediately on your device.", "Copy the generated code or download the file directly."];
   }
   if (t.id === "pdf-editor") {
     return [

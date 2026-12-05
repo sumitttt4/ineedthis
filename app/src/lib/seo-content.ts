@@ -448,6 +448,278 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     intro: "Send files directly from one browser to another over an encrypted connection, with no upload to a server and no size cap from us.",
     uses: ["Send a large video to a friend", "Move files between your phone and computer", "Share files without a cloud account"],
   },
+
+  // Design & CSS
+  "css-gradient-generator": {
+    h1: "CSS Gradient Generator",
+    intro: "Design linear, radial and conic CSS gradients with multi-stop controls, angle sliders and curated presets, then copy clean CSS or Tailwind.",
+    uses: ["Build hero and button backgrounds", "Export arbitrary Tailwind gradient classes", "Experiment with conic and mesh color transitions"],
+  },
+  "css-shadow-generator": {
+    h1: "CSS Box Shadow Generator",
+    intro: "Craft layered, realistic CSS box shadows with X/Y offsets, blur, spread, opacity and inset toggles with a live card preview.",
+    uses: ["Create soft elevation shadows for UI cards", "Stack multiple shadows for natural depth", "Generate inset borders and neumorphic styles"],
+  },
+  "color-converter": {
+    h1: "Color Picker & Converter",
+    intro: "Pick any color and convert instantly between HEX, RGB, HSL, OKLCH and CMYK, with a 10-step tint and shade scale.",
+    uses: ["Convert brand hex codes to modern OKLCH", "Get CMYK values for print layouts", "Pick lighter and darker shades for hover states"],
+  },
+  "color-palette-generator": {
+    h1: "Color Palette Generator",
+    intro: "Generate harmonious 5-color palettes using analogous, complementary, triadic and monochrome rules, lock favorites and export CSS variables.",
+    uses: ["Start a new site's color theme quickly", "Lock a brand primary and explore accent colors", "Copy ready-to-use :root CSS custom properties"],
+  },
+  "border-radius-generator": {
+    h1: "Border Radius & Blob Generator",
+    intro: "Tune 4-corner pixel border radii or organic 8-value percentage CSS blobs with a live preview and one-click CSS copy.",
+    uses: ["Design asymmetric cards and pill badges", "Create organic decorative blobs without SVG", "Preview corner curvature visually"],
+  },
+  "type-scale-generator": {
+    h1: "Typography Scale Generator",
+    intro: "Calculate balanced modular heading and body type scales from Minor Second to Golden Ratio and copy CSS custom properties.",
+    uses: ["Establish a consistent heading hierarchy", "Convert modular px sizes cleanly into rem", "Preview real copy across every scale step"],
+  },
+  "svg-viewer-optimizer": {
+    h1: "SVG Viewer & Optimizer",
+    intro: "Preview SVGs on checkerboard, light or dark canvases, strip comments and metadata, copy Data URIs or export crisp PNGs.",
+    uses: ["Inspect icons before adding them to code", "Shrink SVG file size by removing editor cruft", "Export an SVG as a 2× or 4× PNG"],
+  },
+  "social-image-resizer": {
+    h1: "Social Media Image Resizer",
+    intro: "Resize photos to exact Instagram, X, LinkedIn, YouTube Thumbnail and Open Graph dimensions with blur-fill, crop or solid padding.",
+    uses: ["Fit a landscape photo cleanly into a 1080×1920 Story", "Create crisp 1200×630 OG preview cards", "Resize headers for X and LinkedIn without distortion"],
+  },
+  "code-to-image": {
+    h1: "Code to Image Generator",
+    intro: "Turn code snippets into clean 2× PNG cards with syntax highlighting, window dots and gradient backdrops, ready to share.",
+    uses: ["Share readable code snippets on X or LinkedIn", "Add crisp code visuals to blog posts and slides", "Export dark or light theme cards without watermarks"],
+  },
+
+  // Business & Finance
+  "invoice-generator": {
+    h1: "Free Invoice Generator (PDF)",
+    intro: "Create itemized client invoices with tax, discounts and multi-currency totals right in your browser, then download a clean PDF.",
+    uses: ["Bill freelance or agency clients without signing up", "Generate GST or VAT itemized invoices quickly", "Keep client billing data private on your own device"],
+  },
+  "receipt-generator": {
+    h1: "Payment Receipt Generator (PDF)",
+    intro: "Generate clean, printable payment receipts with automatic amount-in-words and instant PDF export.",
+    uses: ["Issue rent, tuition or freelance payment receipts", "Record cash, bank transfer or UPI payments cleanly", "Download a tidy PDF receipt in seconds"],
+  },
+  "margin-markup-calculator": {
+    h1: "Profit Margin & Markup Calculator",
+    intro: "Enter cost and selling price to calculate gross profit, profit margin percentage, markup percentage and pricing multiplier.",
+    uses: ["Price retail or SaaS offerings accurately", "Avoid confusing margin percentage with markup", "Check gross profit per unit sold"],
+  },
+  "gst-vat-calculator": {
+    h1: "GST & VAT Tax Calculator",
+    intro: "Add tax to a net price or extract tax from an inclusive total, with quick presets for 5%, 12%, 18%, 28% and CGST/SGST splits.",
+    uses: ["Calculate Indian GST with CGST and SGST breakdown", "Reverse-calculate pre-tax price from a receipt total", "Verify VAT totals on quotes and invoices"],
+  },
+  "emi-loan-calculator": {
+    h1: "Loan & EMI Calculator",
+    intro: "Calculate monthly loan EMI, total interest paid and a year-by-year amortization breakdown for home, car or personal loans.",
+    uses: ["Compare loan tenures and interest rates", "See how much total interest a loan really costs", "Plan monthly budgets before borrowing"],
+  },
+  "compound-interest-calculator": {
+    h1: "Compound Interest & SIP Calculator",
+    intro: "Project long-term investment growth from a lump sum plus monthly SIP contributions with total invested vs. estimated returns.",
+    uses: ["Plan monthly SIP or index fund goals", "See the impact of compounding over 10–30 years", "Compare different expected annual return rates"],
+  },
+  "percentage-calculator": {
+    h1: "Percentage Calculator",
+    intro: "Solve everyday percentage math instantly: find X% of Y, what percent X is of Y, and percentage increase or decrease.",
+    uses: ["Calculate sale discounts and tips quickly", "Measure month-over-month revenue growth", "Compute exam scores and ratios"],
+  },
+  "amount-in-words": {
+    h1: "Number to Words Converter",
+    intro: "Spell out numbers and currency amounts in words using either Indian (Lakhs/Crores) or International (Millions/Billions) systems.",
+    uses: ["Write exact rupee or dollar wording on cheques", "Verify large invoice totals in words", "Convert figures between Indian and international naming"],
+  },
+
+  // Utilities & Calculators
+  "unit-converter": {
+    h1: "Unit Converter",
+    intro: "Convert across 12 everyday and engineering categories — length, weight, temperature, data storage, area, volume, speed, time, pressure and more.",
+    uses: ["Convert metric and imperial measurements quickly", "Switch between MB, GB, TB and bits accurately", "See every unit in a category side by side"],
+  },
+  "scientific-calculator": {
+    h1: "Scientific Calculator",
+    intro: "Evaluate full mathematical expressions with trigonometry, logarithms, roots, powers, factorials, DEG/RAD mode and clickable history.",
+    uses: ["Solve multi-step algebra and physics formulas", "Use keyboard or keypad with saved calculation history", "Switch cleanly between degrees and radians"],
+  },
+  "date-diff-calculator": {
+    h1: "Date Difference & Age Calculator",
+    intro: "Calculate exact years, months, days, weeks and business days between any two dates, or add and subtract days from a date.",
+    uses: ["Find exact age in years, months and days", "Count working weekdays between project milestones", "Calculate a 90-day notice or deadline date"],
+  },
+  "timezone-converter": {
+    h1: "World Clock & Timezone Converter",
+    intro: "Compare live clocks or convert any scheduled meeting time across IST, UTC, EST, PST, London, Berlin, Dubai, Singapore, Tokyo and Sydney.",
+    uses: ["Schedule international meetings without timezone mistakes", "Check DST-accurate local times across teams", "Convert a UTC release timestamp to local clocks"],
+  },
+  "pomodoro-timer": {
+    h1: "Pomodoro Timer & Stopwatch",
+    intro: "Stay focused with 25/5/15 Pomodoro intervals, a gentle audio chime, session counter and a built-in lap stopwatch.",
+    uses: ["Run distraction-free 25-minute deep work sprints", "Track study sessions without installing an app", "Time tasks or workouts with lap splits"],
+  },
+  "bmi-calorie-calculator": {
+    h1: "BMI & Daily Calorie Calculator",
+    intro: "Calculate your Body Mass Index (BMI), resting metabolic rate (BMR) and daily maintenance calories (TDEE) by activity level.",
+    uses: ["Estimate daily maintenance and deficit calorie targets", "Check BMI category using height and weight", "Adjust nutrition targets for different activity levels"],
+  },
+  "aspect-ratio-calculator": {
+    h1: "Aspect Ratio & Pixel Calculator",
+    intro: "Find the simplified aspect ratio of any pixel resolution, calculate proportional resize dimensions and copy CSS aspect-ratio rules.",
+    uses: ["Resize video or thumbnail dimensions without stretching", "Check whether an image matches 16:9, 4:5 or 1:1", "Copy exact CSS aspect-ratio values for responsive boxes"],
+  },
+  "number-base-converter": {
+    h1: "Number Base & Roman Converter",
+    intro: "Convert integers live between Binary (base 2), Octal (base 8), Decimal (base 10), Hexadecimal (base 16) and Roman numerals.",
+    uses: ["Debug hex addresses and binary bitmasks", "Convert between decimal and hexadecimal quickly", "Turn years or chapter numbers into Roman numerals"],
+  },
+
+  // Expanded Text & Dev
+  "cron-explainer": {
+    h1: "Cron Expression Parser & Schedule Preview",
+    intro: "Validate 5-field cron expressions, load common schedule presets and preview the exact next 8 run times in your local timezone.",
+    uses: ["Verify GitHub Actions or Linux crontab schedules before deploying", "Check weekday and step-interval timing", "Pick a working cron preset without memorizing syntax"],
+  },
+  "sql-formatter": {
+    h1: "SQL Formatter & Minifier",
+    intro: "Beautify messy SQL queries with clean clause line breaks and uppercase keywords, or minify queries to a single line.",
+    uses: ["Make complex JOIN and GROUP BY queries readable", "Clean up SQL copied from application logs", "Minify a query before pasting into a config or URL"],
+  },
+  "yaml-json-converter": {
+    h1: "YAML to JSON & JSON to YAML Converter",
+    intro: "Convert YAML configuration files to JSON and JSON back to clean YAML directly in your browser without uploading secrets.",
+    uses: ["Convert Kubernetes, Docker Compose or GitHub Actions YAML to JSON", "Turn API JSON payloads into readable YAML configs", "Keep private config files strictly on your device"],
+  },
+  "xml-formatter": {
+    h1: "XML Formatter & Validator",
+    intro: "Validate XML structure, pretty-print nested tags with tidy indentation or minify XML payloads locally.",
+    uses: ["Inspect RSS feeds, sitemaps and SOAP responses", "Spot unclosed tags or syntax errors fast", "Minify XML before embedding in a payload"],
+  },
+  "html-playground": {
+    h1: "HTML, CSS & JavaScript Playground",
+    intro: "Prototype HTML, CSS and JavaScript snippets with an instant sandboxed preview and download as a standalone .html file.",
+    uses: ["Test CSS layouts and UI snippets quickly", "Experiment with vanilla JS interactions in a safe sandbox", "Export a single-file HTML demo to share"],
+  },
+  "curl-converter": {
+    h1: "cURL to Fetch, Axios & Python Converter",
+    intro: "Paste any cURL command to convert its URL, method, headers and body into JavaScript fetch(), Axios or Python requests code.",
+    uses: ["Turn API documentation cURL examples into app code", "Convert Chrome DevTools 'Copy as cURL' requests cleanly", "Generate Python requests scripts in one click"],
+  },
+  "html-entities": {
+    h1: "HTML Entity Encoder & Decoder",
+    intro: "Escape reserved HTML characters like <, >, & and quotes into safe entities, or decode entity-encoded text back to plain characters.",
+    uses: ["Display code snippets safely inside HTML pages", "Decode &amp; and &quot; strings from APIs or RSS", "Prevent broken markup when pasting raw text"],
+  },
+  "json-to-typescript": {
+    h1: "JSON to TypeScript & JSON Schema Generator",
+    intro: "Paste a JSON response to infer nested TypeScript interfaces or a Draft-07 JSON Schema immediately in your browser.",
+    uses: ["Type REST API responses in TypeScript without hand-writing interfaces", "Generate a starting JSON Schema for validation", "Keep internal API payloads completely offline"],
+  },
+  "json-diff": {
+    h1: "JSON Diff & Structural Compare",
+    intro: "Compare two JSON documents structurally to see added, removed and changed keys regardless of formatting or key order.",
+    uses: ["Compare two API responses after a backend change", "Audit config changes between staging and production", "Ignore whitespace noise and focus on real value diffs"],
+  },
+  "markdown-table-generator": {
+    h1: "Markdown Table Generator",
+    intro: "Create GitHub-flavored Markdown tables visually with editable cells, add/remove rows and columns, and left/center/right alignment.",
+    uses: ["Add comparison tables to GitHub READMEs and PRs", "Align numeric columns cleanly without counting pipes", "Copy valid GFM table syntax in one click"],
+  },
+  "html-to-markdown": {
+    h1: "HTML to Markdown Converter",
+    intro: "Convert HTML headings, paragraphs, links, lists, blockquotes and code blocks into clean Markdown right in your browser.",
+    uses: ["Migrate rich HTML articles into Markdown docs or blogs", "Clean up pasted web content for Notion or Obsidian", "Convert email HTML into plain Markdown notes"],
+  },
+  "gitignore-generator": {
+    h1: ".gitignore File Generator",
+    intro: "Select your languages, frameworks, operating systems and editors to build a clean, combined .gitignore file ready to download.",
+    uses: ["Start a new repository without committing node_modules or .env", "Combine Node, Next.js, Python, Docker and macOS rules", "Download a ready-to-drop .gitignore file"],
+  },
+  "http-status-reference": {
+    h1: "HTTP Status Code Reference",
+    intro: "Searchable cheat sheet of HTTP 1xx through 5xx status codes with concise explanations of when each code is used.",
+    uses: ["Pick the right 4xx error code for an API endpoint", "Look up the difference between 301, 302, 307 and 308", "Diagnose 502, 503 and 504 gateway errors"],
+  },
+  "utm-builder": {
+    h1: "UTM Campaign URL Builder",
+    intro: "Build validated UTM tracking URLs with source, medium, campaign, term and content parameters for clean analytics attribution.",
+    uses: ["Tag links for X, LinkedIn, newsletters and ads", "Prevent broken query strings when URLs already have parameters", "Keep campaign naming consistent across launches"],
+  },
+  "chmod-calculator": {
+    h1: "Chmod Permissions Calculator",
+    intro: "Toggle Owner, Group and Public read, write and execute flags to get the exact octal code, symbolic string and chmod command.",
+    uses: ["Set safe 600 permissions on SSH private keys", "Verify 755 vs 644 permissions for web servers and scripts", "Translate -rwxr-xr-x symbolic permissions visually"],
+  },
+  "passphrase-pin-generator": {
+    h1: "Passphrase, PIN & Secret Key Generator",
+    intro: "Generate Diceware-style memorable passphrases, numeric PINs, Nano IDs and 256-bit Hex/Base64URL API secrets using Web Crypto.",
+    uses: ["Create strong yet readable passphrases for master accounts", "Generate 256-bit JWT_SECRET or webhook signing keys locally", "Produce random PINs and URL-safe Nano IDs"],
+  },
+
+  // Expanded Data & Archives
+  "csv-studio": {
+    h1: "CSV Viewer & Editor Studio",
+    intro: "Open any CSV file locally to search, sort columns, edit cells inline and export clean CSV, JSON or SQL INSERT statements.",
+    uses: ["Inspect and filter exported spreadsheets without Excel", "Fix typos in a CSV and re-download cleanly", "Turn a CSV table into JSON or SQL INSERT rows"],
+  },
+  "mock-data-generator": {
+    h1: "Mock Data Generator (JSON, CSV, SQL)",
+    intro: "Generate up to 500 realistic fake records with UUIDs, names, emails, companies, cities, prices and dates in JSON, CSV or SQL.",
+    uses: ["Seed local databases and staging environments", "Populate frontend tables and charts with realistic data", "Test CSV importers with hundred-row sample files"],
+  },
+  "file-inspector": {
+    h1: "File Inspector & Magic Bytes Analyzer",
+    intro: "Drop any file to inspect its true magic-byte format, Shannon entropy, SHA-256 hash and raw hex/ASCII header dump locally.",
+    uses: ["Identify a file whose extension is missing or wrong", "Check whether a binary is compressed or encrypted via entropy", "Inspect file header magic bytes without a hex editor"],
+  },
+  "duplicate-file-finder": {
+    h1: "Duplicate File Finder",
+    intro: "Select multiple files to detect byte-identical duplicates locally using SHA-256 hashing and see how much space duplicates use.",
+    uses: ["Spot duplicate photos or PDFs in a downloads folder", "Verify whether two differently named files are identical", "Audit backups without uploading private files"],
+  },
+  "batch-file-rename": {
+    h1: "Batch File Renamer",
+    intro: "Add prefixes, suffixes, find-and-replace text, lowercase slugs and sequential numbering to many files and download them in one ZIP.",
+    uses: ["Number a batch of photos or invoices cleanly (_001, _002)", "Replace spaces with hyphens across project assets", "Rename dozens of files on a phone or Chromebook"],
+  },
+
+  // Expanded Image & Media
+  "image-compare": {
+    h1: "Image Compare (Before & After Slider)",
+    intro: "Load two images and drag an interactive split slider to inspect compression artifacts, color grading or edits side by side.",
+    uses: ["Compare an original photo against its compressed version", "Review UI redesign before-and-after screenshots", "Inspect AI background removal or upscaling quality"],
+  },
+  "image-exif-viewer": {
+    h1: "EXIF & Photo Metadata Viewer",
+    intro: "Inspect camera make, model, lens, ISO, capture date and hidden GPS coordinates inside JPEG photos right in your browser.",
+    uses: ["Check if a photo leaks your home GPS coordinates before posting", "Read camera and lens settings from a photograph", "Verify that EXIF metadata was properly stripped"],
+  },
+  "image-filters-effects": {
+    h1: "Image Effects Lab",
+    intro: "Apply Duotone, Pixelate, B&W Threshold, Vignette, Sepia, Grayscale and Invert effects with live canvas controls and PNG export.",
+    uses: ["Create stylized duotone hero images for blogs or albums", "Pixelate graphics for retro art or privacy previews", "Add subtle dark vignettes to portrait photos"],
+  },
+  "svg-to-png": {
+    h1: "SVG to PNG & JPG Converter",
+    intro: "Convert vector SVG logos and icons into sharp 1×, 2× or 4× PNG or JPG images with transparent or custom solid backgrounds.",
+    uses: ["Export a vector logo as a high-res PNG for slides or docs", "Convert SVG icons into JPGs with a crisp white background", "Render SVGs at retina resolution right in the browser"],
+  },
+  "audio-effects": {
+    h1: "Audio Reverse, Speed & Fade Studio",
+    intro: "Process audio instantaneously with the browser's Web Audio API: reverse clips, change speed, add fade-in/out, convert to mono and normalize.",
+    uses: ["Reverse sound effects for video edits", "Add smooth fade-in and fade-out to voice clips", "Convert stereo recordings to normalized mono WAV"],
+  },
+  "metronome-tone-generator": {
+    h1: "Online Tone Generator & Metronome",
+    intro: "Generate pure sine, square, triangle or sawtooth test tones from 40 Hz to 4000 Hz, or practice timing with a steady BPM metronome.",
+    uses: ["Test speakers, headphones and microphone frequency response", "Tune instruments with a pure 440 Hz A4 reference tone", "Keep steady tempo with an adjustable BPM metronome"],
+  },
 };
 
 /** Category landing pages: /pdf-tools, /image-tools, ... */
@@ -480,7 +752,25 @@ export const CATEGORY_PAGES = {
     category: "text",
     h1: "Free Text and Developer Tools",
     title: "Free Text and Developer Tools: JSON, Base64, Diff",
-    intro: "Word counter, JSON formatter, JWT decoder, regex tester, hash generator, Base64 and URL encoding, password and slug generators. Instant and private.",
+    intro: "Word counter, JSON formatter, JWT decoder, regex tester, SQL/YAML/XML tools, cron parser, HTML playground, cURL converter and more. Instant and private.",
+  },
+  "design-tools": {
+    category: "design",
+    h1: "Free Design and CSS Tools",
+    title: "Design & CSS Tools: Gradients, Shadows, Palettes, SVG",
+    intro: "CSS gradient and box-shadow builders, OKLCH color converter, palette generator, type scale, SVG optimizer, social image resizer and code-to-image studio.",
+  },
+  "business-tools": {
+    category: "business",
+    h1: "Free Business and Finance Tools",
+    title: "Business & Finance Tools: Invoice PDF, GST, EMI, Margin",
+    intro: "Generate clean PDF invoices and payment receipts, calculate GST/VAT, loan EMI, compound interest, profit margin and amount in words locally.",
+  },
+  "utility-tools": {
+    category: "utilities",
+    h1: "Free Calculators and Utility Tools",
+    title: "Calculators & Utilities: Unit Converter, Scientific, Timezones",
+    intro: "12-category unit converter, scientific expression calculator, date difference, world clock timezone converter, Pomodoro timer, BMI and base converter.",
   },
 } as const;
 

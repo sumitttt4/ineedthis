@@ -3,6 +3,7 @@ import { Geist_Mono } from "next/font/google";
 import { OWNER_SITE, OWNER_X_HANDLE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, absoluteUrl, siteUrl } from "@/lib/site";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LanguageProvider } from "@/components/i18n-provider";
+import CommandPalette from "@/components/search/command-palette";
 import "./globals.css";
 
 const geistMono = Geist_Mono({
@@ -125,7 +126,10 @@ export default function RootLayout({
           // can leave the header search, theme button and hero dropzone painted in the old theme.
           disableTransitionOnChange
         >
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            {children}
+            <CommandPalette />
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

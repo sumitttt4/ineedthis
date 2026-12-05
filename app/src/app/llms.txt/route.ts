@@ -56,7 +56,7 @@ export function GET() {
     "",
     "## Key facts",
     "",
-    `- ${TOOL_COUNT} tools across ${categories.length} categories: PDF and documents, images, video and audio, files and data, text and developer tools, peer-to-peer transfer.`,
+    `- ${TOOL_COUNT} tools across ${categories.length} categories: PDF and documents, images, video and audio, design and CSS, business and finance, calculators and utilities, files and data, text and developer tools, peer-to-peer transfer.`,
     "- Price: free. No account, no watermark, no usage limit.",
     "- Privacy: files are processed in the browser with WebAssembly and on-device AI and are never uploaded. Two exceptions: the video downloader (our server resolves the link) and peer-to-peer transfer (a pairing service introduces the two browsers; the file goes directly between them).",
     "- Platforms: any modern browser on phones, tablets and computers. Installable as an app, and works offline once loaded.",

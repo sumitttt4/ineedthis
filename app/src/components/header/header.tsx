@@ -10,6 +10,7 @@ import {
   ShieldCheckIcon,
 } from "@/components/_ui/icons";
 import { CATEGORIES, type ToolCategory } from "@/components/tools/tools-registry";
+import { openCommandPalette } from "@/lib/tool-prefs";
 
 export interface HeaderProps {
   activeCategory: ToolCategory | "all";
@@ -59,8 +60,16 @@ export default function Header({
               value={searchQuery}
               onChange={(e) => onSearchQueryChange(e.target.value)}
               placeholder={t("common.searchPlaceholder")}
-              className="border-input bg-secondary/80 focus:bg-background text-foreground placeholder:text-muted-foreground h-8 w-full rounded-lg border pl-8 pr-3 text-[13px] outline-none transition-[background-color,box-shadow] focus:ring-2 focus:ring-primary/40"
+              className="border-input bg-secondary/80 focus:bg-background text-foreground placeholder:text-muted-foreground h-8 w-full rounded-lg border pl-8 pr-14 text-[13px] outline-none transition-[background-color,box-shadow] focus:ring-2 focus:ring-primary/40"
             />
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              title="Open command palette (Ctrl+K)"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded border border-border bg-background/90 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground hover:text-foreground"
+            >
+              Ctrl K
+            </button>
           </div>
 
           <div className="hidden xl:flex items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">

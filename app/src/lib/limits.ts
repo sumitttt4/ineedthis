@@ -11,6 +11,9 @@ const LIMITS: Record<ToolCategory, number> = {
   media: 1024 * 1024 * 1024, // 1 GB
   pdf: 300 * 1024 * 1024,
   image: 150 * 1024 * 1024,
+  design: 150 * 1024 * 1024,
+  business: 50 * 1024 * 1024,
+  utilities: 50 * 1024 * 1024,
   data: 1024 * 1024 * 1024,
   text: 50 * 1024 * 1024,
   p2p: Number.POSITIVE_INFINITY,

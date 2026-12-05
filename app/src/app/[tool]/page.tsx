@@ -303,8 +303,8 @@ function categoryFaq(category: string, count: number): Array<{ q: string; a: str
       q: "Are my files uploaded?",
       a: category === "media"
         ? "No, except for the video downloader, where our server resolves the link you paste. Every other tool here processes files in your browser."
-        : category === "text"
-          ? "No. Everything you type or paste stays in your browser."
+        : category === "text" || category === "design" || category === "business" || category === "utilities"
+          ? "No. Everything you type, calculate, design or export stays on your own device."
           : "No. Files are processed by your browser and never sent to a server.",
     },
     { q: "Do they work on a phone?", a: "Yes, in current Chrome, Safari, Edge and Firefox on phones, tablets and computers." },

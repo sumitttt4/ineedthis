@@ -4,6 +4,7 @@
 // ============================================================================
 
 import type { FileCategory, InspectedFile } from "./types";
+import type { ToolCategory } from "@/components/tools/tools-registry";
 
 /** Magic byte signatures for file type detection. */
 const MAGIC_BYTES: Array<{
@@ -130,6 +131,9 @@ const CATEGORY_ACTIONS: Record<FileCategory, string[]> = {
     "image-text",
     "image-colors",
     "screenshot-beautify",
+    "social-image-resizer",
+    "image-filters-effects",
+    "image-exif-viewer",
   ],
   video: [
     "video-to-mp4",
@@ -143,14 +147,14 @@ const CATEGORY_ACTIONS: Record<FileCategory, string[]> = {
     "auto-subtitles",
     "transcribe-audio",
   ],
-  audio: ["transcribe-audio", "audio-extract-convert", "audio-trim", "audio-booster", "file-hash"],
-  document: ["docx-to-pdf", "file-hash"],
-  spreadsheet: ["xlsx-to-pdf", "data-convert", "file-hash"],
-  presentation: ["file-hash"],
-  archive: ["archive-zip", "file-hash"],
-  data: ["data-convert", "json-formatter", "file-hash", "qr-studio"],
-  text: ["md-to-pdf", "file-hash", "qr-studio"],
-  unknown: ["file-hash", "archive-zip"],
+  audio: ["transcribe-audio", "audio-extract-convert", "audio-trim", "audio-booster", "audio-effects", "file-hash"],
+  document: ["docx-to-pdf", "file-inspector", "file-hash"],
+  spreadsheet: ["csv-studio", "xlsx-to-pdf", "data-convert", "file-hash"],
+  presentation: ["file-inspector", "file-hash"],
+  archive: ["archive-zip", "file-inspector", "file-hash"],
+  data: ["data-convert", "json-formatter", "csv-studio", "file-inspector", "file-hash", "qr-studio"],
+  text: ["md-to-pdf", "file-inspector", "file-hash", "qr-studio"],
+  unknown: ["file-inspector", "file-hash", "archive-zip"],
 };
 
 const EXTENSION_ACTIONS: Record<string, string[]> = {
@@ -159,7 +163,8 @@ const EXTENSION_ACTIONS: Record<string, string[]> = {
   mov: ["video-to-mp4", "video-compress-mb", "video-trim"],
   webm: ["video-to-mp4", "video-compress-mb", "video-to-gif"],
   mkv: ["video-to-mp4", "video-compress-mb", "audio-extract-convert"],
-  csv: ["data-convert", "xlsx-to-pdf"],
+  csv: ["csv-studio", "data-convert", "xlsx-to-pdf"],
+  svg: ["svg-viewer-optimizer", "svg-to-png"],
   json: ["data-convert", "qr-studio", "file-hash"],
   md: ["md-to-pdf", "file-hash"],
   zip: ["archive-zip", "file-hash"],
@@ -243,7 +248,7 @@ export async function inspectFile(file: File): Promise<InspectedFile> {
 /** Map inspected file categories onto tool registry categories. */
 export function fileCategoryToToolCategory(
   category: FileCategory
-): Array<"pdf" | "image" | "media" | "data" | "text" | "p2p"> {
+): ToolCategory[] {
   switch (category) {
     case "pdf":
     case "document":

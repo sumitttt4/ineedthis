@@ -937,11 +937,35 @@ const GeminiOcr = dynamic(() => import("./ai/gemini-ocr"), {
   loading: () => <div className="h-[320px] animate-pulse rounded-xl bg-muted" />,
 });
 
+// Lazy-load the 6 expanded tool suites so each tool page only downloads its own category chunk.
+type PanelComp = React.ComponentType<{ initialFiles?: File[] }>;
+function lazyFromSuite<K extends string>(
+  loader: () => Promise<Record<K, PanelComp>>,
+  key: K
+): PanelComp {
+  return dynamic(() => loader().then((m) => m[key]), { ssr: false, loading: editorLoading });
+}
+
+const loadDesign = () => import("./design-tools").then((m) => m.DESIGN_PANEL_TOOLS);
+const loadBusiness = () => import("./business-tools").then((m) => m.BUSINESS_PANEL_TOOLS);
+const loadUtility = () => import("./utility-tools").then((m) => m.UTILITY_PANEL_TOOLS);
+const loadDevMore = () => import("./dev-tools-more").then((m) => m.DEV_MORE_PANEL_TOOLS);
+const loadDataMore = () => import("./data-tools-more").then((m) => m.DATA_MORE_PANEL_TOOLS);
+const loadMediaImageMore = () => import("./media-image-more").then((m) => m.MEDIA_IMAGE_MORE_PANEL_TOOLS);
+
 /** Panels that need a wider dialog. */
-export const WIDE_TOOLS = new Set(["pdf-editor", "pdf-sign", "pdf-compare", "pdf-fill-form", "screenshot-editor", "photo-editor", "jwt-decoder", "text-cleaner", "markdown-to-html", "qr-studio", "text-to-image", "pdf-organize", "transcribe-audio", "auto-subtitles", "ai-ocr"]);
+export const WIDE_TOOLS = new Set([
+  "pdf-editor", "pdf-sign", "pdf-compare", "pdf-fill-form", "screenshot-editor", "photo-editor",
+  "jwt-decoder", "text-cleaner", "markdown-to-html", "qr-studio", "text-to-image", "pdf-organize",
+  "transcribe-audio", "auto-subtitles", "ai-ocr",
+  "invoice-generator", "csv-studio", "html-playground", "code-to-image", "social-image-resizer",
+  "image-compare", "image-filters-effects", "markdown-table-generator", "json-to-typescript",
+  "yaml-json-converter", "json-diff", "html-to-markdown", "svg-viewer-optimizer", "unit-converter",
+  "emi-loan-calculator", "file-inspector",
+]);
 
 /** Panels may be handed files from the tray ("Continue with"); most ignore them. */
-export const PANEL_TOOLS: Record<string, React.ComponentType<{ initialFiles?: File[] }>> = {
+export const PANEL_TOOLS: Record<string, PanelComp> = {
   "qr-studio": QrStudio,
   "pdf-editor": PdfEditor,
   "pdf-sign": SignPdf,
@@ -964,4 +988,62 @@ export const PANEL_TOOLS: Record<string, React.ComponentType<{ initialFiles?: Fi
   "timestamp-converter": TimestampTool,
   "text-diff": TextDiff,
   "voice-recorder": VoiceRecorder,
+  // Design & CSS
+  "css-gradient-generator": lazyFromSuite(loadDesign, "css-gradient-generator"),
+  "css-shadow-generator": lazyFromSuite(loadDesign, "css-shadow-generator"),
+  "color-converter": lazyFromSuite(loadDesign, "color-converter"),
+  "color-palette-generator": lazyFromSuite(loadDesign, "color-palette-generator"),
+  "border-radius-generator": lazyFromSuite(loadDesign, "border-radius-generator"),
+  "type-scale-generator": lazyFromSuite(loadDesign, "type-scale-generator"),
+  "svg-viewer-optimizer": lazyFromSuite(loadDesign, "svg-viewer-optimizer"),
+  "social-image-resizer": lazyFromSuite(loadDesign, "social-image-resizer"),
+  "code-to-image": lazyFromSuite(loadDesign, "code-to-image"),
+  // Business & Finance
+  "invoice-generator": lazyFromSuite(loadBusiness, "invoice-generator"),
+  "receipt-generator": lazyFromSuite(loadBusiness, "receipt-generator"),
+  "margin-markup-calculator": lazyFromSuite(loadBusiness, "margin-markup-calculator"),
+  "gst-vat-calculator": lazyFromSuite(loadBusiness, "gst-vat-calculator"),
+  "emi-loan-calculator": lazyFromSuite(loadBusiness, "emi-loan-calculator"),
+  "compound-interest-calculator": lazyFromSuite(loadBusiness, "compound-interest-calculator"),
+  "percentage-calculator": lazyFromSuite(loadBusiness, "percentage-calculator"),
+  "amount-in-words": lazyFromSuite(loadBusiness, "amount-in-words"),
+  // Utilities & Calculators
+  "unit-converter": lazyFromSuite(loadUtility, "unit-converter"),
+  "scientific-calculator": lazyFromSuite(loadUtility, "scientific-calculator"),
+  "date-diff-calculator": lazyFromSuite(loadUtility, "date-diff-calculator"),
+  "timezone-converter": lazyFromSuite(loadUtility, "timezone-converter"),
+  "pomodoro-timer": lazyFromSuite(loadUtility, "pomodoro-timer"),
+  "bmi-calorie-calculator": lazyFromSuite(loadUtility, "bmi-calorie-calculator"),
+  "aspect-ratio-calculator": lazyFromSuite(loadUtility, "aspect-ratio-calculator"),
+  "number-base-converter": lazyFromSuite(loadUtility, "number-base-converter"),
+  // Expanded Text & Dev
+  "cron-explainer": lazyFromSuite(loadDevMore, "cron-explainer"),
+  "sql-formatter": lazyFromSuite(loadDevMore, "sql-formatter"),
+  "yaml-json-converter": lazyFromSuite(loadDevMore, "yaml-json-converter"),
+  "xml-formatter": lazyFromSuite(loadDevMore, "xml-formatter"),
+  "html-playground": lazyFromSuite(loadDevMore, "html-playground"),
+  "curl-converter": lazyFromSuite(loadDevMore, "curl-converter"),
+  "html-entities": lazyFromSuite(loadDevMore, "html-entities"),
+  "json-to-typescript": lazyFromSuite(loadDevMore, "json-to-typescript"),
+  "json-diff": lazyFromSuite(loadDevMore, "json-diff"),
+  "markdown-table-generator": lazyFromSuite(loadDevMore, "markdown-table-generator"),
+  "html-to-markdown": lazyFromSuite(loadDevMore, "html-to-markdown"),
+  "gitignore-generator": lazyFromSuite(loadDevMore, "gitignore-generator"),
+  "http-status-reference": lazyFromSuite(loadDevMore, "http-status-reference"),
+  "utm-builder": lazyFromSuite(loadDevMore, "utm-builder"),
+  "chmod-calculator": lazyFromSuite(loadDevMore, "chmod-calculator"),
+  "passphrase-pin-generator": lazyFromSuite(loadDevMore, "passphrase-pin-generator"),
+  // Expanded Data & Archives
+  "csv-studio": lazyFromSuite(loadDataMore, "csv-studio"),
+  "mock-data-generator": lazyFromSuite(loadDataMore, "mock-data-generator"),
+  "file-inspector": lazyFromSuite(loadDataMore, "file-inspector"),
+  "duplicate-file-finder": lazyFromSuite(loadDataMore, "duplicate-file-finder"),
+  "batch-file-rename": lazyFromSuite(loadDataMore, "batch-file-rename"),
+  // Expanded Image & Media
+  "image-compare": lazyFromSuite(loadMediaImageMore, "image-compare"),
+  "image-exif-viewer": lazyFromSuite(loadMediaImageMore, "image-exif-viewer"),
+  "image-filters-effects": lazyFromSuite(loadMediaImageMore, "image-filters-effects"),
+  "svg-to-png": lazyFromSuite(loadMediaImageMore, "svg-to-png"),
+  "audio-effects": lazyFromSuite(loadMediaImageMore, "audio-effects"),
+  "metronome-tone-generator": lazyFromSuite(loadMediaImageMore, "metronome-tone-generator"),
 };

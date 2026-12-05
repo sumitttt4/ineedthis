@@ -5,8 +5,10 @@ import type { ToolDefinition } from "./tools-registry";
 import { toolSlug } from "@/lib/tool-pages";
 import { toolTexture, toolVariant } from "@/lib/category-style";
 import { ChevronRightIcon } from "@/components/_ui/icons";
+import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n-provider";
+import { useToolPrefs } from "@/lib/tool-prefs";
 
 export interface ToolCardProps {
   tool: ToolDefinition;
@@ -16,7 +18,9 @@ export interface ToolCardProps {
 export default function ToolCard({ tool, className }: ToolCardProps) {
   const Icon = tool.icon;
   const { t, toolText } = useLanguage();
+  const { isFavorite, toggleFavorite } = useToolPrefs();
   const text = toolText(tool);
+  const fav = isFavorite(tool.id);
 
   return (
     <Link
@@ -32,6 +36,24 @@ export default function ToolCard({ tool, className }: ToolCardProps) {
           <div className="shader-chip flex size-9 items-center justify-center rounded-xl" style={{ backgroundImage: `url(${toolTexture(tool.id)})`, ...toolVariant(tool.id).chip }}>
             <Icon className="size-4.5" aria-hidden="true" />
           </div>
+          <button
+            type="button"
+            aria-label={fav ? `Remove ${text.name} from favorites` : `Pin ${text.name} to favorites`}
+            aria-pressed={fav}
+            title={fav ? "Pinned to favorites" : "Pin to favorites"}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleFavorite(tool.id);
+            }}
+            className={`flex size-7 items-center justify-center rounded-lg transition-all ${
+              fav
+                ? "text-amber-500 opacity-100 hover:bg-secondary"
+                : "text-muted-foreground/60 opacity-0 hover:bg-secondary hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
+            }`}
+          >
+            <Star className={`size-3.5 ${fav ? "fill-current" : ""}`} />
+          </button>
         </div>
 
         <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-foreground group-hover:text-primary transition-colors">

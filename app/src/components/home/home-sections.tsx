@@ -6,10 +6,11 @@ import { EVERYDAY, GEMS } from "@/components/tools/collections";
 import ToolCard from "@/components/tools/tool-card";
 import { categoryHref, toolSlug } from "@/lib/tool-pages";
 import { ChevronRightIcon } from "@/components/_ui/icons";
-import { Gem } from "lucide-react";
+import { Clock, Gem, Star } from "lucide-react";
 import { toolTexture, toolVariant } from "@/lib/category-style";
 import { GUIDES } from "@/lib/guides";
 import { useLanguage } from "@/components/i18n-provider";
+import { useToolPrefs } from "@/lib/tool-prefs";
 
 const byId = (id: string) => TOOLS.find((t) => t.id === id);
 
@@ -21,6 +22,78 @@ function SectionHead({ id, title, sub }: { id: string; title: string; sub: strin
       </h2>
       <p className="text-[13px] text-muted-foreground">{sub}</p>
     </div>
+  );
+}
+
+export function RecentAndFavoritesSection() {
+  const { toolText } = useLanguage();
+  const { favorites, recent, clearFavorites, clearRecent } = useToolPrefs();
+  const favTools = favorites.map(byId).filter((x): x is ToolDefinition => !!x).slice(0, 8);
+  const recTools = recent.map(byId).filter((x): x is ToolDefinition => !!x).slice(0, 8);
+  if (!favTools.length && !recTools.length) return null;
+
+  return (
+    <section aria-label="Pinned and recent tools" className="grid gap-4 md:grid-cols-2">
+      {favTools.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-card">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
+              <Star className="size-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
+              Pinned favorites
+            </h2>
+            <button type="button" onClick={clearFavorites} className="text-[11.5px] text-muted-foreground hover:text-foreground">
+              Clear
+            </button>
+          </div>
+          <ul className="flex flex-wrap gap-1.5">
+            {favTools.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <li key={tool.id}>
+                  <Link
+                    href={`/${toolSlug(tool.id)}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12.5px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                  >
+                    <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                    <span>{toolText(tool).name}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {recTools.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-card">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
+              <Clock className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              Recently used
+            </h2>
+            <button type="button" onClick={clearRecent} className="text-[11.5px] text-muted-foreground hover:text-foreground">
+              Clear
+            </button>
+          </div>
+          <ul className="flex flex-wrap gap-1.5">
+            {recTools.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <li key={tool.id}>
+                  <Link
+                    href={`/${toolSlug(tool.id)}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 text-[12.5px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                  >
+                    <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                    <span>{toolText(tool).name}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -104,15 +177,34 @@ export function AllByCategory() {
   }));
   return (
     <section aria-labelledby="all-tools" className="flex flex-col gap-8">
-      <SectionHead id="all-tools" title={t("home.allTitle", { count: TOOLS.length })} sub={t("home.allSub")} />
+      <div className="flex flex-col gap-4">
+        <SectionHead id="all-tools" title={t("home.allTitle", { count: TOOLS.length })} sub={t("home.allSub")} />
+        <nav aria-label="Jump to category" className="flex flex-wrap gap-1.5">
+          {groups.map((g) => (
+            <a
+              key={g.id}
+              href={`#cat-${g.id}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[12.5px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            >
+              <span>{categoryName(g.id, g.name)}</span>
+              <span className="text-[11px] tabular-nums text-muted-foreground">{g.tools.length}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
       {groups.map((g) => (
-        <div key={g.id} className="flex flex-col gap-3">
-          <h3 className="flex items-center gap-2 text-[14px] font-semibold text-foreground">
-            <Link href={categoryHref(g.id)} className="underline-offset-4 hover:text-primary hover:underline">
-              {categoryName(g.id, g.name)}
+        <div key={g.id} id={`cat-${g.id}`} className="scroll-mt-20 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-[14px] font-semibold text-foreground">
+              <Link href={categoryHref(g.id)} className="underline-offset-4 hover:text-primary hover:underline">
+                {categoryName(g.id, g.name)}
+              </Link>
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">{g.tools.length}</span>
+            </h3>
+            <Link href={categoryHref(g.id)} className="text-[12px] font-medium text-muted-foreground hover:text-primary">
+              View all →
             </Link>
-            <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">{g.tools.length}</span>
-          </h3>
+          </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {g.tools.map((tool) => (
               <ToolCard key={tool.id} tool={tool} />

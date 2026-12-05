@@ -19,6 +19,8 @@ export const EVERYDAY: Array<{ id: string; label: string }> = [
   { id: "video-compress-mb", label: "Compress video" },
   { id: "audio-extract-convert", label: "MP4 to MP3" },
   { id: "qr-studio", label: "QR code" },
+  { id: "invoice-generator", label: "Invoice PDF" },
+  { id: "unit-converter", label: "Unit converter" },
 ];
 
 export const GEMS: Array<{ id: string; why: string }> = [
@@ -28,4 +30,7 @@ export const GEMS: Array<{ id: string; why: string }> = [
   { id: "p2p-transfer", why: "Send a big file straight from one browser to another. No cloud, no size-limited upload." },
   { id: "image-exif", why: "Photos carry your GPS location. Strip it before you post or send them." },
   { id: "screenshot-beautify", why: "Frame a plain screenshot on a gradient with shadow and rounded corners, ready to post." },
+  { id: "invoice-generator", why: "Build itemized multi-currency invoices with tax and discounts and export a crisp PDF offline." },
+  { id: "csv-studio", why: "Open, filter, sort and edit CSV spreadsheets inline, then export straight to CSV, JSON or SQL." },
+  { id: "file-inspector", why: "Check any file's real magic-byte format, Shannon entropy, SHA-256 hash and raw hex header dump." },
 ];
