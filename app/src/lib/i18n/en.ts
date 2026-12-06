@@ -36,12 +36,12 @@ export const en: LocaleBundle = {
     "sidebar.builtBy": "Built by",
 
     "hero.badge": "{count} tools · free · no sign-up",
-    "hero.titleLine1": "Every file tool you need.",
-    "hero.titleLine2": "Nothing gets uploaded.",
+    "hero.titleLine1": "All your file jobs, done in seconds.",
+    "hero.titleLine2": "Your files stay with you.",
     "common.online": "online",
     "common.onlineHint": "People using the site right now",
     "hero.subtitle":
-      "Convert, compress, sign and edit any file, right in your browser.",
+      "Shrink a PDF, sign a form, turn photos into a PDF and lots more. It's free, and you don't need an account.",
     "hero.proof1": "Files never leave your device",
     "hero.proof2": "WebAssembly + Web Workers",
     "hero.proof3": "Installable, works offline",
@@ -50,8 +50,8 @@ export const en: LocaleBundle = {
     "dropzone.aria": "Choose a file, or drop one here",
     "dropzone.release": "Let go and we'll take a look",
     "dropzone.prompt": "Drop any file here",
-    "dropzone.formats": "A PDF, photo, video, song, Word or Excel file, or a ZIP. We check what it is and show the tools that fit. Or click to choose one.",
-    "dropzone.localBadge": "Processed locally, never uploaded",
+    "dropzone.formats": "PDF, photo, video, Word, anything. We'll show you what you can do with it. Or choose a file instead.",
+    "dropzone.localBadge": "Your file never leaves your device",
     "dropzone.actions": "What you can do:",
     "dropzone.noMatch": "No matching tools",
 
