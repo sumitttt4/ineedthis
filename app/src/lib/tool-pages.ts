@@ -205,7 +205,7 @@ const LIMIT_TEXT: Partial<Record<ToolCategory, string>> = {
 
 export function privacyLine(t: ToolDefinition): string {
   if (SERVER_TOOLS.has(t.id)) return "Links are resolved by our server; no account and no tracking.";
-  if (CLOUD_AI_TOOLS.has(t.id)) return "Files are sent directly to Google's Gemini API (store: false) with your key or configured server key.";
+  if (CLOUD_AI_TOOLS.has(t.id)) return "Your file is sent to Google's Gemini AI so it can read it. Every other tool here runs on your device.";
   if (t.id === "p2p-transfer") return "Files go straight from one browser to the other, encrypted, never through our servers.";
   return "Runs entirely in your browser. Your files never leave your device.";
 }
