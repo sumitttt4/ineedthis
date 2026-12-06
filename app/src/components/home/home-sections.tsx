@@ -202,7 +202,7 @@ export function AllByCategory() {
               <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">{g.tools.length}</span>
             </h3>
             <Link href={categoryHref(g.id)} className="text-[12px] font-medium text-muted-foreground hover:text-primary">
-              View all →
+              {t("home.viewAll")}
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

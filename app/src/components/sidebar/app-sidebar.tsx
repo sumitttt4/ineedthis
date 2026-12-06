@@ -107,14 +107,14 @@ export default function AppSidebar({
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  tooltip="Search tools (Ctrl K)"
+                  tooltip={`${t("common.searchTools")} (Ctrl K)`}
                   onClick={() => {
                     closeOnMobile();
                     openCommandPalette();
                   }}
                 >
                   <Search aria-hidden="true" />
-                  <span>Search tools</span>
+                  <span>{t("common.searchTools")}</span>
                 </SidebarMenuButton>
                 <SidebarMenuBadge className="font-mono text-[10px]">⌘K</SidebarMenuBadge>
               </SidebarMenuItem>

@@ -1,4 +1,6 @@
 import type { LocaleBundle } from "../types";
+import { withExtra } from "../extra/merge";
+import extra from "../extra/es";
 
 const es: LocaleBundle = {
   ui: {
@@ -403,4 +405,4 @@ const es: LocaleBundle = {
   },
 };
 
-export default es;
+export default withExtra(es, extra);
