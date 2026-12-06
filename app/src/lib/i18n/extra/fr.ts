@@ -2,7 +2,10 @@ import type { LocaleExtra } from "./merge";
 
 const extra: LocaleExtra = {
   ui: {
-    "hero.subtitle": "Convertissez, compressez, signez, numérisez et modifiez vos fichiers dans le navigateur. Déposez n’importe quel fichier : on reconnaît ce que c’est et on vous montre ce que vous pouvez en faire.",
+    "common.online": "en ligne",
+    "common.onlineHint": "Personnes sur le site en ce moment",
+    "hero.titleLine2": "Rien n’est envoyé.",
+    "hero.subtitle": "Convertissez, compressez, signez et modifiez n’importe quel fichier dans votre navigateur.",
     "dropzone.release": "Lâchez, on regarde",
     "dropzone.prompt": "Déposez n’importe quel fichier ici",
     "dropzone.formats": "Un PDF, une photo, une vidéo, une chanson, un Word, un Excel ou un ZIP. On reconnaît le type et on affiche les outils adaptés. Ou cliquez pour en choisir un.",

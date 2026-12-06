@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import GlobalDropzone from "@/components/dropzone/global-dropzone";
 import type { ToolDefinition } from "@/components/tools/tools-registry";
-import { ShieldCheckIcon, CpuIcon, DownloadIcon, CheckCircleIcon } from "@/components/_ui/icons";
 import { useLanguage } from "@/components/i18n-provider";
 
 const HeroShader = dynamic(() => import("./hero-shader"), {
@@ -15,13 +14,6 @@ export interface HeroProps {
   toolCount: number;
   onSelectToolWithFile: (tool: ToolDefinition, file: File) => void;
 }
-
-const PROOF: Array<{ icon: typeof ShieldCheckIcon; key: string; href?: string }> = [
-  { icon: ShieldCheckIcon, key: "hero.proof1" },
-  { icon: CpuIcon, key: "hero.proof2" },
-  { icon: DownloadIcon, key: "hero.proof3" },
-  { icon: CheckCircleIcon, key: "hero.proof4" },
-];
 
 export default function Hero({ toolCount, onSelectToolWithFile }: HeroProps) {
   const { t } = useLanguage();
@@ -56,24 +48,6 @@ export default function Hero({ toolCount, onSelectToolWithFile }: HeroProps) {
           <p className="max-w-[34rem] text-pretty text-[15px] leading-relaxed text-muted-foreground sm:text-[16px]">
             {t("hero.subtitle")}
           </p>
-
-          <ul className="flex flex-col gap-2 text-[13px] text-foreground/80 sm:flex-row sm:flex-wrap sm:gap-x-5">
-            {PROOF.map(({ icon: Icon, key, href }) => {
-              const label = t(key);
-              return (
-                <li key={key} className="flex items-center gap-2">
-                  <Icon className="size-4 text-primary" aria-hidden="true" />
-                  {href ? (
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
-                      {label}
-                    </a>
-                  ) : (
-                    label
-                  )}
-                </li>
-              );
-            })}
-          </ul>
         </div>
 
         <GlobalDropzone onSelectToolWithFile={onSelectToolWithFile} />

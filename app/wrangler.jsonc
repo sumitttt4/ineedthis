@@ -18,9 +18,16 @@
   },
   // P2P signaling rooms: relay the WebRTC offer/answer between two browsers, store nothing.
   "durable_objects": {
-    "bindings": [{ "name": "SIGNAL_ROOM", "class_name": "SignalRoom" }]
+    "bindings": [
+      { "name": "SIGNAL_ROOM", "class_name": "SignalRoom" },
+      // Live "N online" counter in the header (edge/presence.ts). Holds random tab ids in memory only.
+      { "name": "PRESENCE", "class_name": "Presence" }
+    ]
   },
-  "migrations": [{ "tag": "v1-signal-room", "new_sqlite_classes": ["SignalRoom"] }],
+  "migrations": [
+    { "tag": "v1-signal-room", "new_sqlite_classes": ["SignalRoom"] },
+    { "tag": "v2-presence", "new_sqlite_classes": ["Presence"] }
+  ],
   "services": [
     {
       // Self-reference required by OpenNext; must match "name" above.

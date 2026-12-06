@@ -2,7 +2,10 @@ import type { LocaleExtra } from "./merge";
 
 const extra: LocaleExtra = {
   ui: {
-    "hero.subtitle": "파일 변환, 압축, 서명, 스캔, 편집을 브라우저에서 바로. 어떤 파일이든 놓으면 무슨 파일인지 알아보고 할 수 있는 작업을 보여 드려요.",
+    "common.online": "명 접속 중",
+    "common.onlineHint": "지금 사이트를 쓰는 사람 수",
+    "hero.titleLine2": "아무것도 업로드되지 않아요.",
+    "hero.subtitle": "어떤 파일이든 브라우저에서 바로 변환, 압축, 서명, 편집하세요.",
     "dropzone.release": "놓으면 살펴볼게요",
     "dropzone.prompt": "어떤 파일이든 여기에 놓으세요",
     "dropzone.formats": "PDF, 사진, 동영상, 음악, Word, Excel, ZIP 등. 파일 종류를 알아보고 맞는 도구를 보여 드려요. 클릭해서 고를 수도 있어요.",

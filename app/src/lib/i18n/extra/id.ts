@@ -2,7 +2,10 @@ import type { LocaleExtra } from "./merge";
 
 const extra: LocaleExtra = {
   ui: {
-    "hero.subtitle": "Konversi, kompres, tanda tangani, pindai, dan edit file langsung di browser. Taruh file apa saja: kami kenali jenisnya dan tunjukkan apa yang bisa kamu lakukan dengannya.",
+    "common.online": "online",
+    "common.onlineHint": "Orang yang sedang memakai situs ini",
+    "hero.titleLine2": "Tanpa ada yang diunggah.",
+    "hero.subtitle": "Konversi, kompres, tanda tangani, dan edit file apa saja langsung di browser.",
     "dropzone.release": "Lepaskan, kami lihat dulu",
     "dropzone.prompt": "Taruh file apa saja di sini",
     "dropzone.formats": "PDF, foto, video, lagu, Word, Excel, atau ZIP. Kami kenali jenisnya dan tampilkan alat yang cocok. Atau klik untuk memilih file.",

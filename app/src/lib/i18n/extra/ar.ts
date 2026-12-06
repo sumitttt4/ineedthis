@@ -2,7 +2,10 @@ import type { LocaleExtra } from "./merge";
 
 const extra: LocaleExtra = {
   ui: {
-    "hero.subtitle": "حوّل الملفات واضغطها ووقّعها وامسحها ضوئياً وعدّلها داخل متصفحك مباشرة. أسقط أي ملف وسنعرف نوعه ونريك ما يمكنك فعله به.",
+    "common.online": "متصل الآن",
+    "common.onlineHint": "عدد من يستخدمون الموقع الآن",
+    "hero.titleLine2": "لا يُرفع أي شيء.",
+    "hero.subtitle": "حوّل أي ملف واضغطه ووقّعه وعدّله داخل متصفحك مباشرة.",
     "dropzone.release": "أفلته وسنلقي نظرة",
     "dropzone.prompt": "أسقط أي ملف هنا",
     "dropzone.formats": "ملف PDF أو صورة أو فيديو أو أغنية أو Word أو Excel أو ZIP. نتعرّف على نوعه ونعرض الأدوات المناسبة له. أو انقر لاختيار ملف.",

@@ -2,7 +2,10 @@ import type { LocaleExtra } from "./merge";
 
 const extra: LocaleExtra = {
   ui: {
-    "hero.subtitle": "Converta, comprima, assine, digitalize e edite arquivos direto no navegador. Solte qualquer arquivo: descobrimos o que ele é e mostramos o que você pode fazer com ele.",
+    "common.online": "online",
+    "common.onlineHint": "Pessoas usando o site agora",
+    "hero.titleLine2": "Nada é enviado.",
+    "hero.subtitle": "Converta, comprima, assine e edite qualquer arquivo direto no navegador.",
     "dropzone.release": "Solte e a gente dá uma olhada",
     "dropzone.prompt": "Solte qualquer arquivo aqui",
     "dropzone.formats": "Um PDF, foto, vídeo, música, Word, Excel ou ZIP. Vemos o que é e mostramos as ferramentas certas. Ou clique para escolher um.",

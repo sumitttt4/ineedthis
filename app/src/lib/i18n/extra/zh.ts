@@ -2,7 +2,10 @@ import type { LocaleExtra } from "./merge";
 
 const extra: LocaleExtra = {
   ui: {
-    "hero.subtitle": "在浏览器里直接转换、压缩、签名、扫描和编辑文件。放入任意文件，我们会识别它是什么，并告诉你可以用它做什么。",
+    "common.online": "人在线",
+    "common.onlineHint": "此刻正在使用本站的人数",
+    "hero.titleLine2": "文件不会被上传。",
+    "hero.subtitle": "在浏览器里直接转换、压缩、签名和编辑任何文件。",
     "dropzone.release": "松开，我们来看看",
     "dropzone.prompt": "把任意文件拖到这里",
     "dropzone.formats": "PDF、照片、视频、音乐、Word、Excel 或 ZIP 都可以。我们会识别文件类型并列出合适的工具。也可以点击选择文件。",

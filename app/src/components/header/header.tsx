@@ -7,10 +7,10 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import {
   SearchIcon,
-  ShieldCheckIcon,
 } from "@/components/_ui/icons";
 import { CATEGORIES, type ToolCategory } from "@/components/tools/tools-registry";
 import { openCommandPalette } from "@/lib/tool-prefs";
+import { useOnlineCount } from "@/hooks/use-online-count";
 
 export interface HeaderProps {
   activeCategory: ToolCategory | "all";
@@ -26,7 +26,8 @@ export default function Header({
   searchQuery,
   onSearchQueryChange,
 }: HeaderProps) {
-  const { t, categoryName } = useLanguage();
+  const { t, categoryName, locale } = useLanguage();
+  const onlineCount = useOnlineCount();
   const currentCategoryObj =
     CATEGORIES.find((c) => c.id === activeCategory) ?? CATEGORIES[0];
 
@@ -72,10 +73,21 @@ export default function Header({
             </button>
           </div>
 
-          <div className="hidden xl:flex items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-            <ShieldCheckIcon className="size-3.5 text-emerald-500" />
-            <span>{t("common.localFirst")}</span>
-          </div>
+          {onlineCount !== null && (
+            <div
+              className="flex items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground"
+              title={t("common.onlineHint")}
+            >
+              <span className="relative flex size-2" aria-hidden="true">
+                <span className="online-pulse absolute inset-0 rounded-full bg-emerald-500" />
+                <span className="relative size-2 rounded-full bg-emerald-500" />
+              </span>
+              <span>
+                <span className="tabular-nums text-foreground">{onlineCount.toLocaleString(locale)}</span>{" "}
+                {t("common.online")}
+              </span>
+            </div>
+          )}
 
           <LanguageSwitcher />
 

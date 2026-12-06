@@ -37,9 +37,11 @@ export const en: LocaleBundle = {
 
     "hero.badge": "{count} tools · free · no sign-up",
     "hero.titleLine1": "Every file tool you need.",
-    "hero.titleLine2": "None of the uploads.",
+    "hero.titleLine2": "Nothing gets uploaded.",
+    "common.online": "online",
+    "common.onlineHint": "People using the site right now",
     "hero.subtitle":
-      "Convert, compress, sign, scan and edit files right in your browser. Drop in any file and we work out what it is and show you what you can do with it.",
+      "Convert, compress, sign and edit any file, right in your browser.",
     "hero.proof1": "Files never leave your device",
     "hero.proof2": "WebAssembly + Web Workers",
     "hero.proof3": "Installable, works offline",
