@@ -20,6 +20,12 @@ const extra: LocaleExtra = {
     utilities: "Utilitaires et calculatrices",
   },
   tools: {
+    "ai-pdf": ["Assistant PDF IA (résumer, traduire, poser des questions)", "Obtenez un résumé simple d’un PDF, traduisez-le dans une autre langue ou posez-lui des questions."],
+    "video-merge": ["Fusionner des vidéos", "Assemblez deux clips ou plus en un seul MP4, dans l’ordre de votre choix."],
+    "file-lock": ["Verrouiller un fichier avec un mot de passe", "Protégez n’importe quel fichier par mot de passe avec un chiffrement AES-256, et déverrouillez-le plus tard."],
+    "archive-extractor": ["Ouvrir les RAR, 7z et autres archives", "Ouvrez les fichiers RAR, 7z, TAR, GZ et ISO, même protégés, et enregistrez leur contenu."],
+    "file-splitter": ["Découper et rassembler de gros fichiers", "Découpez un gros fichier en parties adaptées aux limites d’e-mail ou d’envoi, puis rassemblez-les."],
+    "whatsapp-link": ["Générateur de lien et QR WhatsApp", "Créez un lien de discussion WhatsApp avec un message prêt et un QR code à imprimer."],
     "pdf-editor": ["Éditeur PDF", "Modifiez le texte d’un PDF, ou ajoutez du texte, du correcteur, des surlignages, des dessins, des images et des signatures."],
     "pdf-rotate": ["Pivoter les pages PDF", "Faites pivoter toutes les pages, les paires, les impaires ou celles choisies, sans perte de netteté."],
     "pdf-page-numbers": ["Numéros de page, en-tête et pied de page", "Numérotez les pages et ajoutez un en-tête ou un pied de page à chacune, dans le style et la position voulus."],

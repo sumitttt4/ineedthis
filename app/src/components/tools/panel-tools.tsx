@@ -937,6 +937,11 @@ const GeminiOcr = dynamic(() => import("./ai/gemini-ocr"), {
   loading: () => <div className="h-[320px] animate-pulse rounded-xl bg-muted" />,
 });
 
+const AiPdf = dynamic(() => import("./ai/ai-pdf"), {
+  ssr: false,
+  loading: () => <div className="h-[320px] animate-pulse rounded-xl bg-muted" />,
+});
+
 // Lazy-load the 6 expanded tool suites so each tool page only downloads its own category chunk.
 type PanelComp = React.ComponentType<{ initialFiles?: File[] }>;
 function lazyFromSuite<K extends string>(
@@ -951,6 +956,7 @@ const loadBusiness = () => import("./business-tools").then((m) => m.BUSINESS_PAN
 const loadUtility = () => import("./utility-tools").then((m) => m.UTILITY_PANEL_TOOLS);
 const loadDevMore = () => import("./dev-tools-more").then((m) => m.DEV_MORE_PANEL_TOOLS);
 const loadDataMore = () => import("./data-tools-more").then((m) => m.DATA_MORE_PANEL_TOOLS);
+const loadFileExtra = () => import("./file-tools-extra").then((m) => m.FILE_EXTRA_PANEL_TOOLS);
 const loadMediaImageMore = () => import("./media-image-more").then((m) => m.MEDIA_IMAGE_MORE_PANEL_TOOLS);
 
 /** Panels that need a wider dialog. */
@@ -961,7 +967,7 @@ export const WIDE_TOOLS = new Set([
   "invoice-generator", "csv-studio", "html-playground", "code-to-image", "social-image-resizer",
   "image-compare", "image-filters-effects", "markdown-table-generator", "json-to-typescript",
   "yaml-json-converter", "json-diff", "html-to-markdown", "svg-viewer-optimizer", "unit-converter",
-  "emi-loan-calculator", "file-inspector",
+  "emi-loan-calculator", "file-inspector", "ai-pdf", "whatsapp-link",
 ]);
 
 /** Panels may be handed files from the tray ("Continue with"); most ignore them. */
@@ -1046,4 +1052,11 @@ export const PANEL_TOOLS: Record<string, PanelComp> = {
   "svg-to-png": lazyFromSuite(loadMediaImageMore, "svg-to-png"),
   "audio-effects": lazyFromSuite(loadMediaImageMore, "audio-effects"),
   "metronome-tone-generator": lazyFromSuite(loadMediaImageMore, "metronome-tone-generator"),
+  // File wishlist tools
+  "ai-pdf": AiPdf,
+  "file-lock": lazyFromSuite(loadFileExtra, "file-lock"),
+  "video-merge": lazyFromSuite(loadFileExtra, "video-merge"),
+  "archive-extractor": lazyFromSuite(loadFileExtra, "archive-extractor"),
+  "whatsapp-link": lazyFromSuite(loadFileExtra, "whatsapp-link"),
+  "file-splitter": lazyFromSuite(loadFileExtra, "file-splitter"),
 };

@@ -32,6 +32,9 @@ const MAGIC_BYTES: Array<{
   { bytes: [0x66, 0x4c, 0x61, 0x43], offset: 0, mimeType: "audio/flac", extension: "flac", category: "audio" },
   { bytes: [0x50, 0x4b, 0x03, 0x04], offset: 0, mimeType: "application/zip", extension: "zip", category: "archive" },
   { bytes: [0x1f, 0x8b], offset: 0, mimeType: "application/gzip", extension: "gz", category: "archive" },
+  { bytes: [0x52, 0x61, 0x72, 0x21, 0x1a, 0x07], offset: 0, mimeType: "application/vnd.rar", extension: "rar", category: "archive" },
+  { bytes: [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c], offset: 0, mimeType: "application/x-7z-compressed", extension: "7z", category: "archive" },
+  { bytes: [0x49, 0x4e, 0x54, 0x4c, 0x4f, 0x43, 0x4b, 0x31], offset: 0, mimeType: "application/octet-stream", extension: "locked", category: "unknown" },
 ];
 
 const EXTENSION_MAP: Record<
@@ -82,6 +85,9 @@ const EXTENSION_MAP: Record<
   zip: { mimeType: "application/zip", category: "archive" },
   gz: { mimeType: "application/gzip", category: "archive" },
   tar: { mimeType: "application/x-tar", category: "archive" },
+  rar: { mimeType: "application/vnd.rar", category: "archive" },
+  "7z": { mimeType: "application/x-7z-compressed", category: "archive" },
+  iso: { mimeType: "application/x-iso9660-image", category: "archive" },
   json: { mimeType: "application/json", category: "data" },
   xml: { mimeType: "application/xml", category: "data" },
   txt: { mimeType: "text/plain", category: "text" },
@@ -113,6 +119,8 @@ const CATEGORY_ACTIONS: Record<FileCategory, string[]> = {
     "pdf-to-text",
     "ai-ocr",
     "pdf-flatten",
+    "ai-pdf",
+    "file-lock",
   ],
   image: [
     "image-bg-remove",
@@ -146,15 +154,17 @@ const CATEGORY_ACTIONS: Record<FileCategory, string[]> = {
     "video-speed",
     "auto-subtitles",
     "transcribe-audio",
+    "video-merge",
+    "file-splitter",
   ],
   audio: ["transcribe-audio", "audio-extract-convert", "audio-trim", "audio-booster", "audio-effects", "file-hash"],
-  document: ["docx-to-pdf", "file-inspector", "file-hash"],
+  document: ["docx-to-pdf", "file-lock", "file-inspector", "file-hash"],
   spreadsheet: ["csv-studio", "xlsx-to-pdf", "data-convert", "file-hash"],
   presentation: ["file-inspector", "file-hash"],
-  archive: ["archive-zip", "file-inspector", "file-hash"],
+  archive: ["archive-extractor", "archive-zip", "file-splitter", "file-lock", "file-hash"],
   data: ["data-convert", "json-formatter", "csv-studio", "file-inspector", "file-hash", "qr-studio"],
   text: ["md-to-pdf", "file-inspector", "file-hash", "qr-studio"],
-  unknown: ["file-inspector", "file-hash", "archive-zip"],
+  unknown: ["file-inspector", "file-lock", "file-splitter", "file-hash", "archive-zip"],
 };
 
 const EXTENSION_ACTIONS: Record<string, string[]> = {
@@ -168,6 +178,11 @@ const EXTENSION_ACTIONS: Record<string, string[]> = {
   json: ["data-convert", "qr-studio", "file-hash"],
   md: ["md-to-pdf", "file-hash"],
   zip: ["archive-zip", "file-hash"],
+  rar: ["archive-extractor"],
+  "7z": ["archive-extractor"],
+  iso: ["archive-extractor"],
+  locked: ["file-lock"],
+  "001": ["file-splitter"],
 };
 
 async function readFileHead(file: File, bytes = 512): Promise<Uint8Array> {
@@ -231,8 +246,9 @@ export async function inspectFile(file: File): Promise<InspectedFile> {
 
   const actions = Array.from(
     new Set([
-      ...(CATEGORY_ACTIONS[category] ?? []),
+      // Format-specific tools first (HEIC → HEIC converter, .rar → archive opener), then the general ones.
       ...(EXTENSION_ACTIONS[extension] ?? []),
+      ...(CATEGORY_ACTIONS[category] ?? []),
     ])
   );
 

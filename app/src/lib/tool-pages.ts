@@ -36,6 +36,12 @@ const SLUGS: Record<string, string> = {
   "pdf-fill-form": "fill-pdf-form",
   "pdf-to-excel": "pdf-to-excel",
   "ai-ocr": "ocr-pdf-and-image",
+  "ai-pdf": "ai-pdf-assistant",
+  "video-merge": "merge-videos",
+  "file-lock": "lock-file-with-password",
+  "archive-extractor": "open-rar-7z-files",
+  "file-splitter": "split-large-file",
+  "whatsapp-link": "whatsapp-link-generator",
   "image-heic": "heic-to-jpg",
   "image-compress-kb": "compress-image",
   "image-exif": "remove-exif-data",
@@ -172,7 +178,7 @@ export function allToolSlugs(): string[] {
 /* ------------------------------------------------------------------ */
 
 const SERVER_TOOLS = new Set(["universal-video-downloader"]);
-const CLOUD_AI_TOOLS = new Set(["ai-ocr"]);
+const CLOUD_AI_TOOLS = new Set(["ai-ocr", "ai-pdf"]);
 const NO_FILE_TOOLS = new Set([
   "qr-studio", "screen-recorder", "voice-recorder", "text-to-image", "word-counter", "case-converter",
   "json-formatter", "base64-tool", "url-encoder", "uuid-password", "timestamp-converter", "text-diff",
@@ -187,7 +193,7 @@ const NO_FILE_TOOLS = new Set([
   "cron-explainer", "sql-formatter", "yaml-json-converter", "xml-formatter", "html-playground",
   "curl-converter", "html-entities", "json-to-typescript", "json-diff", "markdown-table-generator",
   "html-to-markdown", "gitignore-generator", "http-status-reference", "utm-builder", "chmod-calculator",
-  "passphrase-pin-generator", "mock-data-generator", "metronome-tone-generator",
+  "passphrase-pin-generator", "mock-data-generator", "metronome-tone-generator", "whatsapp-link",
 ]);
 
 const LIMIT_TEXT: Partial<Record<ToolCategory, string>> = {
@@ -379,6 +385,48 @@ export function howItWorks(t: ToolDefinition, presetNote?: string): string[] {
       "Copy the extracted text or download it as .md, .json, or .txt.",
     ];
   }
+  if (t.id === "ai-pdf") {
+    return [
+      "Choose a PDF, or a photo of a document (up to 15 MB).",
+      "Pick Summarize, Translate or Ask questions, and the language you want the answer in.",
+      "Read the answer, ask follow-ups, and copy or download it.",
+    ];
+  }
+  if (t.id === "video-merge") {
+    return [
+      "Choose two or more videos. Use the arrows to put them in order.",
+      "Pick Best quality for clips from different phones or apps, or Quick for clips from the same one.",
+      "Watch the result, then download one MP4. Nothing is uploaded.",
+    ];
+  }
+  if (t.id === "file-lock") {
+    return [
+      "Choose any file: a photo, PDF, document or anything else.",
+      "Type a password twice. The file is locked with AES-256 encryption on your device.",
+      "Download the .locked file. To open it, bring it back here and type the same password.",
+    ];
+  }
+  if (t.id === "archive-extractor") {
+    return [
+      "Choose a RAR, 7z, ZIP, TAR or ISO file.",
+      "It's opened right in your browser. Type the password if the archive is locked.",
+      "Save single files, or everything at once as a ZIP. Nothing is uploaded.",
+    ];
+  }
+  if (t.id === "file-splitter") {
+    return [
+      "Choose a big file and the size each part should be, like 20 MB for email.",
+      "Save the parts one by one, or all of them as a ZIP.",
+      "To get the original back, choose Join parts back and select all the parts.",
+    ];
+  }
+  if (t.id === "whatsapp-link") {
+    return [
+      "Pick the country code and type the WhatsApp number.",
+      "Add a message that will be typed in for the person, if you like.",
+      "Copy the link for your bio, website or ads, or download the QR code to print.",
+    ];
+  }
   if (t.id === "voice-recorder" || t.id === "screen-recorder") {
     return ["Allow access when your browser asks.", "Record, then stop when you're done.", "Save the recording to your device."];
   }
@@ -411,14 +459,14 @@ export function faq(t: ToolDefinition): Array<{ q: string; a: string }> {
       a: SERVER_TOOLS.has(t.id)
         ? "This tool asks our server to resolve the video link. Everything else on the site runs on your device."
         : CLOUD_AI_TOOLS.has(t.id)
-          ? "Unlike the local WebAssembly tools, this OCR tool sends the file to Google's Gemini API (with storage disabled via store: false) using the server key or your own API key."
+          ? "Yes, this one is different: it sends the file to Google's Gemini AI so it can read it, using our server key or your own free key. Every other tool on the site runs on your device."
           : NO_FILE_TOOLS.has(t.id)
             ? "No. Everything you type or record stays in your browser."
             : "No. The file is processed by your own browser using WebAssembly. It never reaches a server, which is why it also works offline once loaded.",
     },
     { q: "Does it work on my phone?", a: "Yes. It works in current Chrome, Safari, Edge and Firefox on phones, tablets and computers, and you can install the site as an app." },
   ];
-  if (!SERVER_TOOLS.has(t.id)) {
+  if (!SERVER_TOOLS.has(t.id) && !CLOUD_AI_TOOLS.has(t.id)) {
     items.push({
       q: "Does it work offline?",
       a: t.id === "p2p-transfer"

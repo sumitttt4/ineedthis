@@ -870,7 +870,7 @@ export default function ToolModal({
             <span className="text-[11px] opacity-75">
               {tool.id === "universal-video-downloader"
                 ? t("modal.serverAssisted")
-                : tool.id === "ai-ocr"
+                : tool.id === "ai-ocr" || tool.id === "ai-pdf"
                   ? t("modal.geminiPowered")
                   : t("modal.localProcessed")}
             </span>

@@ -689,6 +689,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     uses: ["Number a batch of photos or invoices cleanly (_001, _002)", "Replace spaces with hyphens across project assets", "Rename dozens of files on a phone or Chromebook"],
   },
 
+  // File wishlist tools
+  "ai-pdf": {
+    h1: "AI PDF Summarizer, Translator & Chat",
+    intro: "Get a short, plain-language summary of any PDF, translate it into Hindi, Spanish and 25 more languages, or ask it questions like \"When is the payment due?\"",
+    uses: ["Understand a long contract, policy or bill in a minute", "Read a document written in a language you don't know", "Find a date, amount or rule without reading every page"],
+  },
+  "video-merge": {
+    h1: "Merge Videos Online",
+    intro: "Join two or more video clips into one MP4 in the order you choose, even clips from different phones with different sizes. Nothing is uploaded.",
+    uses: ["Combine short phone clips into one video to share", "Put an intro and an ending around your main video", "Join parts of a recording that got split"],
+  },
+  "file-lock": {
+    h1: "Lock a File with a Password",
+    intro: "Protect any file with a password using strong AES-256 encryption, right in your browser. Only someone with the password can open it again.",
+    uses: ["Send ID cards, bank statements or tax papers by email more safely", "Keep private photos or documents locked on a shared computer", "Store backups in the cloud that only you can open"],
+  },
+  "archive-extractor": {
+    h1: "Open RAR & 7z Files Online",
+    intro: "Open RAR, 7z, TAR, GZ, ISO and ZIP files without installing WinRAR or 7-Zip, including password-protected archives. Files are opened on your device.",
+    uses: ["Open a RAR file someone sent you on a phone or Chromebook", "Get files out of a password-protected 7z archive", "Look inside an ISO or TAR file without extra software"],
+  },
+  "file-splitter": {
+    h1: "Split a Large File into Parts",
+    intro: "Cut a big file into smaller parts that fit email, WhatsApp or upload limits, then join the parts back into the original file. Nothing is uploaded.",
+    uses: ["Send a video that's too big for email in 20 MB parts", "Fit a large backup onto smaller drives", "Rebuild a file that was sent to you in .001, .002 parts"],
+  },
+  "whatsapp-link": {
+    h1: "WhatsApp Link Generator",
+    intro: "Make a wa.me click-to-chat link with a message already typed in, and a QR code that opens the chat when scanned. Free, no sign-up.",
+    uses: ["Add a \"Chat on WhatsApp\" link to your Instagram bio or website", "Print a QR code for your shop counter or visiting card", "Let customers message you without saving your number"],
+  },
+
   // Expanded Image & Media
   "image-compare": {
     h1: "Image Compare (Before & After Slider)",

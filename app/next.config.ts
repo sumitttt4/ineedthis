@@ -59,14 +59,14 @@ const HF_HOSTS = ["https://huggingface.co", "https://*.huggingface.co", "https:/
 const FFMPEG_ROUTES = [
   "convert-to-mp4", "compress-video", "trim-video", "video-to-gif", "mp4-to-mp3", "increase-volume",
   "remove-audio-from-video", "audio-cutter", "change-video-speed", "rotate-video", "voice-recorder",
-  "transcribe-audio-to-text", "subtitle-generator",
+  "transcribe-audio-to-text", "subtitle-generator", "merge-videos",
 ];
 /** Tool pages that download an AI model. */
 const AI_ROUTES = ["remove-background", "transcribe-audio-to-text", "subtitle-generator"];
 /** Heavy WASM pages that benefit from SharedArrayBuffer (cross-origin isolation). */
 const ISOLATED_ROUTES = [
   "compress-video", "convert-to-mp4", "trim-video", "video-to-gif", "transcribe-audio-to-text",
-  "subtitle-generator", "remove-background",
+  "subtitle-generator", "remove-background", "merge-videos",
 ];
 /** OCR: tesseract.js worker, WebAssembly core and language data from jsDelivr at pinned versions. */
 const OCR_ROUTES = ["ocr-pdf"];
@@ -75,6 +75,9 @@ const OCR_CDN = [
   "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/",
   "https://cdn.jsdelivr.net/npm/@tesseract.js-data/",
 ];
+/** Gemini tools: with a visitor's own key, the browser talks to Google's API directly. */
+const GEMINI_ROUTES = ["ocr-pdf-and-image", "ai-pdf-assistant"];
+const GEMINI_API = ["https://generativelanguage.googleapis.com"];
 const VIDEO_DOWNLOADER_ROUTE = "video-downloader";
 const P2P_ROUTE = "send-files-p2p";
 
@@ -125,7 +128,8 @@ const CSP_VIDEO_DOWNLOADER = csp({ img: ["https:"] });
 const CSP_P2P = csp({ connect: p2pSignalOrigins() });
 /** The home page can open any tool in a dialog (drop a file → pick a tool), so it gets the union. */
 const CSP_OCR = csp({ connect: OCR_CDN, script: OCR_CDN });
-const CSP_HOME = csp({ connect: [...FFMPEG_CONNECT, ONNX_CDN, ...HF_HOSTS, ...OCR_CDN], script: [ONNX_CDN, ...OCR_CDN], img: ["https:"] });
+const CSP_GEMINI = csp({ connect: GEMINI_API });
+const CSP_HOME = csp({ connect: [...FFMPEG_CONNECT, ONNX_CDN, ...HF_HOSTS, ...OCR_CDN, ...GEMINI_API], script: [ONNX_CDN, ...OCR_CDN], img: ["https:"] });
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -168,6 +172,7 @@ const nextConfig: NextConfig = {
       { source: routeGroup(FFMPEG_ROUTES), headers: cspHeader(CSP_FFMPEG) },
       { source: routeGroup(AI_ROUTES), headers: cspHeader(CSP_AI) },
       { source: routeGroup(OCR_ROUTES), headers: cspHeader(CSP_OCR) },
+      { source: routeGroup(GEMINI_ROUTES), headers: cspHeader(CSP_GEMINI) },
       { source: `/${VIDEO_DOWNLOADER_ROUTE}`, headers: cspHeader(CSP_VIDEO_DOWNLOADER) },
       { source: `/${P2P_ROUTE}`, headers: cspHeader(CSP_P2P) },
       {
@@ -212,6 +217,8 @@ const nextConfig: NextConfig = {
         ...config.resolve.fallback,
         fs: false,
         path: false,
+        // 7z-wasm imports node:module only when it runs under Node.
+        module: false,
         https: false,
         http: false,
         os: false,

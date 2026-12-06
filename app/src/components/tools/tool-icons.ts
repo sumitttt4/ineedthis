@@ -13,6 +13,7 @@ import {
   Ruler, Sigma, CalendarRange, Globe, Timer, HeartPulse, Ratio, Binary as BinaryIcon,
   CalendarClock, Database, FileJson, Code, Terminal, TerminalSquare, Brackets, FileDiff, Table, FileDown, GitBranch, BookOpen, Megaphone, Shield, KeyRound as KeyIcon2,
   Sheet as SheetIcon, Sparkles, SearchCode, CopyCheck, FolderEdit, Columns2, Eye, Wand2, ImageDown, Waves, Radio,
+  FileLock, Merge, PackageOpen, MessageCircle, SquareSplitHorizontal, MessagesSquare,
 } from "lucide-react";
 
 /**
@@ -20,6 +21,12 @@ import {
  * the same category are easy to tell apart at a glance.
  */
 export const TOOL_ICONS: Record<string, ComponentType<IconProps>> = {
+  "file-lock": FileLock,
+  "video-merge": Merge,
+  "archive-extractor": PackageOpen,
+  "whatsapp-link": MessageCircle,
+  "file-splitter": SquareSplitHorizontal,
+  "ai-pdf": MessagesSquare,
   "pdf-editor": FilePen,
   "screenshot-editor": SquarePen,
   "photo-editor": SlidersHorizontal,

@@ -20,6 +20,12 @@ const extra: LocaleExtra = {
     utilities: "Utilitas & Kalkulator",
   },
   tools: {
+    "ai-pdf": ["Asisten PDF AI (ringkas, terjemahkan, tanya)", "Dapatkan ringkasan PDF dengan bahasa sederhana, terjemahkan ke bahasa lain, atau ajukan pertanyaan."],
+    "video-merge": ["Gabungkan video", "Gabungkan dua klip atau lebih menjadi satu MP4, sesuai urutan pilihanmu."],
+    "file-lock": ["Kunci file dengan kata sandi", "Lindungi file apa pun dengan kata sandi memakai enkripsi AES-256, lalu buka lagi kapan saja."],
+    "archive-extractor": ["Buka RAR, 7z, dan arsip lain", "Buka file RAR, 7z, TAR, GZ, dan ISO, termasuk yang berkata sandi, lalu simpan isinya."],
+    "file-splitter": ["Pecah & gabungkan file besar", "Potong file besar jadi bagian yang muat batas email atau unggahan, lalu gabungkan kembali."],
+    "whatsapp-link": ["Pembuat link & QR WhatsApp", "Buat link chat WhatsApp dengan pesan siap kirim, plus kode QR untuk dicetak."],
     "pdf-editor": ["Editor PDF", "Ubah teks yang sudah ada di PDF, atau tambahkan teks, penutup putih, sorotan, gambar tangan, foto, dan tanda tangan."],
     "pdf-rotate": ["Putar Halaman PDF", "Putar semua halaman, halaman ganjil, genap, atau yang dipilih, teks tetap tajam."],
     "pdf-page-numbers": ["Nomor Halaman, Header & Footer", "Beri nomor halaman PDF dan tambahkan header atau footer di setiap halaman, dengan gaya dan posisi pilihanmu."],

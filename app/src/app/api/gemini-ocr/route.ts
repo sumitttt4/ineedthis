@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
     const form = await req.formData();
     const file = form.get("file");
     const mode = String(form.get("mode") || "ocr");
-    const customPrompt = String(form.get("prompt") || "").trim().slice(0, 1000);
+    const customPrompt = String(form.get("prompt") || "").trim().slice(0, 6000);
 
     if (!(file instanceof File) || file.size === 0) {
       return NextResponse.json({ success: false, error: "Please attach a PDF or image file." }, { status: 400 });
