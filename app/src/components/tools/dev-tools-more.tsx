@@ -1061,18 +1061,18 @@ function ChmodCalculator() {
           </div>
         ))}
       </div>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <div className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2">
-          <div><span className="block text-[11px] text-muted-foreground">Octal</span><code className="font-mono text-[16px] font-semibold">{octal}</code></div>
-          <CopyButton text={octal} />
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-background px-3 py-2">
+          <div className="min-w-0 flex-1"><span className="block text-[11px] text-muted-foreground">Octal</span><code className="block truncate font-mono text-[16px] font-semibold">{octal}</code></div>
+          <div className="shrink-0"><CopyButton text={octal} /></div>
         </div>
-        <div className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2">
-          <div><span className="block text-[11px] text-muted-foreground">Symbolic</span><code className="font-mono text-[15px] font-semibold">-{sym}</code></div>
-          <CopyButton text={`-${sym}`} />
+        <div className="flex items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-background px-3 py-2">
+          <div className="min-w-0 flex-1"><span className="block text-[11px] text-muted-foreground">Symbolic</span><code className="block truncate font-mono text-[15px] font-semibold">-{sym}</code></div>
+          <div className="shrink-0"><CopyButton text={`-${sym}`} /></div>
         </div>
-        <div className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2">
-          <div><span className="block text-[11px] text-muted-foreground">Command</span><code className="font-mono text-[13px] font-semibold">{cmd}</code></div>
-          <CopyButton text={cmd} />
+        <div className="flex items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-background px-3 py-2 sm:col-span-2 lg:col-span-1">
+          <div className="min-w-0 flex-1"><span className="block text-[11px] text-muted-foreground">Command</span><code className="block truncate font-mono text-[13px] font-semibold" title={cmd}>{cmd}</code></div>
+          <div className="shrink-0"><CopyButton text={cmd} /></div>
         </div>
       </div>
     </div>

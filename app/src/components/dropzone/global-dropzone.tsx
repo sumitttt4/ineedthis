@@ -140,16 +140,16 @@ export default function GlobalDropzone({
             <div className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-lg text-[11px] font-bold uppercase shrink-0">
               {inspectedFile.extension.slice(0, 4)}
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-2">
                 <span className="truncate text-[14px] font-semibold text-foreground" title={inspectedFile.file.name}>
                   {inspectedFile.file.name}
                 </span>
-                <span className="bg-secondary text-foreground border border-border rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase">
+                <span className="shrink-0 bg-secondary text-foreground border border-border rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase">
                   {inspectedFile.category}
                 </span>
               </div>
-              <p className="text-muted-foreground text-[12px] mt-0.5">
+              <p className="truncate text-muted-foreground text-[12px] mt-0.5" title={`${inspectedFile.mimeType} • ${formatBytes(inspectedFile.file.size)}`}>
                 {inspectedFile.mimeType} • {formatBytes(inspectedFile.file.size)}
               </p>
             </div>

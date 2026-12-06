@@ -865,8 +865,8 @@ export default function ToolModal({
       description={localizedTool.description}
       maxWidth={WIDE_TOOLS.has(tool.id) ? "sm:max-w-[920px]" : undefined}
       footer={
-        <div className="flex w-full items-center justify-between gap-3">
-          <div className="text-[12px] text-muted-foreground">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 text-[12px] text-muted-foreground">
             <span className="text-[11px] opacity-75">
               {tool.id === "universal-video-downloader"
                 ? t("modal.serverAssisted")
@@ -876,7 +876,7 @@ export default function ToolModal({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {!inline && (
               <Button variant="ghost" onClick={onClose} disabled={isProcessing}>
                 {t("common.close")}
@@ -983,13 +983,15 @@ export default function ToolModal({
               </p>
             </div>
             {files.length > 0 && (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 justify-center">
+              <div className="mt-2 flex max-w-full flex-wrap items-center justify-center gap-1.5">
                 {files.map((f, i) => (
                   <span
                     key={i}
-                    className="bg-card text-foreground border border-border inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium"
+                    title={f.name}
+                    className="bg-card text-foreground border border-border inline-flex max-w-full items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium"
                   >
-                    {f.name} ({formatBytes(f.size)})
+                    <span className="truncate">{f.name}</span>
+                    <span className="shrink-0 text-muted-foreground">({formatBytes(f.size)})</span>
                   </span>
                 ))}
                 {tool.id === "pdf-merge" && (
@@ -1158,7 +1160,7 @@ export default function ToolModal({
               onChange={(e) => setTargetKb(Number(e.target.value))}
               className="accent-primary w-full cursor-pointer"
             />
-            <div className="flex justify-between text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
               <span>20 KB (Thumbnail/Avatar)</span>
               <span>200 KB (Govt Portals)</span>
               <span>1000 KB (Web Photo)</span>
@@ -1688,13 +1690,13 @@ export default function ToolModal({
         {/* Progress Bar & Status */}
         {isProcessing && (
           <div role="status" aria-live="polite" className="border-border bg-secondary/50 flex flex-col gap-2 rounded-xl border p-4">
-            <div className="flex items-center justify-between text-[12px]">
-              <span className="font-medium text-foreground flex items-center gap-1.5">
-                <RefreshCwIcon className="size-3.5 animate-spin text-primary" aria-hidden="true" />
-                {progress.message}
+            <div className="flex items-center justify-between gap-2 text-[12px]">
+              <span className="min-w-0 flex items-center gap-1.5 font-medium text-foreground">
+                <RefreshCwIcon className="size-3.5 shrink-0 animate-spin text-primary" aria-hidden="true" />
+                <span className="truncate">{progress.message}</span>
               </span>
               {progress.percent >= 0 && (
-                <span className="tabular-nums text-muted-foreground">
+                <span className="shrink-0 tabular-nums text-muted-foreground">
                   {Math.round(progress.percent)}%
                 </span>
               )}

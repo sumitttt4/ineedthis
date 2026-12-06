@@ -73,9 +73,9 @@ function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: string })
 
 function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-background px-3 py-2">
-      <span className="text-[11px] text-muted-foreground">{label}</span>
-      <span className="text-[18px] font-semibold tabular-nums text-foreground">{value}</span>
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-background px-3 py-2">
+      <span className="truncate text-[11px] text-muted-foreground">{label}</span>
+      <span className="truncate text-[18px] font-semibold tabular-nums text-foreground">{value}</span>
     </div>
   );
 }
@@ -668,10 +668,10 @@ function TimestampTool() {
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
           {rows.map(([k, v]) => (
             <li key={k} className="flex items-center justify-between gap-3 px-3 py-2">
-              <span className="text-[12px] text-muted-foreground">{k}</span>
+              <span className="shrink-0 text-[12px] text-muted-foreground">{k}</span>
               <span className="flex min-w-0 items-center gap-2">
-                <code className="truncate font-mono text-[12.5px]">{v}</code>
-                <CopyButton text={v} />
+                <code className="truncate font-mono text-[12.5px]" title={v}>{v}</code>
+                <span className="shrink-0"><CopyButton text={v} /></span>
               </span>
             </li>
           ))}
@@ -968,6 +968,8 @@ export const WIDE_TOOLS = new Set([
   "image-compare", "image-filters-effects", "markdown-table-generator", "json-to-typescript",
   "yaml-json-converter", "json-diff", "html-to-markdown", "svg-viewer-optimizer", "unit-converter",
   "emi-loan-calculator", "file-inspector", "ai-pdf", "whatsapp-link",
+  "color-palette-generator", "color-converter", "chmod-calculator",
+  "duplicate-file-finder", "batch-file-rename",
 ]);
 
 /** Panels may be handed files from the tray ("Continue with"); most ignore them. */

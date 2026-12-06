@@ -69,10 +69,10 @@ export function Field({
 
 export function StatCard({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) {
   return (
-    <div className="flex flex-col rounded-xl border border-border bg-background px-3.5 py-2.5">
-      <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
-      <span className="text-[18px] font-semibold tabular-nums text-foreground">{value}</span>
-      {sub && <span className="text-[11px] text-muted-foreground">{sub}</span>}
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-background px-3.5 py-2.5">
+      <span className="truncate text-[11px] font-medium text-muted-foreground">{label}</span>
+      <span className="break-words text-[16px] font-semibold leading-snug tabular-nums text-foreground sm:text-[18px]">{value}</span>
+      {sub && <span className="break-words text-[11px] text-muted-foreground">{sub}</span>}
     </div>
   );
 }

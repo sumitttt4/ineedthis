@@ -442,11 +442,11 @@ function ScientificCalculator() {
           <span className="text-[12px] font-medium text-muted-foreground">History</span>
           <ul className="divide-y divide-border rounded-xl border border-border bg-background text-[12.5px]">
             {history.map((h, i) => (
-              <li key={i} className="flex items-center justify-between px-3 py-1.5 font-mono">
-                <button type="button" onClick={() => setExpr(h.expr)} className="truncate text-muted-foreground hover:text-foreground">
+              <li key={i} className="flex items-center justify-between gap-2 px-3 py-1.5 font-mono">
+                <button type="button" onClick={() => setExpr(h.expr)} className="min-w-0 truncate text-left text-muted-foreground hover:text-foreground">
                   {h.expr}
                 </button>
-                <span className="font-semibold text-foreground">= {h.ans}</span>
+                <span className="shrink-0 font-semibold text-foreground">= {h.ans}</span>
               </li>
             ))}
           </ul>
@@ -594,12 +594,12 @@ function TimezoneConverter() {
             ? ""
             : new Intl.DateTimeFormat(undefined, { timeZone: z.tz, weekday: "short", month: "short", day: "numeric" }).format(refDate);
           return (
-            <div key={z.tz} className="flex items-center justify-between rounded-xl border border-border bg-background px-3.5 py-2.5">
-              <div>
-                <p className="text-[13px] font-semibold text-foreground">{z.label}</p>
-                <p className="text-[11.5px] text-muted-foreground">{dayStr}</p>
+            <div key={z.tz} className="flex items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-background px-3.5 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-semibold text-foreground">{z.label}</p>
+                <p className="truncate text-[11.5px] text-muted-foreground">{dayStr}</p>
               </div>
-              <span className="font-mono text-[16px] font-semibold tabular-nums text-primary">{timeStr}</span>
+              <span className="shrink-0 font-mono text-[15px] font-semibold tabular-nums text-primary sm:text-[16px]">{timeStr}</span>
             </div>
           );
         })}
@@ -904,12 +904,14 @@ function NumberBaseConverter() {
             ["Hexadecimal (Base 16)", `0x${parsed.hex}`],
             ["Roman Numerals", parsed.roman],
           ].map(([k, v]) => (
-            <div key={k} className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2">
-              <div className="min-w-0">
+            <div key={k} className="flex items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-background px-3 py-2">
+              <div className="min-w-0 flex-1">
                 <span className="block text-[11px] text-muted-foreground">{k}</span>
-                <code className="block truncate font-mono text-[13.5px] font-semibold text-foreground">{v}</code>
+                <code className="block truncate font-mono text-[13.5px] font-semibold text-foreground" title={v}>{v}</code>
               </div>
-              <CopyButton text={v} />
+              <div className="shrink-0">
+                <CopyButton text={v} />
+              </div>
             </div>
           ))}
         </div>

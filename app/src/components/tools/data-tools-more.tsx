@@ -352,49 +352,62 @@ function shannonEntropy(bytes: Uint8Array): number {
   return h;
 }
 
+type FileInfo = {
+  name: string;
+  size: number;
+  mime: string;
+  detected: string;
+  entropy: string;
+  sha256: string;
+  hexDump: string;
+};
+
+async function analyzeFile(f: File): Promise<FileInfo> {
+  const headBuf = await f.slice(0, 256).arrayBuffer();
+  const head = new Uint8Array(headBuf);
+  const hit = MAGIC_SIGS.find(([sig]) => sig.every((b, i) => head[i] === b));
+  const sampleBuf = await f.slice(0, Math.min(f.size, 256 * 1024)).arrayBuffer();
+  const entropy = shannonEntropy(new Uint8Array(sampleBuf)).toFixed(3);
+  const fullBuf = f.size <= 50 * 1024 * 1024 ? await f.arrayBuffer() : headBuf;
+  const digest = await crypto.subtle.digest("SHA-256", fullBuf);
+  const sha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+  const lines: string[] = [];
+  for (let i = 0; i < Math.min(head.length, 128); i += 16) {
+    const slice = head.slice(i, i + 16);
+    const hex = [...slice].map((b) => b.toString(16).padStart(2, "0")).join(" ").padEnd(47, " ");
+    const ascii = [...slice].map((b) => (b >= 32 && b <= 126 ? String.fromCharCode(b) : ".")).join("");
+    lines.push(`${i.toString(16).padStart(4, "0")}  ${hex}  ${ascii}`);
+  }
+
+  return {
+    name: f.name,
+    size: f.size,
+    mime: f.type || "unknown",
+    detected: hit ? `${hit[1]} (.${hit[2]})` : "Text / Unrecognized binary",
+    entropy: `${entropy} bits/byte`,
+    sha256: f.size <= 50 * 1024 * 1024 ? sha256 : "(Skipped >50 MB)",
+    hexDump: lines.join("\n"),
+  };
+}
+
 function FileInspector({ initialFiles }: { initialFiles?: File[] }) {
-  const [info, setInfo] = useState<{
-    name: string;
-    size: number;
-    mime: string;
-    detected: string;
-    entropy: string;
-    sha256: string;
-    hexDump: string;
-  } | null>(null);
+  const [info, setInfo] = useState<FileInfo | null>(null);
 
   const inspect = async (f: File) => {
-    const headBuf = await f.slice(0, 256).arrayBuffer();
-    const head = new Uint8Array(headBuf);
-    const hit = MAGIC_SIGS.find(([sig]) => sig.every((b, i) => head[i] === b));
-    const sampleBuf = await f.slice(0, Math.min(f.size, 256 * 1024)).arrayBuffer();
-    const entropy = shannonEntropy(new Uint8Array(sampleBuf)).toFixed(3);
-    const fullBuf = f.size <= 50 * 1024 * 1024 ? await f.arrayBuffer() : headBuf;
-    const digest = await crypto.subtle.digest("SHA-256", fullBuf);
-    const sha256 = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-
-    const lines: string[] = [];
-    for (let i = 0; i < Math.min(head.length, 128); i += 16) {
-      const slice = head.slice(i, i + 16);
-      const hex = [...slice].map((b) => b.toString(16).padStart(2, "0")).join(" ").padEnd(47, " ");
-      const ascii = [...slice].map((b) => (b >= 32 && b <= 126 ? String.fromCharCode(b) : ".")).join("");
-      lines.push(`${i.toString(16).padStart(4, "0")}  ${hex}  ${ascii}`);
-    }
-
-    setInfo({
-      name: f.name,
-      size: f.size,
-      mime: f.type || "unknown",
-      detected: hit ? `${hit[1]} (.${hit[2]})` : "Text / Unrecognized binary",
-      entropy: `${entropy} bits/byte`,
-      sha256: f.size <= 50 * 1024 * 1024 ? sha256 : "(Skipped >50 MB)",
-      hexDump: lines.join("\n"),
-    });
+    setInfo(await analyzeFile(f));
   };
 
   useEffect(() => {
     const f = initialFiles?.[0];
-    if (f) void inspect(f);
+    if (!f) return;
+    let live = true;
+    analyzeFile(f).then((res) => {
+      if (live) setInfo(res);
+    });
+    return () => {
+      live = false;
+    };
   }, [initialFiles]);
 
   return (
@@ -409,10 +422,10 @@ function FileInspector({ initialFiles }: { initialFiles?: File[] }) {
       />
       {info && (
         <>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label="Magic Signature" value={info.detected} />
             <StatCard label="File Size" value={formatBytes(info.size)} />
-            <StatCard label="Reported MIME" value={info.mime} />
+            <StatCard label="Reported MIME" value={<span className="block truncate font-mono text-[13px]" title={info.mime}>{info.mime}</span>} />
             <StatCard label="Entropy" value={info.entropy} sub=">7.5 = compressed/encrypted" />
           </div>
           <Field label="SHA-256" aside={<CopyButton text={info.sha256} />}>
@@ -479,11 +492,11 @@ function DuplicateFileFinder() {
             <ul className="flex flex-col gap-2">
               {groups.map((g) => (
                 <li key={g.hash} className="rounded-xl border border-border bg-background p-3">
-                  <div className="flex items-center justify-between text-[12px] text-muted-foreground">
-                    <span className="font-mono">{g.hash.slice(0, 16)}…</span>
-                    <span>{formatBytes(g.size)} each · {g.names.length} copies</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted-foreground">
+                    <span className="truncate font-mono">{g.hash.slice(0, 16)}…</span>
+                    <span className="shrink-0">{formatBytes(g.size)} each · {g.names.length} copies</span>
                   </div>
-                  <p className="mt-1 text-[13px] font-medium text-foreground">{g.names.join(" , ")}</p>
+                  <p className="mt-1 break-words text-[13px] font-medium text-foreground">{g.names.join(", ")}</p>
                 </li>
               ))}
             </ul>
@@ -563,9 +576,9 @@ function BatchFileRename() {
           <ul className="max-h-56 divide-y divide-border overflow-auto rounded-xl border border-border bg-background text-[12px]">
             {renamed.map((r, i) => (
               <li key={i} className="flex items-center justify-between gap-2 px-3 py-1.5 font-mono">
-                <span className="truncate text-muted-foreground">{r.file.name}</span>
-                <span className="text-muted-foreground">→</span>
-                <span className="truncate font-semibold text-foreground">{r.nextName}</span>
+                <span className="min-w-0 flex-1 truncate text-muted-foreground" title={r.file.name}>{r.file.name}</span>
+                <span className="shrink-0 text-muted-foreground">→</span>
+                <span className="min-w-0 flex-1 truncate text-right font-semibold text-foreground" title={r.nextName}>{r.nextName}</span>
               </li>
             ))}
           </ul>

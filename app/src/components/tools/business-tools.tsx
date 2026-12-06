@@ -236,19 +236,19 @@ function InvoiceGenerator() {
           </Button>
         </div>
         {items.map((it, idx) => (
-          <div key={idx} className="grid grid-cols-12 items-center gap-2">
+          <div key={idx} className="grid grid-cols-6 items-center gap-2 sm:grid-cols-12">
             <input
               placeholder="Item description"
               value={it.desc}
               onChange={(e) => setItems((p) => p.map((x, i) => (i === idx ? { ...x, desc: e.target.value } : x)))}
-              className={`${fieldCls} col-span-6`}
+              className={`${fieldCls} col-span-6 min-w-0`}
             />
             <input
               type="number"
               min={0}
               value={it.qty}
               onChange={(e) => setItems((p) => p.map((x, i) => (i === idx ? { ...x, qty: Number(e.target.value) } : x)))}
-              className={`${fieldCls} col-span-2 tabular-nums`}
+              className={`${fieldCls} col-span-2 min-w-0 px-2 tabular-nums`}
               aria-label="Quantity"
             />
             <input
@@ -256,7 +256,7 @@ function InvoiceGenerator() {
               min={0}
               value={it.rate}
               onChange={(e) => setItems((p) => p.map((x, i) => (i === idx ? { ...x, rate: Number(e.target.value) } : x)))}
-              className={`${fieldCls} col-span-3 tabular-nums`}
+              className={`${fieldCls} col-span-3 min-w-0 px-2 tabular-nums`}
               aria-label="Rate"
             />
             <Button
@@ -264,7 +264,7 @@ function InvoiceGenerator() {
               variant="ghost"
               disabled={items.length <= 1}
               onClick={() => setItems((p) => p.filter((_, i) => i !== idx))}
-              className="col-span-1"
+              className="col-span-1 justify-self-center"
             >
               ×
             </Button>

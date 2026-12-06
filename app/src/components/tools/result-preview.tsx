@@ -14,10 +14,13 @@ import { useLanguage } from "@/components/i18n-provider";
 
 type Kind = "image" | "video" | "audio" | "pdf" | "zip" | "text" | "doc" | "sheet" | "slides" | "other";
 
-const TEXT_EXT = /\.(txt|md|csv|tsv|json|srt|vtt|xml|html?|css|js|ts|yaml|yml|log|ini|svg)$/i;
+const TEXT_EXT =
+  /\.(txt|md|mdx|csv|tsv|json|srt|vtt|xml|html?|css|scss|js|jsx|mjs|cjs|ts|tsx|yaml|yml|toml|log|ini|cfg|conf|env|sql|sh|bash|zsh|py|rb|go|rs|java|c|cpp|h|hpp|php|svg|gitignore|gitattributes|dockerignore|editorconfig|npmrc|nvmrc)$/i;
+const TEXT_BASENAMES = /^(license|readme|makefile|dockerfile|procfile|\.gitignore|\.env(\..+)?)$/i;
 
 export function kindOf(name: string, mime = ""): Kind {
   const n = name.toLowerCase();
+  const base = n.split("/").pop() ?? n;
   if (/\.(svg)$/.test(n) || mime === "image/svg+xml") return "image";
   if (mime.startsWith("image/") || /\.(png|jpe?g|webp|gif|avif|bmp|ico)$/.test(n)) return "image";
   if (mime.startsWith("video/") || /\.(mp4|webm|mov|mkv|m4v)$/.test(n)) return "video";
@@ -27,8 +30,16 @@ export function kindOf(name: string, mime = ""): Kind {
   if (/\.(docx?|odt|rtf)$/.test(n)) return "doc";
   if (/\.(xlsx?|ods)$/.test(n)) return "sheet";
   if (/\.(pptx?|odp)$/.test(n)) return "slides";
-  if (mime.startsWith("text/") || mime.includes("json") || TEXT_EXT.test(n)) return "text";
+  if (mime.startsWith("text/") || mime.includes("json") || TEXT_EXT.test(n) || TEXT_BASENAMES.test(base)) return "text";
   return "other";
+}
+
+function fileBadge(filename: string, kind: Kind): string {
+  const base = filename.split("/").pop() ?? filename;
+  if (base.startsWith(".") && base.indexOf(".", 1) === -1) return base.slice(1).toUpperCase().slice(0, 10) || "FILE";
+  const dot = base.lastIndexOf(".");
+  if (dot > 0 && dot < base.length - 1) return base.slice(dot + 1).toUpperCase().slice(0, 8);
+  return kind.toUpperCase();
 }
 
 function useObjectUrl(blob: Blob | null) {
@@ -137,15 +148,33 @@ function PdfPreview({ blob, compact }: { blob: Blob; compact?: boolean }) {
   );
 }
 
-function TextPreview({ blob }: { blob: Blob }) {
+function TextPreview({ blob, filename, compact }: { blob: Blob; filename?: string; compact?: boolean }) {
   const { t } = useLanguage();
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    blob.slice(0, 200_000).text().then((val) => live && setText(val));
+    blob.slice(0, compact ? 2048 : 200_000).text().then((val) => live && setText(val));
     return () => { live = false; };
-  }, [blob]);
+  }, [blob, compact]);
   if (text === null) return <div className="h-32 animate-pulse rounded-lg bg-muted" />;
+  if (compact) {
+    const preview = text.replace(/\r\n/g, "\n").split("\n").slice(0, 8).join("\n").trim();
+    const ext = filename ? fileBadge(filename, "text") : "TXT";
+    return (
+      <div className="relative h-32 overflow-hidden rounded-lg border border-border bg-muted/35 p-2.5">
+        <pre className="h-full overflow-hidden whitespace-pre-wrap break-all font-mono text-[10.5px] leading-[1.45] text-muted-foreground">
+          {preview || t("preview.emptyFile")}
+        </pre>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-card via-card/75 to-transparent"
+        />
+        <span className="pointer-events-none absolute bottom-1.5 right-1.5 rounded border border-border/80 bg-background/90 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+          {ext}
+        </span>
+      </div>
+    );
+  }
   const lines = text.split("\n");
   const shown = lines.slice(0, 300).join("\n");
   return (
@@ -232,15 +261,27 @@ function ZipThumb({ blob, name }: { blob: Blob; name: string }) {
   );
 }
 
-function FileCard({ kind }: { kind: Kind }) {
+function FileCard({ kind, filename, compact }: { kind: Kind; filename?: string; compact?: boolean }) {
   const { t } = useLanguage();
   const Icon = kind === "zip" ? FileArchive : kind === "sheet" ? FileSpreadsheet : kind === "slides" ? Presentation : kind === "doc" || kind === "text" ? FileText : FileIcon;
   const label =
     kind === "doc" ? t("preview.doc") : kind === "sheet" ? t("preview.sheet") : kind === "slides" ? t("preview.slides") : t("preview.file");
+  if (compact) {
+    const ext = filename ? fileBadge(filename, kind) : label;
+    return (
+      <div className="flex h-32 flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-border bg-muted/40 px-3 text-center">
+        <Icon className="size-7 shrink-0 text-primary" aria-hidden="true" />
+        <span className="max-w-full truncate rounded-md border border-border/80 bg-background/80 px-2 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-wide text-foreground">
+          {ext}
+        </span>
+        <span className="text-[11px] text-muted-foreground">{t("common.ready")}</span>
+      </div>
+    );
+  }
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/40 p-4">
+    <div className="flex items-center gap-3 overflow-hidden rounded-lg border border-border bg-muted/40 p-4">
       <Icon className="size-8 shrink-0 text-primary" aria-hidden="true" />
-      <p className="text-[13px] text-muted-foreground">{t("preview.readyNote", { label })}</p>
+      <p className="min-w-0 break-words text-[13px] text-muted-foreground">{t("preview.readyNote", { label })}</p>
     </div>
   );
 }
@@ -255,15 +296,23 @@ function MediaBody({ file, compact }: { file: TaskResult; compact?: boolean }) {
     case "video":
       return url ? <video src={url} controls playsInline preload="metadata" className={`w-full rounded-lg border border-border bg-black ${compact ? "h-32 object-contain" : "max-h-[420px]"}`} aria-label={`Preview of ${file.filename}`} /> : null;
     case "audio":
-      return url ? <audio src={url} controls preload="metadata" className="w-full" aria-label={`Preview of ${file.filename}`} /> : null;
+      return url ? (
+        compact ? (
+          <div className="flex h-32 items-center rounded-lg border border-border bg-muted/40 px-2.5">
+            <audio src={url} controls preload="metadata" className="w-full" aria-label={`Preview of ${file.filename}`} />
+          </div>
+        ) : (
+          <audio src={url} controls preload="metadata" className="w-full" aria-label={`Preview of ${file.filename}`} />
+        )
+      ) : null;
     case "pdf":
       return <PdfPreview blob={blob} compact={compact} />;
     case "zip":
-      return compact ? <FileCard kind="zip" /> : <ZipPreview blob={blob} />;
+      return compact ? <FileCard kind="zip" filename={file.filename} compact /> : <ZipPreview blob={blob} />;
     case "text":
-      return compact ? <FileCard kind="text" /> : <TextPreview blob={blob} />;
+      return <TextPreview blob={blob} filename={file.filename} compact={compact} />;
     default:
-      return <FileCard kind={kind} />;
+      return <FileCard kind={kind} filename={file.filename} compact={compact} />;
   }
 }
 
@@ -309,11 +358,11 @@ export default function ResultPreview({ result, inputBytes, onDownload }: Result
             <li key={`${f.filename}-${i}`} className="flex min-w-0 flex-col gap-2 rounded-lg border border-border p-2.5">
               <MediaBody file={f} compact />
               <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-[12px] font-medium text-foreground" title={f.filename}>{f.filename}</p>
                   <p className="text-[11px] tabular-nums text-muted-foreground">{formatBytes(f.sizeBytes)}</p>
                 </div>
-                <Button variant="secondary" size="icon-sm" aria-label={`Download ${f.filename}`} title="Download" onClick={() => onDownload(f)}>
+                <Button className="shrink-0" variant="secondary" size="icon-sm" aria-label={`Download ${f.filename}`} title="Download" onClick={() => onDownload(f)}>
                   <DownloadIcon className="size-3.5" aria-hidden="true" />
                 </Button>
               </div>

@@ -363,12 +363,14 @@ function ColorConverter() {
 
       <div className="grid gap-2 sm:grid-cols-2">
         {formats.map(([label, val]) => (
-          <div key={label} className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2">
-            <div>
+          <div key={label} className="flex items-center justify-between gap-2 overflow-hidden rounded-xl border border-border bg-background px-3 py-2">
+            <div className="min-w-0 flex-1">
               <span className="block text-[11px] font-medium text-muted-foreground">{label}</span>
-              <code className="font-mono text-[13px] text-foreground">{val}</code>
+              <code className="block truncate font-mono text-[13px] text-foreground" title={val}>{val}</code>
             </div>
-            <CopyButton text={val} />
+            <div className="shrink-0">
+              <CopyButton text={val} />
+            </div>
           </div>
         ))}
       </div>
@@ -462,15 +464,15 @@ function ColorPaletteGenerator() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
         {colors.map((c, i) => {
           const isLocked = i in locked;
           return (
-            <div key={i} className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
+            <div key={i} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
               <div className="h-28 w-full" style={{ background: c }} />
               <div className="flex flex-col gap-1.5 p-2.5">
-                <code className="font-mono text-[12.5px] font-semibold text-foreground">{c}</code>
-                <div className="flex items-center gap-1">
+                <code className="truncate font-mono text-[12.5px] font-semibold text-foreground">{c}</code>
+                <div className="flex flex-wrap items-center gap-1">
                   <CopyButton text={c} />
                   <Button
                     size="xs"
@@ -494,7 +496,7 @@ function ColorPaletteGenerator() {
       </div>
 
       <Field label="CSS Variables" aside={<CopyButton text={cssVars} label="Copy CSS" />}>
-        <pre className={monoCls}>{cssVars}</pre>
+        <pre className={`${monoCls} overflow-x-auto`}>{cssVars}</pre>
       </Field>
     </div>
   );
@@ -563,7 +565,7 @@ function BorderRadiusGenerator() {
       </div>
 
       <Field label="CSS" aside={<CopyButton text={`border-radius: ${radiusCss};`} label="Copy CSS" />}>
-        <pre className={monoCls}>{`border-radius: ${radiusCss};`}</pre>
+        <pre className={`${monoCls} overflow-x-auto`}>{`border-radius: ${radiusCss};`}</pre>
       </Field>
     </div>
   );
@@ -632,7 +634,7 @@ function TypeScaleGenerator() {
       </div>
 
       <Field label="CSS Custom Properties" aside={<CopyButton text={cssOut} label="Copy CSS" />}>
-        <pre className={monoCls}>{cssOut}</pre>
+        <pre className={`${monoCls} overflow-x-auto`}>{cssOut}</pre>
       </Field>
     </div>
   );

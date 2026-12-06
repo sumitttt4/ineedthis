@@ -74,6 +74,53 @@ function dmsToDecimal(dms: Array<[number, number]>, ref: string): number | null 
   return ref === "S" || ref === "W" ? -val : val;
 }
 
+async function analyzeExif(f: File): Promise<{ rows: Array<[string, string]>; gps: { lat: number; lng: number } | null }> {
+  let gps: { lat: number; lng: number } | null = null;
+  const out: Array<[string, string]> = [
+    ["File name", f.name],
+    ["Size", `${(f.size / 1024).toFixed(1)} KB`],
+    ["MIME type", f.type || "unknown"],
+  ];
+  try {
+    const bmp = await createImageBitmap(f);
+    out.push(["Dimensions", `${bmp.width} × ${bmp.height} px`]);
+    bmp.close();
+  } catch {
+    /* ignore */
+  }
+  try {
+    const piexif = (await import("piexifjs")).default;
+    const dataUrl = await new Promise<string>((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result));
+      r.onerror = () => rej(new Error("Read failed"));
+      r.readAsDataURL(f);
+    });
+    const exif = piexif.load(dataUrl);
+    const zeroth = exif["0th"] ?? {};
+    const ex = exif.Exif ?? {};
+    const gpsObj = exif.GPS ?? {};
+    if (zeroth[piexif.ImageIFD.Make]) out.push(["Camera Make", String(zeroth[piexif.ImageIFD.Make])]);
+    if (zeroth[piexif.ImageIFD.Model]) out.push(["Camera Model", String(zeroth[piexif.ImageIFD.Model])]);
+    if (zeroth[piexif.ImageIFD.Software]) out.push(["Software", String(zeroth[piexif.ImageIFD.Software])]);
+    if (zeroth[piexif.ImageIFD.DateTime]) out.push(["Date Taken", String(zeroth[piexif.ImageIFD.DateTime])]);
+    if (ex[piexif.ExifIFD.ISOSpeedRatings]) out.push(["ISO", String(ex[piexif.ExifIFD.ISOSpeedRatings])]);
+    if (ex[piexif.ExifIFD.LensModel]) out.push(["Lens", String(ex[piexif.ExifIFD.LensModel])]);
+    if (gpsObj[piexif.GPSIFD.GPSLatitude] && gpsObj[piexif.GPSIFD.GPSLongitude]) {
+      const lat = dmsToDecimal(gpsObj[piexif.GPSIFD.GPSLatitude], String(gpsObj[piexif.GPSIFD.GPSLatitudeRef] || "N"));
+      const lng = dmsToDecimal(gpsObj[piexif.GPSIFD.GPSLongitude], String(gpsObj[piexif.GPSIFD.GPSLongitudeRef] || "E"));
+      if (lat !== null && lng !== null) {
+        gps = { lat, lng };
+        out.push(["GPS Coordinates", `${lat.toFixed(6)}, ${lng.toFixed(6)}`]);
+      }
+    }
+    if (out.length <= 4) out.push(["EXIF Tags", "No camera/GPS EXIF tags found in this JPEG."]);
+  } catch {
+    out.push(["EXIF Tags", "EXIF data is typically only embedded in JPEG photos."]);
+  }
+  return { rows: out, gps };
+}
+
 function ImageExifViewer({ initialFiles }: { initialFiles?: File[] }) {
   const [rows, setRows] = useState<Array<[string, string]>>([]);
   const [gps, setGps] = useState<{ lat: number; lng: number } | null>(null);
@@ -81,55 +128,24 @@ function ImageExifViewer({ initialFiles }: { initialFiles?: File[] }) {
 
   const inspect = async (f: File) => {
     setErr("");
-    setGps(null);
-    const out: Array<[string, string]> = [
-      ["File name", f.name],
-      ["Size", `${(f.size / 1024).toFixed(1)} KB`],
-      ["MIME type", f.type || "unknown"],
-    ];
-    try {
-      const bmp = await createImageBitmap(f);
-      out.push(["Dimensions", `${bmp.width} × ${bmp.height} px`]);
-      bmp.close();
-    } catch {
-      /* ignore */
-    }
-    try {
-      const piexif = (await import("piexifjs")).default;
-      const dataUrl = await new Promise<string>((res, rej) => {
-        const r = new FileReader();
-        r.onload = () => res(String(r.result));
-        r.onerror = () => rej(new Error("Read failed"));
-        r.readAsDataURL(f);
-      });
-      const exif = piexif.load(dataUrl);
-      const zeroth = exif["0th"] ?? {};
-      const ex = exif.Exif ?? {};
-      const gpsObj = exif.GPS ?? {};
-      if (zeroth[piexif.ImageIFD.Make]) out.push(["Camera Make", String(zeroth[piexif.ImageIFD.Make])]);
-      if (zeroth[piexif.ImageIFD.Model]) out.push(["Camera Model", String(zeroth[piexif.ImageIFD.Model])]);
-      if (zeroth[piexif.ImageIFD.Software]) out.push(["Software", String(zeroth[piexif.ImageIFD.Software])]);
-      if (zeroth[piexif.ImageIFD.DateTime]) out.push(["Date Taken", String(zeroth[piexif.ImageIFD.DateTime])]);
-      if (ex[piexif.ExifIFD.ISOSpeedRatings]) out.push(["ISO", String(ex[piexif.ExifIFD.ISOSpeedRatings])]);
-      if (ex[piexif.ExifIFD.LensModel]) out.push(["Lens", String(ex[piexif.ExifIFD.LensModel])]);
-      if (gpsObj[piexif.GPSIFD.GPSLatitude] && gpsObj[piexif.GPSIFD.GPSLongitude]) {
-        const lat = dmsToDecimal(gpsObj[piexif.GPSIFD.GPSLatitude], String(gpsObj[piexif.GPSIFD.GPSLatitudeRef] || "N"));
-        const lng = dmsToDecimal(gpsObj[piexif.GPSIFD.GPSLongitude], String(gpsObj[piexif.GPSIFD.GPSLongitudeRef] || "E"));
-        if (lat !== null && lng !== null) {
-          setGps({ lat, lng });
-          out.push(["GPS Coordinates", `${lat.toFixed(6)}, ${lng.toFixed(6)}`]);
-        }
-      }
-      if (out.length <= 4) out.push(["EXIF Tags", "No camera/GPS EXIF tags found in this JPEG."]);
-    } catch {
-      out.push(["EXIF Tags", "EXIF data is typically only embedded in JPEG photos."]);
-    }
-    setRows(out);
+    const res = await analyzeExif(f);
+    setGps(res.gps);
+    setRows(res.rows);
   };
 
   useEffect(() => {
     const f = initialFiles?.[0];
-    if (f) void inspect(f);
+    if (!f) return;
+    let live = true;
+    analyzeExif(f).then((res) => {
+      if (!live) return;
+      setErr("");
+      setGps(res.gps);
+      setRows(res.rows);
+    });
+    return () => {
+      live = false;
+    };
   }, [initialFiles]);
 
   return (
@@ -150,13 +166,13 @@ function ImageExifViewer({ initialFiles }: { initialFiles?: File[] }) {
       </div>
       <ErrorBanner message={err} />
       {rows.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-border">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left text-[12.5px]">
             <tbody className="divide-y divide-border">
               {rows.map(([k, v]) => (
                 <tr key={k}>
-                  <th className="w-40 bg-secondary/40 px-3 py-2 font-medium text-muted-foreground">{k}</th>
-                  <td className="px-3 py-2 font-mono text-foreground">{v}</td>
+                  <th className="w-32 bg-secondary/40 px-3 py-2 font-medium text-muted-foreground sm:w-40">{k}</th>
+                  <td className="break-all px-3 py-2 font-mono text-foreground">{v}</td>
                 </tr>
               ))}
             </tbody>
